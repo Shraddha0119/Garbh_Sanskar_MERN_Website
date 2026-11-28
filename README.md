@@ -24,3 +24,13 @@ Requirements: Node.js 22 or newer and a running MongoDB instance.
 This is an initial foundation, not a production-ready release. The dashboard does not yet provide course videos, activities, progress, review moderation, content management, password recovery or complete translations. The policy text, consent wording and data retention process need centre and legal review. Define a secure video delivery provider and the release schedule before adding course content. Verify all centre and healthcare professional details before publication, and have pregnancy-related content reviewed by an appropriately qualified professional. Configure HTTPS, production secrets, database backups and operational monitoring. The current token is stored in session storage and expires after eight hours; a production authentication and revocation strategy still needs to be implemented.
 
 No payment, medical diagnosis, or unverified contact details are included.
+
+## Authentication setup
+
+The login, registration, forgot-password and reset-password pages are available at `/login`, `/register`, `/forgot-password` and `/reset-password`. The backend uses the same User collection for password and Google accounts. Registration always creates the `user` role; existing password accounts are not automatically linked to a Google identity with the same email. Admin accounts must be created with the documented admin setup script. Google-only admin linking is not implemented.
+
+For Google sign-in, create a Google Identity Services Web client and configure its authorized JavaScript origins (for example `http://127.0.0.1:5174`). Set the same client ID in `backend/.env` as `GOOGLE_CLIENT_ID` and in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID`. Restart both servers. Google sign-in remains unavailable until configured. Never put a client secret in the frontend.
+
+For password reset, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` and the exact frontend origin in `CLIENT_URL` in `backend/.env`. The reset link expires after 30 minutes and can be used once. Email delivery and real Google sign-in cannot be tested without provider configuration.
+
+Remember Me stores an expiring bearer token in local storage; without it the token is stored for the browser session. Logout and password resets revoke prior tokens. Browser storage tokens are vulnerable to XSS: before production, use an audited HTTP-only cookie/session or refresh-token design, add CSRF protection as applicable, a strict CSP and an independent security review. The privacy and terms pages are placeholders awaiting approved policy text; do not deploy registration for real users until they are supplied.
