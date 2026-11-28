@@ -1,0 +1,10 @@
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const userSchema = new mongoose.Schema({ name: {type:String,required:true,trim:true,maxlength:100}, email:{type:String,required:true,unique:true,lowercase:true,trim:true}, phone:{type:String,required:true,trim:true}, password:{type:String,required:true,select:false}, language:{type:String,enum:['en','hi','mr'],default:'en'}, role:{type:String,enum:['user','admin'],default:'user'}, consentAt:Date, requestStatus:{type:String,enum:['none','pending','approved','rejected'],default:'none'}, decisionMessage:{type:String,default:''}, courseStartDate:Date },{timestamps:true});
+userSchema.methods.checkPassword = function(password){ return bcrypt.compare(password,this.password); };
+const User = mongoose.model('User',userSchema);
+const contactSchema = new mongoose.Schema({name:{type:String,required:true,maxlength:100}, email:{type:String,required:true,maxlength:254}, subject:{type:String,required:true,maxlength:150}, message:{type:String,required:true,maxlength:3000}, status:{type:String,default:'new'}},{timestamps:true});
+const Contact = mongoose.model('Contact',contactSchema);
+const notificationSchema = new mongoose.Schema({ user:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true}, message:{type:String,required:true}, readAt:Date },{timestamps:true});
+const Notification = mongoose.model('Notification',notificationSchema);
+module.exports={User,Contact,Notification};
