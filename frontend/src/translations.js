@@ -24,4 +24,52 @@ Object.assign(translations, {
 'Learn at your own pace':['अपनी गति से सीखें','आपल्या गतीने शिका'],'Explore lessons and activities as they become available.':['पाठ और गतिविधियाँ उपलब्ध होने पर उन्हें देखें।','धडे आणि उपक्रम उपलब्ध झाल्यावर त्यांचा लाभ घ्या.'],
 'Expert profile coming soon':['विशेषज्ञ का परिचय जल्द आएगा','तज्ज्ञांचा परिचय लवकरच येईल'],'Shared with care and consent':['देखभाल और सहमति से साझा','काळजीपूर्वक आणि संमतीने शेअर केलेले'],'Begin when approved':['स्वीकृति मिलने पर शुरू करें','मंजुरीनंतर सुरुवात करा']
 });
+Object.assign(translations, {
+'Music & connection':['संगीत और जुड़ाव','संगीत आणि जिव्हाळा'],
+'Explore Garbh Sangeet and traditional songs.':['गर्भ संगीत और पारंपरिक गीतों के बारे में जानें।','गर्भ संगीत आणि पारंपरिक गीते जाणून घ्या.'],
+'Mindful wellbeing':['सजग स्वास्थ्य','सजग आरोग्य'],
+'Discover meditation and breathing awareness.':['ध्यान और श्वास जागरूकता के बारे में जानें।','ध्यान आणि श्वासाच्या जाणिवेबद्दल जाणून घ्या.'],
+'Learning & nourishment':['सीख और पोषण','शिक्षण आणि पोषण'],
+'Learn about nutrition and pregnancy care.':['पोषण और गर्भावस्था की देखभाल के बारे में जानें।','पोषण आणि गर्भावस्थेतील काळजीबद्दल जाणून घ्या.'],
+'Care beyond birth':['जन्म के बाद की देखभाल','जन्मानंतरची काळजी'],
+'Explore newborn care and early parenting.':['नवजात की देखभाल और शुरुआती पालन-पोषण के बारे में जानें।','नवजात बाळाची काळजी आणि सुरुवातीचे पालकत्व जाणून घ्या.'],
+'Discover our approach':['हमारा दृष्टिकोण जानें','आमचा दृष्टिकोन जाणून घ्या'],
+'An expectant mother enjoying a peaceful moment':['एक होने वाली माँ शांत क्षण का आनंद लेते हुए','शांत क्षणाचा आनंद घेत असलेली गर्भवती माता'],
+'A JOURNEY OF CARE':['देखभाल की यात्रा','काळजीचा प्रवास'],
+'For every little moment':['हर छोटे पल के लिए','प्रत्येक छोट्या क्षणासाठी']
+});
+Object.assign(translations, {
+'About Garbh Sanskar':['गर्भ संस्कार के बारे में','गर्भ संस्काराबद्दल'],
+'ACTIVITY SLOTS PER WEEK':['हर सप्ताह गतिविधि स्थान','दर आठवड्याला उपक्रम'],
+'Discover Our Course':['हमारा कोर्स जानें','आमचा कोर्स जाणून घ्या']
+});
+Object.assign(translations, {'Chat on WhatsApp':['WhatsApp पर बात करें','WhatsApp वर संपर्क करा'],'Contact us on WhatsApp (opens in a new tab)':['WhatsApp पर संपर्क करें (नए टैब में खुलेगा)','WhatsApp वर संपर्क साधा (नवीन टॅबमध्ये उघडेल)']});
+Object.assign(translations, {'Buy Course':['कोर्स खरीदें','कोर्स खरेदी करा']});
+Object.assign(translations, {'Illustrative portrait of a healthcare professional':['स्वास्थ्य विशेषज्ञ का प्रतीकात्मक चित्र','आरोग्य तज्ज्ञाचे प्रातिनिधिक चित्र'],'Illustrative image':['प्रतीकात्मक चित्र','प्रातिनिधिक चित्र']});
+Object.assign(translations, {
+'QUESTIONS MOTHERS ASK':['माताओं के सामान्य प्रश्न','मातांचे नेहमीचे प्रश्न'],'Before you enroll':['नामांकन से पहले','प्रवेश घेण्यापूर्वी'],
+'A few helpful answers as you consider your journey with us.':['अपनी यात्रा शुरू करने से पहले कुछ उपयोगी जवाब।','तुमचा प्रवास सुरू करण्यापूर्वी काही उपयुक्त उत्तरे.'],
+'Still have questions? Contact us':['और प्रश्न हैं? संपर्क करें','आणखी प्रश्न आहेत? संपर्क साधा'],
+'Who is the Garbh Sanskar course for?':['गर्भ संस्कार कोर्स किसके लिए है?','गर्भ संस्कार कोर्स कोणासाठी आहे?'],
+'The program is intended for expecting mothers who would like to explore Garbh Sanskar traditions and pregnancy wellness education.':['यह कार्यक्रम गर्भ संस्कार की परंपराओं और गर्भावस्था में स्वास्थ्य जागरूकता के बारे में जानने की इच्छुक होने वाली माताओं के लिए है।','हा कार्यक्रम गर्भ संस्कार परंपरा आणि गर्भावस्थेतील आरोग्य शिक्षण जाणून घेऊ इच्छिणाऱ्या गर्भवती मातांसाठी आहे.'],
+'How long is the course?':['कोर्स कितने समय का है?','कोर्स किती काळाचा आहे?'],
+'The planned course covers nine months and 36 weeks, with one planned video per week and daily activity slots.':['प्रस्तावित कोर्स नौ महीने और 36 सप्ताह का है, जिसमें हर सप्ताह एक नियोजित वीडियो और दैनिक गतिविधियों के स्थान हैं।','नियोजित कोर्स नऊ महिने आणि ३६ आठवड्यांचा आहे. यात दर आठवड्याला एक नियोजित व्हिडिओ आणि दैनंदिन उपक्रम आहेत.'],
+'How can I enroll?':['मैं नामांकन कैसे कर सकती हूँ?','मी प्रवेश कसा घेऊ शकते?'],
+'Create an account and contact the centre about course access. Online checkout is being prepared and is not yet available.':['खाता बनाएँ और कोर्स में प्रवेश के लिए केंद्र से संपर्क करें। ऑनलाइन भुगतान की तैयारी चल रही है और यह अभी उपलब्ध नहीं है।','खाते तयार करा आणि कोर्स प्रवेशासाठी केंद्राशी संपर्क साधा. ऑनलाइन पेमेंटची तयारी सुरू आहे आणि ते अद्याप उपलब्ध नाही.'],
+'How much does the course cost?':['कोर्स की कीमत क्या है?','कोर्सची किंमत किती आहे?'],
+'The planned price is ₹4,999. Please contact the centre for current course and payment details.':['प्रस्तावित कीमत ₹4,999 है। वर्तमान कोर्स और भुगतान की जानकारी के लिए केंद्र से संपर्क करें।','नियोजित किंमत ₹४,९९९ आहे. सध्याच्या कोर्स आणि पेमेंट तपशीलांसाठी केंद्राशी संपर्क साधा.'],
+'Does this replace medical advice?':['क्या यह चिकित्सीय सलाह का विकल्प है?','हे वैद्यकीय सल्ल्याचा पर्याय आहे का?'],
+'No. The platform is for education and general wellness. Always follow your own healthcare professional’s advice.':['नहीं। यह platform शिक्षा और सामान्य स्वास्थ्य जागरूकता के लिए है। हमेशा अपने स्वास्थ्य विशेषज्ञ की सलाह मानें।','नाही. हे व्यासपीठ शिक्षण आणि सामान्य आरोग्य जागरूकतेसाठी आहे. नेहमी आपल्या आरोग्य तज्ज्ञांचा सल्ला पाळा.']
+});
+Object.assign(translations, {'Courses':['कोर्स','कोर्स']});
+Object.assign(translations, {'Full Garbh Sanskar Course':['पूरा गर्भ संस्कार कोर्स','संपूर्ण गर्भ संस्कार कोर्स']});
+Object.assign(translations, {
+'9-Month Pregnancy Journey':['नौ महीने की गर्भावस्था यात्रा','नऊ महिन्यांचा गर्भावस्था प्रवास'],
+'A planned nine-month Garbh Sanskar program exclusively for expecting mothers.':['केवल होने वाली माताओं के लिए नौ महीने का प्रस्तावित गर्भ संस्कार कार्यक्रम।','केवळ गर्भवती मातांसाठी नियोजित नऊ महिन्यांचा गर्भ संस्कार कार्यक्रम.'],
+'Every week: one recorded live session and seven days of different Garbh Sanskar activities.':['हर सप्ताह: एक रिकॉर्ड किया हुआ लाइव सत्र और सात दिनों के लिए अलग-अलग गर्भ संस्कार गतिविधियाँ।','प्रत्येक आठवड्यात: एक रेकॉर्ड केलेले लाइव्ह सत्र आणि सात दिवसांसाठी वेगवेगळे गर्भ संस्कार उपक्रम.'],
+'Across nine months: 36 weekly recorded sessions, with learning content such as guidance, exercises, meditation, mantras and stories.':['नौ महीनों में 36 साप्ताहिक रिकॉर्ड किए हुए सत्र, जिनमें मार्गदर्शन, व्यायाम, ध्यान, मंत्र और कहानियाँ जैसी सामग्री शामिल होगी।','नऊ महिन्यांत ३६ साप्ताहिक रेकॉर्ड केलेली सत्रे आणि मार्गदर्शन, व्यायाम, ध्यान, मंत्र व कथा यांसारखे शैक्षणिक साहित्य असेल.'],
+'Planned progress tracking for weekly video sessions and daily activity completion.':['साप्ताहिक वीडियो सत्र और दैनिक गतिविधि पूरी होने की प्रगति देखने की सुविधा प्रस्तावित है।','साप्ताहिक व्हिडिओ सत्रे आणि पूर्ण केलेल्या दैनंदिन उपक्रमांची प्रगती पाहण्याची सुविधा नियोजित आहे.'],
+'Course materials and progress features are being prepared.':['कोर्स सामग्री और प्रगति सुविधाएँ तैयार की जा रही हैं।','कोर्सचे साहित्य आणि प्रगती सुविधा तयार केल्या जात आहेत.']
+});
+Object.assign(translations, {'Weekly Learning & Progress':['साप्ताहिक सीख और प्रगति','साप्ताहिक शिक्षण आणि प्रगती']});
 export function translate(text,lang){return lang==='en'?text:(translations[text]?.[lang==='hi'?0:1]||text)}
