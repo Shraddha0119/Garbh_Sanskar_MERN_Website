@@ -2,6 +2,7 @@
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
     "axios": "^1.21.1",
+    "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"

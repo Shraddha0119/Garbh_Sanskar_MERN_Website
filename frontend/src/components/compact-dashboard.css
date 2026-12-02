@@ -1,0 +1,277 @@
+.page:has(.mother-dashboard) {
+  padding-top: 14px;
+}
+
+.page:has(.mother-dashboard) > .dashboard-head {
+  min-height: 70px;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  border: 1px solid #eadfd4;
+  background: #fffdfa;
+}
+
+.page:has(.mother-dashboard) > .dashboard-head > div {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+}
+
+.page:has(.mother-dashboard) > .dashboard-head .eyebrow,
+.page:has(.mother-dashboard) > .dashboard-head p:last-child {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.page:has(.mother-dashboard) > .dashboard-head h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: clamp(21px, 2.4vw, 29px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.page:has(.mother-dashboard) > .dashboard-head .outline {
+  padding: 9px 14px;
+}
+
+.page:has(.mother-dashboard) > .my-journey {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.my-journey > .journey-title,
+.my-journey > .request {
+  border: 1px solid #eadfd4;
+  background: #ffffff;
+  padding: 12px 18px;
+}
+
+.my-journey > .journey-title {
+  min-height: 62px;
+}
+
+.my-journey > .journey-title > div {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+}
+
+.my-journey > .journey-title .home-kicker,
+.my-journey > .journey-title h3 {
+  margin: 0;
+}
+
+.my-journey > .journey-title h3 {
+  font-size: 21px;
+}
+
+.my-journey > .journey-title .outline {
+  padding: 8px 13px;
+}
+
+.my-journey > .request {
+  align-items: center;
+  margin: 6px 0 0;
+  border: 0;
+  border-bottom: 1px solid #ffffff24;
+  border-radius: 14px 14px 0 0;
+  background: #633b46;
+  color: #ffffff;
+}
+
+.my-journey > .request > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.my-journey > .request p,
+.my-journey > .request small {
+  margin: 0;
+  color: #f1e4df;
+}
+
+.my-journey > .request strong {
+  color: #ffffff;
+}
+
+.my-journey > .request .home-button {
+  padding: 10px 15px;
+  border-color: #fffaf3;
+  background: #fffaf3;
+  color: #633b46;
+  white-space: nowrap;
+}
+
+.my-journey > .request .approval-note.approved {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-width: max-content;
+  padding: 7px 10px;
+  border: 1px solid #d8e6cf55;
+  border-radius: 999px;
+  background: #ffffff12;
+  color: #fffaf3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.my-journey > .request .approval-note.approved::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b8d7a9;
+  box-shadow: 0 0 0 3px #b8d7a920;
+  content: "";
+}
+
+.my-journey > .request .approval-note.approved:hover {
+  transform: translateY(-2px);
+  background: #ffffff20;
+  box-shadow: 0 7px 18px #2d182022;
+}
+
+.my-journey > .request + .mother-dashboard > .mother-welcome {
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+@media (min-width: 801px) {
+  .page:has(.mother-dashboard) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .page:has(.mother-dashboard) > * {
+    grid-column: 1 / -1;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head {
+    grid-column: 1;
+    height: 70px;
+    margin: 0;
+  }
+
+  .page:has(.mother-dashboard) > .my-journey {
+    display: contents;
+  }
+
+  .my-journey > .journey-title {
+    grid-column: 2;
+    height: 70px;
+    margin: 0;
+  }
+
+  .my-journey > .purchase-error,
+  .my-journey > .request,
+  .my-journey > .mother-dashboard {
+    grid-column: 1 / -1;
+  }
+
+  .my-journey > .request {
+    margin-top: -6px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .page:has(.mother-dashboard) > .dashboard-head > div {
+    gap: 8px;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head p:last-child,
+  .my-journey > .journey-title .home-kicker {
+    display: none;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head h2 {
+    font-size: clamp(20px, 2.4vw, 25px);
+  }
+
+  .my-journey > .journey-title {
+    padding-inline: 14px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 900px) {
+  .page:has(.mother-dashboard) > .dashboard-head .eyebrow {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .page:has(.mother-dashboard) {
+    padding-top: 10px;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head {
+    gap: 16px;
+    padding: 10px 12px;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head,
+  .my-journey > .journey-title {
+    min-height: 64px;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head > div,
+  .my-journey > .journey-title > div {
+    display: block;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head p:last-child {
+    display: none;
+  }
+
+  .my-journey > .journey-title .home-kicker {
+    margin-bottom: 5px;
+  }
+
+  .my-journey > .request {
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 560px) {
+  .page:has(.mother-dashboard) > .dashboard-head .eyebrow,
+  .my-journey > .request small {
+    display: none;
+  }
+
+  .my-journey > .request {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 440px) {
+  .page:has(.mother-dashboard) > .dashboard-head,
+  .my-journey > .journey-title {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head h2,
+  .my-journey > .journey-title h3 {
+    font-size: 19px;
+  }
+
+  .page:has(.mother-dashboard) > .dashboard-head .outline,
+  .my-journey > .journey-title .outline {
+    padding: 7px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .my-journey > .journey-title .home-kicker {
+    display: none;
+  }
+}

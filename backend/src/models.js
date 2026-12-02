@@ -5,6 +5,7 @@ userSchema.methods.checkPassword = function(password){ return this.password ? bc
 const User = mongoose.model('User',userSchema);
 const contactSchema = new mongoose.Schema({name:{type:String,required:true,maxlength:100}, email:{type:String,required:true,maxlength:254}, subject:{type:String,required:true,maxlength:150}, message:{type:String,required:true,maxlength:3000}, status:{type:String,default:'new'}},{timestamps:true});
 const Contact = mongoose.model('Contact',contactSchema);
-const notificationSchema = new mongoose.Schema({ user:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true}, message:{type:String,required:true}, readAt:Date },{timestamps:true});
+const notificationSchema = new mongoose.Schema({ user:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true}, message:{type:String,required:true}, key:{type:String,maxlength:150}, readAt:Date },{timestamps:true});
+notificationSchema.index({user:1,key:1},{unique:true,partialFilterExpression:{key:{$type:'string'}}});
 const Notification = mongoose.model('Notification',notificationSchema);
 module.exports={User,Contact,Notification};

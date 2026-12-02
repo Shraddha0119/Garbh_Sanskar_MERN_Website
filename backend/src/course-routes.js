@@ -1,19 +1,961 @@
-const express=require('express'),path=require('path'),fs=require('fs');const {Course,Lesson,Purchase,ActivityProgress}=require('./course-models');
-const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-const fileKey=v=>typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,159}$/.test(v)&&!v.includes('..');
-const courseInput=b=>({title:b.title,description:b.description,benefits:b.benefits||[],priceMinor:b.priceMinor,currency:b.currency,durationWeeks:b.durationWeeks,videoCount:b.videoCount||0,published:b.published===true});
-module.exports=function({auth,admin}){const r=express.Router();
-r.get('/courses',wrap(async(req,res)=>res.json({courses:await Course.find({published:true}).sort({createdAt:-1}).select('-__v').lean()})));
-r.get('/courses/:id',wrap(async(req,res)=>{const course=await Course.findOne({_id:req.params.id,published:true}).select('-__v').lean();if(!course)return res.status(404).json({error:'Course not found.'});res.json({course});}));
-r.get('/my-courses',auth,wrap(async(req,res)=>{const purchases=await Purchase.find({user:req.user._id,status:'paid'}).populate('course','title description durationWeeks videoCount').sort({paidAt:-1}).lean();res.json({purchases:purchases.filter(p=>p.course)});}));
-const access=wrap(async(req,res,next)=>{const purchase=await Purchase.findOne({user:req.user._id,course:req.params.courseId,status:'paid'});if(!purchase)return res.status(403).json({error:'A completed course purchase is required.'});next()});
-r.get('/my-courses/:courseId',auth,access,wrap(async(req,res)=>{const course=await Course.findById(req.params.courseId).select('title description durationWeeks videoCount');if(!course)return res.status(404).json({error:'Course not found.'});const lessons=await Lesson.find({course:course._id,published:true}).select('-videoFile -resources.file').sort({week:1}).lean();const progress=await ActivityProgress.find({user:req.user._id,course:course._id}).select('lesson activity completedAt').lean();res.json({course,lessons,progress});}));
-r.put('/my-courses/:courseId/lessons/:lessonId/activities/:activityId',auth,access,wrap(async(req,res)=>{if(typeof req.body.completed!=='boolean')return res.status(400).json({error:'Specify whether the activity is completed.'});const lesson=await Lesson.findOne({_id:req.params.lessonId,course:req.params.courseId,published:true});if(!lesson||!lesson.activities.id(req.params.activityId))return res.status(404).json({error:'Activity not found.'});const filter={user:req.user._id,course:lesson.course,lesson:lesson._id,activity:req.params.activityId};if(req.body.completed)await ActivityProgress.updateOne(filter,{$set:{completedAt:new Date()}},{upsert:true});else await ActivityProgress.deleteOne(filter);res.json({completed:req.body.completed});}));
-r.get('/my-courses/:courseId/lessons/:lessonId/media/:kind/:resourceId',auth,access,wrap(async(req,res)=>{const lesson=await Lesson.findOne({_id:req.params.lessonId,course:req.params.courseId,published:true}).select('+videoFile +resources.file');if(!lesson)return res.status(404).json({error:'Lesson not found.'});const key=req.params.kind==='video'&&req.params.resourceId==='file'?lesson.videoFile:req.params.kind==='resource'?lesson.resources.id(req.params.resourceId)?.file:null;if(!fileKey(key)||!process.env.COURSE_MEDIA_DIR)return res.status(404).json({error:'Media is unavailable.'});let root,resolved;try{root=fs.realpathSync(path.resolve(process.env.COURSE_MEDIA_DIR));resolved=fs.realpathSync(path.join(root,key))}catch{return res.status(404).json({error:'Media is unavailable.'})}if(path.dirname(resolved)!==root)return res.status(403).json({error:'Invalid media location.'});res.set('Cache-Control','private, no-store');res.sendFile(resolved);}));
-r.get('/admin/courses',auth,admin,wrap(async(req,res)=>res.json({courses:await Course.find().sort({createdAt:-1}).lean()})));
-r.post('/admin/courses',auth,admin,wrap(async(req,res)=>res.status(201).json({course:await Course.create(courseInput(req.body))})));
-r.patch('/admin/courses/:id',auth,admin,wrap(async(req,res)=>{const course=await Course.findById(req.params.id);if(!course)return res.status(404).json({error:'Course not found.'});course.set(courseInput(req.body));await course.save();res.json({course});}));
-r.get('/admin/courses/:courseId/lessons',auth,admin,wrap(async(req,res)=>res.json({lessons:await Lesson.find({course:req.params.courseId}).select('+videoFile +resources.file').sort({week:1}).lean()})));
-r.put('/admin/courses/:courseId/lessons/:week',auth,admin,wrap(async(req,res)=>{const course=await Course.findById(req.params.courseId),week=Number(req.params.week);if(!course||!Number.isInteger(week)||week<1||week>course.durationWeeks)return res.status(400).json({error:'Invalid course or week.'});const {title,description='',videoFile='',resources=[],activities=[],published=false}=req.body;if((videoFile&&!fileKey(videoFile))||!Array.isArray(resources)||resources.some(x=>!fileKey(x.file))||!Array.isArray(activities)||activities.length>7)return res.status(400).json({error:'Invalid media filename or activities.'});let lesson=await Lesson.findOne({course:course._id,week}).select('+videoFile +resources.file');if(!lesson)lesson=new Lesson({course:course._id,week});lesson.set({title,description,videoFile,resources,activities,published:published===true});await lesson.save();res.json({lesson});}));
-r.get('/admin/purchases',auth,admin,wrap(async(req,res)=>res.json({purchases:await Purchase.find().populate('user','name email').populate('course','title').sort({createdAt:-1}).limit(200).lean()})));
-return r;};
+const express = require("express"),
+  path = require("path"),
+  fs = require("fs"),
+  crypto = require("crypto"),
+  multer = require("multer");
+const {
+  Course,
+  Lesson,
+  ActivityCategory,
+  Purchase,
+  CourseEnrollment,
+  ActivityProgress,
+  VideoProgress,
+  Announcement,
+} = require("./course-models");
+const { User, Notification } = require("./models");
+const wrap = (fn) => (req, res, next) =>
+  Promise.resolve(fn(req, res, next)).catch(next);
+const fileKey = (v) =>
+  typeof v === "string" &&
+  /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,159}$/.test(v) &&
+  !v.includes("..");
+const courseInput = (b) => ({
+  title: b.title,
+  description: b.description,
+  benefits: b.benefits || [],
+  priceMinor: b.priceMinor,
+  currency: b.currency,
+  durationWeeks: b.durationWeeks,
+  videoCount: b.videoCount || 0,
+  published: b.published === true,
+});
+const validEmail = (v) =>
+  typeof v === "string" &&
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) &&
+  v.length <= 254;
+const validPhone = (v) =>
+  typeof v === "string" && /^\+?[\d\s()-]{7,20}$/.test(v);
+const cleanDate = (v) => (v ? new Date(v) : undefined);
+const dateValid = (v) => !v || !Number.isNaN(new Date(v).getTime());
+const orderId = () =>
+  `GS-DEMO-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+const transactionId = () =>
+  `DEMO-TXN-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+const placeholderActivities = () =>
+  Array.from({ length: 7 }, (_, i) => ({
+    day: i + 1,
+    title: `Day ${i + 1} activity`,
+    description: "Admin-managed activity content will be available here.",
+    status: "published",
+    order: 1,
+  }));
+const mediaRoot = path.resolve(
+  process.env.COURSE_MEDIA_DIR || path.join(__dirname, "..", "private-media"),
+);
+fs.mkdirSync(mediaRoot, { recursive: true });
+const allowedMedia = new Map([
+  ["image/jpeg", ".jpg"],
+  ["image/png", ".png"],
+  ["image/webp", ".webp"],
+  ["audio/mpeg", ".mp3"],
+  ["audio/mp4", ".m4a"],
+  ["video/mp4", ".mp4"],
+  ["application/pdf", ".pdf"],
+  ["text/vtt", ".vtt"],
+]);
+const mediaUpload = multer({
+  storage: multer.diskStorage({
+    destination: mediaRoot,
+    filename: (req, file, cb) =>
+      cb(
+        null,
+        `${Date.now().toString(36)}-${crypto.randomBytes(12).toString("hex")}${allowedMedia.get(file.mimetype) || ""}`,
+      ),
+  }),
+  limits: { files: 1, fileSize: 100 * 1024 * 1024, fields: 2, parts: 3 },
+  fileFilter: (req, file, cb) =>
+    allowedMedia.has(file.mimetype)
+      ? cb(null, true)
+      : cb(new Error("Unsupported media type.")),
+});
+
+async function ensureJourney(course) {
+  const weeks = Math.min(36, course.durationWeeks || 36);
+  for (let week = 1; week <= weeks; week++) {
+    const existing = await Lesson.findOne({ course: course._id, week });
+    if (!existing) {
+      await Lesson.create({
+        course: course._id,
+        week,
+        title: `Week ${week}`,
+        description: "This weekly module is being prepared by the centre.",
+        activities: placeholderActivities(),
+        published: true,
+      });
+      continue;
+    }
+    if (existing.activities.length < 7) {
+      existing.activities.push(
+        ...placeholderActivities().slice(existing.activities.length),
+      );
+      await existing.save();
+    }
+  }
+}
+
+module.exports = function ({ auth, admin }) {
+  const r = express.Router();
+  r.post(
+    "/admin/media",
+    auth,
+    admin,
+    mediaUpload.single("file"),
+    (req, res) => {
+      if (!req.file)
+        return res
+          .status(400)
+          .json({
+            error:
+              "Choose an image, audio, MP4 video, PDF or VTT captions file.",
+          });
+      res
+        .status(201)
+        .json({
+          file: req.file.filename,
+          mimeType: req.file.mimetype,
+          size: req.file.size,
+        });
+    },
+  );
+  r.get(
+    "/courses",
+    wrap(async (req, res) =>
+      res.json({
+        courses: await Course.find({ published: true })
+          .sort({ createdAt: -1 })
+          .select("-__v")
+          .lean(),
+      }),
+    ),
+  );
+  r.get(
+    "/courses/:id",
+    wrap(async (req, res) => {
+      const course = await Course.findOne({
+        _id: req.params.id,
+        published: true,
+      })
+        .select("-__v")
+        .lean();
+      if (!course) return res.status(404).json({ error: "Course not found." });
+      res.json({ course });
+    }),
+  );
+  r.post(
+    "/purchases",
+    auth,
+    wrap(async (req, res) => {
+      if (req.user.role !== "user")
+        return res
+          .status(403)
+          .json({ error: "Only user accounts can purchase courses." });
+      const {
+        courseId,
+        fullName,
+        email,
+        mobile,
+        address,
+        language,
+        expectedDeliveryDate,
+        lmpDate,
+        termsAccepted,
+        privacyAccepted,
+      } = req.body;
+      if (
+        typeof fullName !== "string" ||
+        !fullName.trim() ||
+        fullName.length > 100 ||
+        !validEmail(email) ||
+        !validPhone(mobile) ||
+        typeof address !== "string" ||
+        !address.trim() ||
+        address.length > 500 ||
+        !["en", "hi", "mr"].includes(language) ||
+        termsAccepted !== true ||
+        privacyAccepted !== true ||
+        !dateValid(expectedDeliveryDate) ||
+        !dateValid(lmpDate)
+      )
+        return res.status(400).json({
+          error:
+            "Please complete all required purchase details and accept both policies.",
+        });
+      const course = await Course.findOne({ _id: courseId, published: true });
+      if (!course)
+        return res.status(404).json({ error: "Course is unavailable." });
+      const existing = await Purchase.findOne({
+        user: req.user._id,
+        course: course._id,
+        status: { $in: ["pending", "paid"] },
+      }).sort({ createdAt: -1 });
+      if (existing)
+        return res.status(409).json({
+          error:
+            "You already have an active payment or purchase for this course.",
+          purchase: existing,
+        });
+      const now = new Date();
+      const purchase = await Purchase.create({
+        user: req.user._id,
+        course: course._id,
+        fullName: fullName.trim(),
+        email: email.toLowerCase().trim(),
+        mobile,
+        address: address.trim(),
+        language,
+        expectedDeliveryDate: cleanDate(expectedDeliveryDate),
+        lmpDate: cleanDate(lmpDate),
+        termsAcceptedAt: now,
+        privacyAcceptedAt: now,
+        amountMinor: course.priceMinor,
+        currency: course.currency,
+        provider: "DEMO_QR",
+        providerOrderId: orderId(),
+      });
+      res.status(201).json({ purchase, course });
+    }),
+  );
+  r.get(
+    "/purchases/:id",
+    auth,
+    wrap(async (req, res) => {
+      const purchase = await Purchase.findOne({
+        _id: req.params.id,
+        user: req.user._id,
+      }).populate("course", "title durationWeeks");
+      if (!purchase)
+        return res.status(404).json({ error: "Purchase not found." });
+      res.json({ purchase });
+    }),
+  );
+  r.patch(
+    "/purchases/:id/demo-payment",
+    auth,
+    wrap(async (req, res) => {
+      if (!["success", "failed"].includes(req.body.result))
+        return res
+          .status(400)
+          .json({ error: "Choose a valid demo payment result." });
+      const purchase = await Purchase.findOne({
+        _id: req.params.id,
+        user: req.user._id,
+        status: { $in: ["pending", "failed"] },
+      }).populate("course", "title");
+      if (!purchase)
+        return res
+          .status(409)
+          .json({ error: "This demo payment can no longer be changed." });
+      if (req.body.result === "failed") {
+        purchase.status = "failed";
+        purchase.providerPaymentId = undefined;
+        purchase.paidAt = undefined;
+        await purchase.save();
+        return res.json({ purchase });
+      }
+      purchase.status = "paid";
+      purchase.providerPaymentId = transactionId();
+      purchase.paidAt = new Date();
+      purchase.approvalStatus = "pending";
+      purchase.decisionMessage = "";
+      await purchase.save();
+      const admins = await User.find({ role: "admin" }).select("_id");
+      if (admins.length)
+        await Notification.insertMany(
+          admins.map((a) => ({
+            user: a._id,
+            message: `New paid course purchase awaiting approval: ${purchase.fullName} · ${purchase.course.title} · ${purchase.providerOrderId}`,
+          })),
+        );
+      res.json({ purchase });
+    }),
+  );
+  r.get(
+    "/my-courses",
+    auth,
+    wrap(async (req, res) => {
+      const purchases = await Purchase.find({ user: req.user._id })
+        .populate("course", "title description durationWeeks videoCount")
+        .sort({ createdAt: -1 })
+        .lean();
+      res.json({ purchases: purchases.filter((p) => p.course) });
+    }),
+  );
+  const access = wrap(async (req, res, next) => {
+    const enrollment = await CourseEnrollment.findOne({
+      user: req.user._id,
+      course: req.params.courseId,
+      status: "active",
+    });
+    if (!enrollment)
+      return res.status(403).json({
+        error:
+          "Successful payment and admin approval are required to start this course.",
+      });
+    req.enrollment = enrollment;
+    next();
+  });
+  r.get(
+    "/my-courses/:courseId",
+    auth,
+    access,
+    wrap(async (req, res) => {
+      const course = await Course.findById(req.params.courseId).select(
+        "title description durationWeeks videoCount",
+      );
+      if (!course) return res.status(404).json({ error: "Course not found." });
+      const lessons = await Lesson.find({ course: course._id, published: true })
+        .select(
+          "-videoFile -video.captionsFile -video.thumbnailFile -resources.file -activities.resource.file",
+        )
+        .populate("activities.category", "name")
+        .sort({ week: 1 })
+        .lean();
+      const [progress, videoProgress, purchase, announcements] =
+        await Promise.all([
+          ActivityProgress.find({ user: req.user._id, course: course._id })
+            .select("lesson activity startedAt completedAt")
+            .lean(),
+          VideoProgress.find({ user: req.user._id, course: course._id })
+            .select("lesson watchedSeconds completedAt")
+            .lean(),
+          Purchase.findById(req.enrollment.purchase)
+            .select("expectedDeliveryDate lmpDate language")
+            .lean(),
+          Announcement.find({
+            $and: [
+              { $or: [{ course: course._id }, { course: null }] },
+              { published: true },
+              { startsAt: { $lte: new Date() } },
+              { $or: [{ endsAt: null }, { endsAt: { $gte: new Date() } }] },
+            ],
+          })
+            .sort({ createdAt: -1 })
+            .lean(),
+        ]);
+      const elapsed = Math.max(
+          0,
+          Date.now() - req.enrollment.startDate.getTime(),
+        ),
+        currentWeek = Math.min(
+          req.enrollment.totalWeeks,
+          Math.floor(elapsed / (7 * 86400000)) + 1,
+        ),
+        now = new Date();
+      const visible = lessons.map((l) => {
+        const releaseDate =
+          l.releaseDate ||
+          new Date(
+            req.enrollment.startDate.getTime() + (l.week - 1) * 7 * 86400000,
+          );
+        return {
+          ...l,
+          activities: l.activities.filter(
+            (a) =>
+              a.status === "published" ||
+              (a.status === "scheduled" &&
+                a.releaseDate &&
+                new Date(a.releaseDate) <= now),
+          ),
+          released: new Date(releaseDate) <= now,
+          releaseDate,
+        };
+      });
+      const todayNumber = Math.min(7, (Math.floor(elapsed / 86400000) % 7) + 1),
+        todayCount =
+          visible
+            .find((l) => l.week === currentWeek)
+            ?.activities.filter((a) => a.day === todayNumber).length || 0;
+      await Promise.all([
+        Notification.updateOne(
+          {
+            user: req.user._id,
+            key: `course-${course._id}-week-${currentWeek}`,
+          },
+          {
+            $setOnInsert: {
+              user: req.user._id,
+              key: `course-${course._id}-week-${currentWeek}`,
+              message: `Course Week ${currentWeek} is now available.`,
+            },
+          },
+          { upsert: true },
+        ),
+        todayCount
+          ? Notification.updateOne(
+              {
+                user: req.user._id,
+                key: `course-${course._id}-week-${currentWeek}-day-${todayNumber}`,
+              },
+              {
+                $setOnInsert: {
+                  user: req.user._id,
+                  key: `course-${course._id}-week-${currentWeek}-day-${todayNumber}`,
+                  message: `${todayCount} daily learning ${todayCount === 1 ? "activity is" : "activities are"} available today.`,
+                },
+              },
+              { upsert: true },
+            )
+          : Promise.resolve(),
+      ]);
+      res.json({
+        course,
+        enrollment: req.enrollment,
+        currentWeek,
+        expectedDeliveryDate: purchase?.expectedDeliveryDate,
+        lmpDate: purchase?.lmpDate,
+        preferredLanguage: purchase?.language,
+        lessons: visible,
+        progress,
+        videoProgress,
+        announcements,
+      });
+    }),
+  );
+  r.put(
+    "/my-courses/:courseId/lessons/:lessonId/activities/:activityId",
+    auth,
+    access,
+    wrap(async (req, res) => {
+      if (typeof req.body.completed !== "boolean" && req.body.started !== true)
+        return res.status(400).json({
+          error: "Specify whether the activity is started or completed.",
+        });
+      const lesson = await Lesson.findOne({
+        _id: req.params.lessonId,
+        course: req.params.courseId,
+        published: true,
+      });
+      const activity = lesson?.activities.id(req.params.activityId);
+      if (!activity || !["published", "scheduled"].includes(activity.status))
+        return res.status(404).json({ error: "Activity not found." });
+      const release =
+        lesson.releaseDate ||
+        new Date(
+          req.enrollment.startDate.getTime() + (lesson.week - 1) * 7 * 86400000,
+        );
+      if (
+        release > new Date() ||
+        (activity.releaseDate && activity.releaseDate > new Date())
+      )
+        return res
+          .status(403)
+          .json({ error: "This activity has not been released yet." });
+      const filter = {
+        user: req.user._id,
+        course: lesson.course,
+        lesson: lesson._id,
+        activity: req.params.activityId,
+      };
+      const set = { startedAt: new Date() };
+      if (req.body.completed === true) set.completedAt = new Date();
+      if (req.body.completed === false) set.completedAt = null;
+      const record = await ActivityProgress.findOneAndUpdate(
+        filter,
+        { $set: set },
+        { upsert: true, new: true },
+      );
+      res.json({ progress: record });
+    }),
+  );
+  r.put(
+    "/my-courses/:courseId/lessons/:lessonId/video-progress",
+    auth,
+    access,
+    wrap(async (req, res) => {
+      const lesson = await Lesson.findOne({
+        _id: req.params.lessonId,
+        course: req.params.courseId,
+        published: true,
+      });
+      if (!lesson) return res.status(404).json({ error: "Lesson not found." });
+      const release =
+        lesson.releaseDate ||
+        new Date(
+          req.enrollment.startDate.getTime() + (lesson.week - 1) * 7 * 86400000,
+        );
+      if (release > new Date())
+        return res
+          .status(403)
+          .json({ error: "This video has not been released yet." });
+      const watchedSeconds = Math.max(
+          0,
+          Math.min(86400, Number(req.body.watchedSeconds) || 0),
+        ),
+        set = { watchedSeconds };
+      if (req.body.completed === true) set.completedAt = new Date();
+      const progress = await VideoProgress.findOneAndUpdate(
+        { user: req.user._id, course: lesson.course, lesson: lesson._id },
+        { $set: set },
+        { upsert: true, new: true },
+      );
+      res.json({ progress });
+    }),
+  );
+  r.get(
+    "/my-courses/:courseId/lessons/:lessonId/media/:kind/:resourceId",
+    auth,
+    access,
+    wrap(async (req, res) => {
+      const lesson = await Lesson.findOne({
+        _id: req.params.lessonId,
+        course: req.params.courseId,
+        published: true,
+      }).select("+videoFile +resources.file +activities.resource.file");
+      if (!lesson) return res.status(404).json({ error: "Lesson not found." });
+      const currentWeek =
+        Math.floor(
+          Math.max(0, Date.now() - req.enrollment.startDate.getTime()) /
+            (7 * 86400000),
+        ) + 1;
+      if (lesson.week > currentWeek)
+        return res
+          .status(403)
+          .json({ error: "This week has not been released yet." });
+      const key =
+        req.params.kind === "video" && req.params.resourceId === "file"
+          ? lesson.videoFile
+          : req.params.kind === "resource"
+            ? lesson.resources.id(req.params.resourceId)?.file
+            : req.params.kind === "activity"
+              ? lesson.activities.id(req.params.resourceId)?.resource?.file
+              : null;
+      if (!fileKey(key))
+        return res.status(404).json({
+          error:
+            "Media is unavailable. The centre has not uploaded this item yet.",
+        });
+      let root, resolved;
+      try {
+        root = fs.realpathSync(mediaRoot);
+        resolved = fs.realpathSync(path.join(root, key));
+      } catch {
+        return res.status(404).json({ error: "Media is unavailable." });
+      }
+      if (path.dirname(resolved) !== root)
+        return res.status(403).json({ error: "Invalid media location." });
+      res.set("Cache-Control", "private, no-store");
+      res.sendFile(resolved);
+    }),
+  );
+  r.get(
+    "/admin/courses",
+    auth,
+    admin,
+    wrap(async (req, res) =>
+      res.json({ courses: await Course.find().sort({ createdAt: -1 }).lean() }),
+    ),
+  );
+  r.post(
+    "/admin/courses",
+    auth,
+    admin,
+    wrap(async (req, res) =>
+      res
+        .status(201)
+        .json({ course: await Course.create(courseInput(req.body)) }),
+    ),
+  );
+  r.patch(
+    "/admin/courses/:id",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const course = await Course.findById(req.params.id);
+      if (!course) return res.status(404).json({ error: "Course not found." });
+      course.set(courseInput(req.body));
+      await course.save();
+      res.json({ course });
+    }),
+  );
+  r.get(
+    "/admin/courses/:courseId/lessons",
+    auth,
+    admin,
+    wrap(async (req, res) =>
+      res.json({
+        lessons: await Lesson.find({ course: req.params.courseId })
+          .select(
+            "+videoFile +video.captionsFile +video.thumbnailFile +resources.file +activities.resource.file",
+          )
+          .populate("activities.category", "name")
+          .sort({ week: 1 })
+          .lean(),
+      }),
+    ),
+  );
+  r.put(
+    "/admin/courses/:courseId/lessons/:week",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const course = await Course.findById(req.params.courseId),
+        week = Number(req.params.week);
+      if (
+        !course ||
+        !Number.isInteger(week) ||
+        week < 1 ||
+        week > course.durationWeeks
+      )
+        return res.status(400).json({ error: "Invalid course or week." });
+      const {
+        title,
+        description = "",
+        videoFile = "",
+        resources = [],
+        activities = [],
+        published = false,
+      } = req.body;
+      if (
+        (videoFile && !fileKey(videoFile)) ||
+        !Array.isArray(resources) ||
+        resources.some((x) => !fileKey(x.file)) ||
+        !Array.isArray(activities) ||
+        activities.length > 7
+      )
+        return res
+          .status(400)
+          .json({ error: "Invalid media filename or activities." });
+      let lesson = await Lesson.findOne({ course: course._id, week }).select(
+        "+videoFile +resources.file",
+      );
+      if (!lesson) lesson = new Lesson({ course: course._id, week });
+      lesson.set({
+        title,
+        description,
+        videoFile,
+        resources,
+        activities,
+        published: published === true,
+      });
+      await lesson.save();
+      res.json({ lesson });
+    }),
+  );
+  r.get(
+    "/admin/purchases",
+    auth,
+    admin,
+    wrap(async (req, res) =>
+      res.json({
+        purchases: await Purchase.find()
+          .populate("user", "name email phone")
+          .populate("course", "title durationWeeks")
+          .populate("reviewedBy", "name email")
+          .sort({ createdAt: -1 })
+          .limit(200)
+          .lean(),
+      }),
+    ),
+  );
+  r.patch(
+    "/admin/purchases/:id/approval",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const { status, message = "" } = req.body;
+      if (
+        !["approved", "rejected"].includes(status) ||
+        typeof message !== "string" ||
+        message.length > 500
+      )
+        return res.status(400).json({ error: "Invalid approval decision." });
+      const purchase = await Purchase.findOne({
+        _id: req.params.id,
+        status: "paid",
+      }).populate("course");
+      if (!purchase)
+        return res
+          .status(409)
+          .json({ error: "Only a successful demo payment can be reviewed." });
+      if (purchase.approvalStatus === "approved")
+        return res.json({
+          purchase,
+          enrollment: await CourseEnrollment.findOne({
+            user: purchase.user,
+            course: purchase.course._id,
+          }),
+          alreadyApproved: true,
+        });
+      if (purchase.approvalStatus === "rejected")
+        return res
+          .status(409)
+          .json({ error: "This request was already rejected." });
+      if (status === "rejected") {
+        purchase.approvalStatus = "rejected";
+        purchase.decisionMessage = message;
+        purchase.reviewedBy = req.user._id;
+        purchase.reviewedAt = new Date();
+        await purchase.save();
+        await Notification.create({
+          user: purchase.user,
+          message: `Your course purchase request was rejected.${message ? " " + message : ""}`,
+        });
+        return res.json({ purchase });
+      }
+      await ensureJourney(purchase.course);
+      const startDate = new Date();
+      const enrollment = await CourseEnrollment.findOneAndUpdate(
+        { user: purchase.user, course: purchase.course._id },
+        {
+          $setOnInsert: {
+            purchase: purchase._id,
+            status: "active",
+            startDate,
+            totalWeeks: Math.min(36, purchase.course.durationWeeks || 36),
+            totalActivitySlots: 252,
+          },
+        },
+        { upsert: true, new: true },
+      );
+      purchase.approvalStatus = "approved";
+      purchase.decisionMessage = message;
+      purchase.reviewedBy = req.user._id;
+      purchase.reviewedAt = new Date();
+      purchase.courseStartDate = enrollment.startDate;
+      await purchase.save();
+      await Notification.create({
+        user: purchase.user,
+        message: `Your 9-month Garbh Sanskar course is approved and active.${message ? " " + message : ""}`,
+      });
+      res.json({ purchase, enrollment });
+    }),
+  );
+  r.get(
+    "/admin/activity-categories",
+    auth,
+    admin,
+    wrap(async (req, res) =>
+      res.json({
+        categories: await ActivityCategory.find().sort({ name: 1 }).lean(),
+      }),
+    ),
+  );
+  r.post(
+    "/admin/activity-categories",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const { name, description = "", enabled = true } = req.body;
+      if (typeof name !== "string" || !name.trim() || name.length > 100)
+        return res.status(400).json({ error: "Enter a valid category name." });
+      res.status(201).json({
+        category: await ActivityCategory.create({
+          name: name.trim(),
+          description,
+          enabled: enabled === true,
+        }),
+      });
+    }),
+  );
+  r.patch(
+    "/admin/activity-categories/:id",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const category = await ActivityCategory.findByIdAndUpdate(
+        req.params.id,
+        {
+          $set: {
+            name: req.body.name,
+            description: req.body.description || "",
+            enabled: req.body.enabled === true,
+          },
+        },
+        { new: true, runValidators: true },
+      );
+      if (!category)
+        return res.status(404).json({ error: "Category not found." });
+      res.json({ category });
+    }),
+  );
+  r.get(
+    "/admin/activity-suggestions",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const week = Math.max(1, Math.min(36, Number(req.query.week) || 1)),
+        month = Math.ceil(week / 4),
+        categories = await ActivityCategory.find({ enabled: true })
+          .sort({ name: 1 })
+          .lean(),
+        assigned = await Lesson.findOne({ course: req.query.courseId, week })
+          .select("activities.title activities.category")
+          .lean();
+      res.json({
+        month,
+        week,
+        suggestions: categories.map((c) => ({
+          category: c,
+          idea: `Plan a Month ${month}, Week ${week} ${c.name} activity using reviewed content from the centre.`,
+          previouslyAssigned:
+            assigned?.activities.some(
+              (a) => String(a.category) === String(c._id),
+            ) || false,
+        })),
+      });
+    }),
+  );
+  r.patch(
+    "/admin/courses/:courseId/lessons/:week/video",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const lesson = await Lesson.findOne({
+        course: req.params.courseId,
+        week: Number(req.params.week),
+      }).select("+videoFile +video.captionsFile +video.thumbnailFile");
+      if (!lesson)
+        return res
+          .status(404)
+          .json({ error: "Create the weekly module first." });
+      const {
+        title = "",
+        description,
+        videoFile = "",
+        durationMinutes = 0,
+        language = "en",
+        objectives = [],
+        captionsFile = "",
+        thumbnailFile = "",
+        reviewStatus = "pending",
+        releaseDate,
+        published,
+      } = req.body;
+      if (
+        [videoFile, captionsFile, thumbnailFile].some(
+          (v) => v && !fileKey(v),
+        ) ||
+        !["en", "hi", "mr"].includes(language) ||
+        !["pending", "reviewed"].includes(reviewStatus)
+      )
+        return res.status(400).json({ error: "Invalid video details." });
+      lesson.videoFile = videoFile;
+      lesson.video = {
+        title,
+        durationMinutes: Number(durationMinutes) || 0,
+        language,
+        objectives: Array.isArray(objectives) ? objectives : [],
+        captionsFile,
+        thumbnailFile,
+        reviewStatus,
+      };
+      if (typeof description === "string") lesson.description = description;
+      if (releaseDate) lesson.releaseDate = new Date(releaseDate);
+      if (typeof published === "boolean") lesson.published = published;
+      await lesson.save();
+      res.json({ lesson });
+    }),
+  );
+  r.post(
+    "/admin/courses/:courseId/lessons/:week/activities",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const lesson = await Lesson.findOne({
+        course: req.params.courseId,
+        week: Number(req.params.week),
+      }).select("+activities.resource.file");
+      if (!lesson)
+        return res
+          .status(404)
+          .json({ error: "Create the weekly module first." });
+      const a = req.body;
+      if (
+        !Number.isInteger(Number(a.day)) ||
+        a.day < 1 ||
+        a.day > 7 ||
+        typeof a.title !== "string" ||
+        !a.title.trim() ||
+        !["draft", "published", "scheduled"].includes(a.status || "draft") ||
+        !["pending", "reviewed"].includes(a.reviewStatus || "pending") ||
+        (a.resource?.file && !fileKey(a.resource.file))
+      )
+        return res.status(400).json({ error: "Invalid activity details." });
+      if (a.status === "published" && a.reviewStatus !== "reviewed")
+        return res.status(409).json({
+          error: "Professional review is required before publishing.",
+        });
+      lesson.activities.push({
+        ...a,
+        day: Number(a.day),
+        title: a.title.trim(),
+        order:
+          Number(a.order) ||
+          lesson.activities.filter((x) => x.day === Number(a.day)).length + 1,
+      });
+      await lesson.save();
+      res
+        .status(201)
+        .json({ activity: lesson.activities[lesson.activities.length - 1] });
+    }),
+  );
+  r.patch(
+    "/admin/courses/:courseId/lessons/:week/activities/:activityId",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      const lesson = await Lesson.findOne({
+        course: req.params.courseId,
+        week: Number(req.params.week),
+      }).select("+activities.resource.file");
+      const activity = lesson?.activities.id(req.params.activityId);
+      if (!activity)
+        return res.status(404).json({ error: "Activity not found." });
+      if (
+        req.body.status === "published" &&
+        (req.body.reviewStatus || activity.reviewStatus) !== "reviewed"
+      )
+        return res.status(409).json({
+          error: "Professional review is required before publishing.",
+        });
+      if (req.body.resource?.file && !fileKey(req.body.resource.file))
+        return res.status(400).json({ error: "Invalid resource filename." });
+      activity.set(req.body);
+      await lesson.save();
+      res.json({ activity });
+    }),
+  );
+  r.get(
+    "/admin/announcements",
+    auth,
+    admin,
+    wrap(async (req, res) =>
+      res.json({
+        announcements: await Announcement.find().sort({ createdAt: -1 }).lean(),
+      }),
+    ),
+  );
+  r.post(
+    "/admin/announcements",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+      if (
+        typeof req.body.message !== "string" ||
+        !req.body.message.trim() ||
+        req.body.message.length > 500
+      )
+        return res.status(400).json({ error: "Enter an announcement." });
+      const announcement = await Announcement.create({
+        course: req.body.course || undefined,
+        message: req.body.message.trim(),
+        published: req.body.published !== false,
+        startsAt: req.body.startsAt || new Date(),
+        endsAt: req.body.endsAt || undefined,
+      });
+      res.status(201).json({ announcement });
+    }),
+  );
+  return r;
+};
