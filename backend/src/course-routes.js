@@ -197,15 +197,30 @@ module.exports = function ({ auth, admin }) {
       const existing = await Purchase.findOne({
         user: req.user._id,
         course: course._id,
-        status: { $in: ["pending", "paid"] },
+        status: { $in: ["pending", "failed", "paid"] },
       }).sort({ createdAt: -1 });
-      if (existing)
+      if (existing?.status === "paid")
         return res.status(409).json({
-          error:
-            "You already have an active payment or purchase for this course.",
+          error: "Payment has already been recorded for this course.",
           purchase: existing,
         });
       const now = new Date();
+      if (existing) {
+        existing.fullName = fullName.trim();
+        existing.email = email.toLowerCase().trim();
+        existing.mobile = mobile;
+        existing.address = address.trim();
+        existing.language = language;
+        existing.expectedDeliveryDate = cleanDate(expectedDeliveryDate);
+        existing.lmpDate = cleanDate(lmpDate);
+        existing.termsAcceptedAt = now;
+        existing.privacyAcceptedAt = now;
+        existing.status = "pending";
+        existing.amountMinor = course.priceMinor;
+        existing.currency = course.currency;
+        await existing.save();
+        return res.json({ purchase: existing, course, reused: true });
+      }
       const purchase = await Purchase.create({
         user: req.user._id,
         course: course._id,
@@ -224,6 +239,20 @@ module.exports = function ({ auth, admin }) {
         providerOrderId: orderId(),
       });
       res.status(201).json({ purchase, course });
+    }),
+  );
+  r.get(
+    "/purchases/pending/:courseId",
+    auth,
+    wrap(async (req, res) => {
+      const purchase = await Purchase.findOne({
+        user: req.user._id,
+        course: req.params.courseId,
+        status: { $in: ["pending", "failed"] },
+      })
+        .sort({ updatedAt: -1 })
+        .lean();
+      res.json({ purchase: purchase || null });
     }),
   );
   r.get(

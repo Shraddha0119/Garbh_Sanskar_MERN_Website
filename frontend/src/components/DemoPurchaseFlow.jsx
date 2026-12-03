@@ -54,10 +54,22 @@ export default function DemoPurchaseFlow({
     [downloading, setDownloading] = useState(false),
     [failed, setFailed] = useState(false);
   useEffect(() => {
-    api("/users/me", token)
-      .then((d) => setMe(d.user))
+    Promise.all([
+      api("/users/me", token),
+      api(`/purchases/pending/${course._id}`, token).catch(() => ({
+        purchase: null,
+      })),
+    ])
+      .then(([userData, pendingData]) => {
+        setMe(userData.user);
+        if (pendingData.purchase) {
+          setPurchase(pendingData.purchase);
+          setFailed(pendingData.purchase.status === "failed");
+          setStep("payment");
+        }
+      })
       .catch((e) => setError(e.message));
-  }, [token]);
+  }, [token, course._id]);
   async function proceed(e) {
     e.preventDefault();
     setBusy(true);

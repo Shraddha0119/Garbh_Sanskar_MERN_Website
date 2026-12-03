@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import './style.css';
 import './auth.css';
 import './home.css';
+import './hero-cleanup.css';
 import {translate} from './translations';
 import axios from 'axios';
 import {BrowserRouter,useLocation,useNavigate} from 'react-router-dom';

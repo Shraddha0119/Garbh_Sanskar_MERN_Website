@@ -22,9 +22,19 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
     [error, setError] = useState("");
   useEffect(() => {
     api("/courses")
-      .then((x) => setCourses(x.courses))
+      .then((x) => {
+        setCourses(x.courses);
+        const resumeId = new URLSearchParams(window.location.search).get(
+          "resume",
+        );
+        const resumeCourse = x.courses.find((course) => course._id === resumeId);
+        if (token && resumeCourse) {
+          setPurchasing(resumeCourse);
+          window.history.replaceState({}, "", "/courses");
+        }
+      })
       .catch(() => setError("Course information is temporarily unavailable."));
-  }, []);
+  }, [token]);
   if (purchasing)
     return (
       <DemoPurchaseFlow
@@ -118,13 +128,22 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
 }
 export function MyCourses({ token }) {
   const [items, setItems] = useState([]),
+    [incomplete, setIncomplete] = useState(null),
     [course, setCourse] = useState(null),
     [error, setError] = useState("");
   async function refresh() {
     try {
       const d = await api("/my-courses", token);
-      setItems(d.purchases);
-      const activePurchase = d.purchases.find(
+      const paidPurchases = d.purchases.filter(
+        (purchase) => purchase.status === "paid",
+      );
+      setItems(paidPurchases);
+      setIncomplete(
+        d.purchases.find((purchase) =>
+          ["pending", "failed"].includes(purchase.status),
+        ) || null,
+      );
+      const activePurchase = paidPurchases.find(
         (purchase) =>
           purchase.status === "paid" &&
           purchase.approvalStatus === "approved",
@@ -208,7 +227,25 @@ export function MyCourses({ token }) {
         </p>
       )}
       {items.length === 0 ? (
-        <p>No course purchases yet. Visit Courses to begin.</p>
+        <div className="incomplete-purchase">
+          <p>
+            {incomplete
+              ? "Your purchase details are saved, but payment is not complete."
+              : "No active course yet. Visit Courses to begin."}
+          </p>
+          {incomplete && (
+            <button
+              className="outline"
+              onClick={() =>
+                window.location.assign(
+                  `/courses?resume=${incomplete.course._id}`,
+                )
+              }
+            >
+              Continue payment →
+            </button>
+          )}
+        </div>
       ) : (
         items.map((p) => (
           <div className="request" key={p._id}>
