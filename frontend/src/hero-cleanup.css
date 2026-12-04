@@ -5,7 +5,7 @@
 
 .home-hero-grid {
   min-height: auto;
-  padding-top: 52px;
+  padding-top: 0;
   padding-bottom: 52px;
 }
 
@@ -17,10 +17,160 @@
   gap: 14px 16px;
 }
 
+.home-hero-intro {
+  margin-bottom: 12px;
+}
+
+.home-visual-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 42%;
+}
+
+.doctor-intro-full {
+  position: relative;
+}
+
+.doctor-intro {
+  position: relative;
+  z-index: auto;
+  margin-top: 0;
+  padding-top: 44px;
+  padding-bottom: 0;
+  min-height: calc(100vh - 84px);
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.doctor-intro-full .doctor-intro-media {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.doctor-intro-below > div {
+  transform: none;
+}
+
+/* Rootwell-style foreground sheet: About scrolls naturally over the video. */
+.about-profile {
+  position: relative;
+  z-index: 4;
+  width: auto;
+  margin: 0 16px;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 30px rgba(70, 59, 55, 0.08);
+  overflow: hidden;
+}
+
+/* Keep the sheet visible; reveal only its content, like the reference page. */
+.about-profile.rootwell-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.doctor-intro-full .doctor-intro-media video {
+  object-fit: contain;
+  object-position: center;
+}
+
+.doctor-intro-media video::-webkit-media-controls-play-button {
+  order: 20;
+  margin-left: auto;
+  filter: brightness(0) invert(1);
+}
+
+.doctor-intro-media video::-webkit-media-controls-current-time-display {
+  order: 21;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+
+.doctor-intro-media video::-webkit-media-controls-time-remaining-display {
+  order: 22;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+
+.doctor-intro-media video::-webkit-media-controls-panel {
+  background-image: none;
+  background-color: transparent;
+}
+
+.doctor-intro-media video::-webkit-media-controls-volume-slider,
+.doctor-intro-media video::-webkit-media-controls-mute-button,
+.doctor-intro-media video::-webkit-media-controls-fullscreen-button,
+.doctor-intro-media video::-webkit-media-controls-overflow-button {
+  filter: brightness(0) invert(1);
+}
+
+.doctor-intro-below {
+  position: absolute;
+  z-index: 2;
+  left: 30px;
+  right: 30px;
+  bottom: 48px;
+  min-height: 142px;
+  align-items: flex-end;
+  padding: 38px 32px 22px 3px;
+  border-radius: 0 0 8px 8px;
+  color: #fff;
+  background: transparent;
+  text-shadow: 0 2px 7px rgba(35, 25, 25, 0.85);
+  pointer-events: none;
+}
+
+.doctor-intro-below > div {
+  max-width: 430px;
+}
+
+.doctor-intro-below .home-kicker,
+.doctor-intro-below h2,
+.doctor-intro-below p:not(.home-kicker) {
+  color: #fff !important;
+}
+
+.doctor-intro-below .home-kicker {
+  margin-bottom: 5px;
+}
+
+.doctor-intro-below p:not(.home-kicker) {
+  margin-top: 6px;
+  max-width: 620px;
+}
+
+.doctor-demo-label {
+  display: none;
+}
+
 @media (min-width: 801px) {
   .home-hero-grid {
     min-height: calc(100vh - 84px);
     max-height: 760px;
+  }
+
+  .doctor-intro-full {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .home-about {
+    padding-top: 35px;
+  }
+
+  .about-profile {
+    padding-top: 20px;
+  }
+
+  .home-photo-label-top {
+    top: -15px;
+    right: -18px;
+    left: auto;
+    padding: 10px 12px;
   }
 }
 
@@ -28,6 +178,37 @@
   .home-hero-grid {
     padding-top: 48px;
     padding-bottom: 55px;
+  }
+
+  .doctor-intro {
+    margin-top: 0;
+    padding-top: 24px;
+    min-height: auto;
+    border-radius: 0;
+  }
+
+  .about-profile {
+    margin: 0 8px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -12px 32px rgba(70, 59, 55, 0.10);
+  }
+
+  .doctor-intro-below {
+    left: 22px;
+    right: 22px;
+    bottom: 42px;
+    min-height: 125px;
+    padding: 28px 18px 18px 3px;
+    gap: 10px;
+  }
+
+  .doctor-intro-below p:not(.home-kicker) {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .doctor-demo-label {
+    display: none;
   }
 }
 
@@ -39,5 +220,264 @@
 
   .home-hero-actions > * {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rootwell-reveal {
+    opacity: 0;
+    transform: translate3d(0, 72px, 0) scale(0.985);
+    transform-origin: center top;
+    transition: opacity 0.85s ease, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .rootwell-reveal.rootwell-in-view {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .rootwell-reveal-item {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0);
+    transition: opacity 0.72s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(0.08s + var(--reveal-order, 0) * 0.07s);
+  }
+
+  .rootwell-in-view .rootwell-reveal-item {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .doctor-intro.rootwell-reveal {
+    border-radius: 24px 24px 0 0;
+    overflow: hidden;
+  }
+
+  .doctor-intro .doctor-intro-media.rootwell-reveal-item,
+  .about-profile-image.rootwell-reveal-item,
+  .contact-profile-media.rootwell-reveal-item {
+    transform: translate3d(0, 48px, 0) scale(1.035);
+  }
+
+  .doctor-intro.rootwell-in-view .doctor-intro-media,
+  .about-profile.rootwell-in-view .about-profile-image,
+  #contact.rootwell-in-view .contact-profile-media {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rootwell-reveal,
+  .rootwell-reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.home-testimonials h2 {
+  color: #633b46;
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.home-testimonials h2 em {
+  color: #633b46;
+  font-weight: 400;
+}
+
+.home-review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #c5a16b;
+  color: #633b46;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-review-link:hover {
+  color: #463b37;
+}
+
+/* The contact portrait now uses the supplied care professional's identity. */
+.contact-portrait-note {
+  display: none;
+}
+
+/* Testimonials: editorial copy beside a softly rising stack, matching the supplied reference. */
+.home-testimonials {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(78px, 9vw, 128px) 0;
+  text-align: left;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(255, 255, 255, .68) 0 7%, transparent 7.2%),
+    linear-gradient(118deg, #f1eee2 0%, #e5e8dc 100%);
+}
+
+.home-testimonials::after {
+  content: "";
+  position: absolute;
+  right: -110px;
+  bottom: -170px;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(99, 59, 70, .14);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.home-testimonial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(390px, 1.18fr);
+  gap: clamp(60px, 10vw, 150px);
+  align-items: start;
+}
+
+.home-testimonial-intro {
+  position: sticky;
+  top: 124px;
+  padding-top: 18px;
+}
+
+.home-testimonial-intro h2 {
+  margin: 0;
+  font-size: clamp(44px, 5.4vw, 72px);
+  line-height: .98;
+}
+
+.home-testimonial-intro > p:not(.home-kicker) {
+  max-width: 390px;
+  margin: 28px 0 0;
+  color: #463b37;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.home-review-stack {
+  display: grid;
+  gap: 22px;
+  perspective: 900px;
+}
+
+.home-review-card {
+  position: relative;
+  min-height: 190px;
+  padding: 29px 31px 25px;
+  border: 1px solid rgba(99, 59, 70, .08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 18px 42px rgba(70, 59, 55, .10);
+  transform-origin: center bottom;
+}
+
+.home-review-card:nth-child(even) {
+  margin-left: clamp(0px, 3vw, 38px);
+}
+
+.home-review-stars {
+  color: #633b46;
+  font-size: 13px;
+  letter-spacing: .16em;
+}
+
+.home-review-card blockquote {
+  max-width: 520px;
+  margin: 17px 0 25px;
+  color: #463b37;
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: clamp(19px, 2vw, 24px);
+  line-height: 1.42;
+}
+
+.home-review-card > footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #463b37;
+}
+
+.home-review-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  background: #e9bdaf;
+  color: #633b46;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.home-review-card footer strong,
+.home-review-card footer small {
+  display: block;
+}
+
+.home-review-card footer strong {
+  color: #633b46;
+  font-size: 12px;
+}
+
+.home-review-card footer small {
+  margin-top: 4px;
+  color: #786a65;
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-review-card {
+    animation: testimonial-rise both cubic-bezier(.22, 1, .36, 1);
+    animation-timeline: view();
+    animation-range: entry 2% cover 32%;
+  }
+
+  .home-review-card:nth-child(2) { animation-range: entry 5% cover 35%; }
+  .home-review-card:nth-child(3) { animation-range: entry 8% cover 38%; }
+  .home-review-card:nth-child(4) { animation-range: entry 11% cover 41%; }
+
+  @keyframes testimonial-rise {
+    from { opacity: .18; transform: translate3d(0, 72px, 0) rotateX(4deg); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0); }
+  }
+}
+
+@media (max-width: 800px) {
+  .home-testimonial-grid {
+    grid-template-columns: 1fr;
+    gap: 42px;
+  }
+
+  .home-testimonial-intro {
+    position: static;
+    padding-top: 0;
+  }
+
+  .home-review-card:nth-child(even) {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-testimonials {
+    padding: 66px 0;
+  }
+
+  .home-testimonial-intro h2 {
+    font-size: 42px;
+  }
+
+  .home-review-card {
+    min-height: 0;
+    padding: 24px 22px;
   }
 }
