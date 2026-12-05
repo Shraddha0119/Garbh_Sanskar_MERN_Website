@@ -11,6 +11,22 @@ const crypto = require("crypto"),
   nodemailer = require("nodemailer");
 const { OAuth2Client } = require("google-auth-library");
 const app = express();
+const contactRecipient =
+  process.env.CONTACT_EMAIL || "garbhsanskarcenter@gmail.com";
+const smtpConfigured = () =>
+  Boolean(
+    process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS &&
+      process.env.MAIL_FROM,
+  );
+const createMailTransport = () =>
+  nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === "true",
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json({ limit: "20kb" }));
@@ -228,12 +244,7 @@ app.post(
         .digest("hex");
       user.resetExpires = new Date(Date.now() + 30 * 60 * 1000);
       await user.save();
-      const transport = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 587),
-        secure: process.env.SMTP_SECURE === "true",
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      });
+      const transport = createMailTransport();
       try {
         await transport.sendMail({
           from: process.env.MAIL_FROM,
@@ -405,23 +416,74 @@ app.post(
   "/api/contact",
   authLimit,
   asyncRoute(async (req, res) => {
-    const { name, email, subject, message } = req.body;
+    const {
+      name,
+      phone,
+      email = "",
+      contactReason,
+      message,
+      consent,
+    } = req.body;
+    const reasons = {
+      course: "Course enquiry",
+      appointment: "Appointment request",
+      wellness: "Pregnancy wellness question",
+      support: "Payment or account support",
+      other: "Other enquiry",
+    };
+    const normalizedPhone =
+      typeof phone === "string" ? normalizePhone(phone.trim()) : "";
     if (
       typeof name !== "string" ||
       !name.trim() ||
       name.length > 100 ||
-      !validEmail(email) ||
-      typeof subject !== "string" ||
-      !subject.trim() ||
-      subject.length > 150 ||
+      (!normalizedPhone && !email) ||
+      (normalizedPhone &&
+        (normalizedPhone.length < 7 || normalizedPhone.length > 16)) ||
+      (email && !validEmail(email)) ||
+      !reasons[contactReason] ||
       typeof message !== "string" ||
       !message.trim() ||
-      message.length > 3000
+      message.length > 1500 ||
+      !["on", true, "true"].includes(consent)
     )
       return res
         .status(400)
         .json({ error: "Please complete all fields with valid information." });
-    await Contact.create({ name, email, subject, message });
+    const subject = reasons[contactReason];
+    await Contact.create({
+      name: name.trim(),
+      phone: normalizedPhone,
+      email: email ? email.toLowerCase().trim() : "",
+      contactReason,
+      subject: subject.trim(),
+      message: message.trim(),
+      consentAt: new Date(),
+    });
+    if (smtpConfigured()) {
+      try {
+        const safeSubject = subject.replace(/[\r\n]+/g, " ").trim();
+        await createMailTransport().sendMail({
+          from: process.env.MAIL_FROM,
+          to: contactRecipient,
+          ...(email ? { replyTo: email.toLowerCase().trim() } : {}),
+          subject: `Garbh Sanskar website: ${safeSubject}`,
+          text: [
+            "A new message was submitted through the Garbh Sanskar website.",
+            "",
+            `Name: ${name.trim()}`,
+            `Phone / WhatsApp: ${normalizedPhone}`,
+            `Email: ${email ? email.toLowerCase().trim() : "Not provided"}`,
+            `Subject: ${safeSubject}`,
+            "",
+            "Message:",
+            message.trim(),
+          ].join("\n"),
+        });
+      } catch (err) {
+        console.error("Contact email delivery failed", err.message);
+      }
+    }
     res
       .status(201)
       .json({ message: "Thank you. Your message has been received." });
