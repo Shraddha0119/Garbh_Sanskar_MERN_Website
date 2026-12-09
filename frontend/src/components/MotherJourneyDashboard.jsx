@@ -43,6 +43,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   const [filter, setFilter] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedActivity, setSelectedActivity] = useState(null);
+  const [locallyStarted, setLocallyStarted] = useState(() => new Set());
   const [menuOpen, setMenuOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(() => !previewMode && localStorage.getItem(onboardingKey) !== "1");
 
@@ -51,6 +52,12 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   const completed = (item) => Boolean(item?.completedAt);
   const activityDone = (id) =>
     progress.some((item) => String(item.activity) === String(id) && completed(item));
+  const activityRecord = (id) =>
+    progress.find((item) => String(item.activity) === String(id));
+  const activityInProgress = (id) => {
+    const record = activityRecord(id);
+    return locallyStarted.has(String(id)) || Boolean(record?.startedAt && !record?.completedAt);
+  };
   const videoDone = (id) =>
     videoProgress.some((item) => String(item.lesson) === String(id) && completed(item));
 
@@ -71,9 +78,12 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
     )
     .filter((activity, index) => {
       if (filter === "all") return true;
+      if (filter === "inprogress") return activityInProgress(activity._id);
       if (filter === "morning") return index % 2 === 0;
       return index % 2 === 1;
-    });
+    })
+    .sort((a, b) => Number(activityInProgress(b._id)) - Number(activityInProgress(a._id)));
+  const inProgressCount = lessonActivities.filter((activity) => activityInProgress(activity._id)).length;
   const releasedLessons = lessons.filter((lesson) => lesson.released);
   const weeklyCompleted = lessonActivities.filter((activity) => activityDone(activity._id)).length;
   const weeklyPercent = lessonActivities.length ? Math.round((weeklyCompleted / lessonActivities.length) * 100) : 0;
@@ -97,6 +107,14 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
     window.requestAnimationFrame(() =>
       document.querySelector(".journey-app")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
+  };
+
+  const openActivity = (activity, lesson = selectedLesson) => {
+    setSelectedActivity({ ...activity, lesson });
+    if (!activityRecord(activity._id)) {
+      setLocallyStarted((current) => new Set(current).add(String(activity._id)));
+      onToggle(lesson, activity, false, true);
+    }
   };
 
   return (
@@ -150,7 +168,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
             <p>{primaryToday?.description || "Your care team is preparing today’s activity. You can explore the weekly library meanwhile."}</p>
             <div><span>{weeklyCompleted}/{lessonActivities.length || 0} completed this week</span><span>{streak ? `${streak}-day gentle streak` : "Begin at your own pace"}</span></div>
           </div>
-          {primaryToday ? <button onClick={() => setSelectedActivity({ ...primaryToday, lesson: selectedLesson })}>{activityDone(primaryToday._id) ? "View again" : "Start today’s activity"} →</button> : <button onClick={() => setTab("activities")}>Explore activities →</button>}
+          {primaryToday ? <button onClick={() => openActivity(primaryToday)}>{activityDone(primaryToday._id) ? "View again" : activityInProgress(primaryToday._id) ? "Continue today’s activity" : "Start today’s activity"} →</button> : <button onClick={() => setTab("activities")}>Explore activities →</button>}
         </section>
 
         <section className="journey-day-panel">
@@ -208,6 +226,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
           <section className="journey-content">
             <div className="journey-chip-row" aria-label="Activity time filter">
               <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All ({activityFeed.length})</button>
+              <button className={filter === "inprogress" ? "active" : ""} onClick={() => setFilter("inprogress")}>◷ In progress ({inProgressCount})</button>
               <button className={filter === "morning" ? "active" : ""} onClick={() => setFilter("morning")}>☀ Morning picks</button>
               <button className={filter === "midday" ? "active" : ""} onClick={() => setFilter("midday")}>✿ Midday picks</button>
             </div>
@@ -236,6 +255,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
               {activityFeed.length ? (
                 activityFeed.map((activity, index) => {
                   const done = activityDone(activity._id);
+                  const inProgress = !done && activityInProgress(activity._id);
                   const isToday = activity.day === selectedDay;
                   return (
                     <article className={isToday && index === 0 ? "journey-feature-card" : "journey-activity-card"} key={activity._id}>
@@ -248,11 +268,12 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
                         </div>
                         <h2>{activity.title}</h2>
                         <p>{activity.description || "A gentle moment for you and your baby."}</p>
-                        <button onClick={() => setSelectedActivity({ ...activity, lesson: selectedLesson })}>
-                          {done ? "Completed · View again" : "Begin activity"} →
+                        <button onClick={() => openActivity(activity)}>
+                          {done ? "Completed · View again" : inProgress ? "Continue activity" : "Begin activity"} →
                         </button>
                       </div>
                       {done && <span className="journey-done">✓ Done</span>}
+                      {inProgress && <span className="journey-in-progress">◷ In progress</span>}
                     </article>
                   );
                 })
