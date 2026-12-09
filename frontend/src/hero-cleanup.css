@@ -62,7 +62,7 @@
   z-index: 4;
   width: auto;
   margin: 0 16px;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
   box-shadow: 0 -10px 30px rgba(70, 59, 55, 0.08);
   overflow: hidden;
 }
@@ -190,7 +190,7 @@
 
   .about-profile {
     margin: 0 8px;
-    border-radius: 14px 14px 0 0;
+    border-radius: 14px;
     box-shadow: 0 -12px 32px rgba(70, 59, 55, 0.10);
   }
 
@@ -267,7 +267,7 @@
     z-index: 2;
     margin: -78px 16px 0;
     padding-top: 96px;
-    border-radius: 42px 42px 0 0;
+    border-radius: 42px;
     box-shadow: 0 -24px 55px rgba(70, 59, 55, 0.13);
     overflow: clip;
   }
@@ -286,7 +286,7 @@
     z-index: 2;
     margin: -54px 8px 0;
     padding-top: 78px;
-    border-radius: 32px 32px 0 0;
+    border-radius: 32px;
     box-shadow: 0 -18px 42px rgba(70, 59, 55, 0.12);
     overflow: clip;
   }
@@ -305,7 +305,7 @@
     z-index: 2;
     margin: -24px 8px 0;
     padding-top: 64px;
-    border-radius: 26px 26px 0 0;
+    border-radius: 26px;
     box-shadow: 0 -12px 30px rgba(70, 59, 55, 0.1);
     overflow: clip;
   }

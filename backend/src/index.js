@@ -27,14 +27,42 @@ const createMailTransport = () =>
     secure: process.env.SMTP_SECURE === "true",
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
+const configuredOrigins = String(
+  process.env.CLIENT_URL || "http://localhost:5173",
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const developmentOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+];
+const allowedOrigins = new Set([
+  ...configuredOrigins,
+  ...(process.env.NODE_ENV === "production" ? [] : developmentOrigins),
+]);
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      callback(new Error("This website origin is not allowed."));
+    },
+  }),
+);
 app.use(express.json({ limit: "20kb" }));
+// Keep the lightweight health check outside the shared API limiter so uptime
+// checks never consume the same request budget as signed-in users.
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use(
   "/api",
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 150,
+    // The admin and member dashboards load several resources in parallel.
+    // Authentication still has its own much stricter limiter below.
+    limit: process.env.NODE_ENV === "production" ? 600 : 3000,
     standardHeaders: true,
     legacyHeaders: false,
   }),
@@ -44,6 +72,11 @@ const authLimit = rateLimit({
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  handler: (req, res) =>
+    res.status(429).json({
+      error:
+        "Too many sign-in attempts. Please wait 15 minutes, then try again or reset your password.",
+    }),
 });
 const asyncRoute = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
@@ -87,12 +120,21 @@ const strongPassword = (s) =>
   /[a-z]/.test(s) &&
   /[A-Z]/.test(s) &&
   /[0-9]/.test(s);
-const normalizePhone = (s) => s.replace(/[^\d+]/g, "");
+const normalizePhone = (s) => {
+  const digits = String(s || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  return digits;
+};
+const phoneLoginCandidates = (value) => {
+  const phone = normalizePhone(value);
+  if (!phone) return [];
+  return [...new Set([phone, `+91${phone}`, `91${phone}`, `0${phone}`])];
+};
 const validEmail = (s) =>
   typeof s === "string" &&
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) &&
   s.length <= 254;
-app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.post(
   "/api/auth/register",
   authLimit,
@@ -136,16 +178,23 @@ app.post(
         .status(400)
         .json({ error: "Enter your email or mobile number and password." });
     const identifier = email.trim();
-    const query = validEmail(identifier)
+    const emailLogin = validEmail(identifier);
+    const query = emailLogin
       ? { email: identifier.toLowerCase() }
-      : { phone: normalizePhone(identifier) };
+      : { phone: { $in: phoneLoginCandidates(identifier) } };
     const matches = await User.find(query).select("+password").limit(2);
+    if (matches.length === 1 && !matches[0].password)
+      return res.status(409).json({
+        error: "This account uses Google sign-in. Choose Continue with Google below.",
+      });
     if (matches.length !== 1 || !(await matches[0].checkPassword(password)))
       return res
         .status(401)
         .json({
           error:
-            "Invalid credentials. If your mobile number is shared, use your email.",
+            matches.length > 1
+              ? "This mobile number is linked to more than one account. Please sign in with your email address."
+              : "Email/mobile number or password is incorrect. Please try again or reset your password.",
         });
     const user = matches[0];
     res.json({ token: tokenFor(user), user: safe(user) });
@@ -188,20 +237,19 @@ app.post(
       const existing = await User.findOne({
         email: profile.email.toLowerCase(),
       });
-      if (existing)
-        return res
-          .status(409)
-          .json({
-            error:
-              "An account already exists with this email. Please sign in with your existing account; Google linking requires additional verification.",
-          });
-      if (req.body.consent !== true)
+      if (existing) {
+        existing.googleId = profile.sub;
+        if (!existing.picture && profile.picture) existing.picture = profile.picture;
+        await existing.save();
+        user = existing;
+      }
+      if (!user && req.body.consent !== true)
         return res
           .status(400)
           .json({
             error: "Please accept the terms before creating an account.",
           });
-      user = await User.create({
+      if (!user) user = await User.create({
         name: (profile.name || profile.email.split("@")[0]).slice(0, 100),
         email: profile.email,
         googleId: profile.sub,

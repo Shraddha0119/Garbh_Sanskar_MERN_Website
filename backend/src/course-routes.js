@@ -12,6 +12,7 @@ const {
   ActivityProgress,
   VideoProgress,
   Announcement,
+  AnnouncementReceipt,
 } = require("./course-models");
 const { User, Notification } = require("./models");
 const wrap = (fn) => (req, res, next) =>
@@ -350,7 +351,7 @@ module.exports = function ({ auth, admin }) {
         .populate("activities.category", "name")
         .sort({ week: 1 })
         .lean();
-      const [progress, videoProgress, purchase, announcements] =
+      const [progress, videoProgress, purchase, announcements, announcementReceipts] =
         await Promise.all([
           ActivityProgress.find({ user: req.user._id, course: course._id })
             .select("lesson activity startedAt completedAt")
@@ -371,7 +372,16 @@ module.exports = function ({ auth, admin }) {
           })
             .sort({ createdAt: -1 })
             .lean(),
+          AnnouncementReceipt.find({ user: req.user._id })
+            .select("announcement readAt dismissedAt")
+            .lean(),
         ]);
+      const receiptMap = new Map(
+        announcementReceipts.map((item) => [String(item.announcement), item]),
+      );
+      const visibleAnnouncements = announcements
+        .filter((item) => !receiptMap.get(String(item._id))?.dismissedAt)
+        .map((item) => ({ ...item, readAt: receiptMap.get(String(item._id))?.readAt }));
       const elapsed = Math.max(
           0,
           Date.now() - req.enrollment.startDate.getTime(),
@@ -447,8 +457,36 @@ module.exports = function ({ auth, admin }) {
         lessons: visible,
         progress,
         videoProgress,
-        announcements,
+        announcements: visibleAnnouncements,
       });
+    }),
+  );
+  r.put(
+    "/my-courses/:courseId/announcements/:announcementId",
+    auth,
+    access,
+    wrap(async (req, res) => {
+      const announcement = await Announcement.findOne({
+        _id: req.params.announcementId,
+        $or: [{ course: req.params.courseId }, { course: null }],
+        published: true,
+      });
+      if (!announcement)
+        return res.status(404).json({ error: "Announcement not found." });
+      const update = {};
+      if (req.body.read === true) update.readAt = new Date();
+      if (req.body.dismissed === true) {
+        update.readAt = new Date();
+        update.dismissedAt = new Date();
+      }
+      if (!Object.keys(update).length)
+        return res.status(400).json({ error: "Choose read or dismissed." });
+      const receipt = await AnnouncementReceipt.findOneAndUpdate(
+        { user: req.user._id, announcement: announcement._id },
+        { $set: update },
+        { upsert: true, new: true },
+      );
+      res.json({ receipt });
     }),
   );
   r.put(
@@ -961,7 +999,7 @@ module.exports = function ({ auth, admin }) {
     admin,
     wrap(async (req, res) =>
       res.json({
-        announcements: await Announcement.find().sort({ createdAt: -1 }).lean(),
+        announcements: await Announcement.find().populate("course", "title").sort({ createdAt: -1 }).lean(),
       }),
     ),
   );
@@ -977,8 +1015,11 @@ module.exports = function ({ auth, admin }) {
       )
         return res.status(400).json({ error: "Enter an announcement." });
       const announcement = await Announcement.create({
-        course: req.body.course || undefined,
+        course: req.body.audience === "all" ? undefined : req.body.course || undefined,
         message: req.body.message.trim(),
+        priority: ["normal", "important", "urgent"].includes(req.body.priority)
+          ? req.body.priority
+          : "normal",
         published: req.body.published !== false,
         startsAt: req.body.startsAt || new Date(),
         endsAt: req.body.endsAt || undefined,

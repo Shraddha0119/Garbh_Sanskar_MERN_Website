@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import DemoPurchaseFlow from "./DemoPurchaseFlow";
 import MotherJourneyDashboard from "./MotherJourneyDashboard";
 import "./purchase.css";
+import "./journey-reference.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const res = await fetch(API + path, {
@@ -193,6 +194,30 @@ export function MyCourses({ token }) {
       setError(e.message);
     }
   }
+  async function dismissAnnouncement(announcement) {
+    try {
+      await api(
+        `/my-courses/${course.course._id}/announcements/${announcement._id}`,
+        token,
+        { method: "PUT", body: JSON.stringify({ dismissed: true }) },
+      );
+      await open(course.course._id);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  async function readAnnouncement(announcement) {
+    try {
+      await api(
+        `/my-courses/${course.course._id}/announcements/${announcement._id}`,
+        token,
+        { method: "PUT", body: JSON.stringify({ read: true }) },
+      );
+      await open(course.course._id);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
   async function media(lesson, kind, id) {
     try {
       const response = await fetch(
@@ -276,7 +301,30 @@ export function MyCourses({ token }) {
           </div>
         ))
       )}
-      {course && <MotherJourneyDashboard data={course} onToggle={toggle} onMedia={media} onVideoComplete={completeVideo} />}
+      {!course && items.some((purchase) => purchase.approvalStatus === "pending") && (
+        <section className="pending-journey-welcome" aria-label="Course approval status">
+          <div className="pending-journey-copy">
+            <span className="pending-heart">♡</span>
+            <p className="home-kicker">YOUR PLACE IS RESERVED</p>
+            <h3>We are preparing your personal journey</h3>
+            <p>
+              Your payment is safe and your registration is complete. The care
+              team is reviewing your course request before your daily activities
+              and classes are opened.
+            </p>
+            <a className="outline" href="https://wa.me/917588801255" target="_blank" rel="noreferrer">
+              Need help? Chat on WhatsApp →
+            </a>
+          </div>
+          <div className="pending-journey-steps">
+            <div className="complete"><span>✓</span><strong>Account created</strong><small>Your profile is ready</small></div>
+            <div className="complete"><span>✓</span><strong>Payment received</strong><small>Your place is reserved</small></div>
+            <div className="current"><span>3</span><strong>Approval in progress</strong><small>The centre is reviewing your request</small></div>
+            <div><span>4</span><strong>Journey unlocks</strong><small>Activities, classes and support appear here</small></div>
+          </div>
+        </section>
+      )}
+      {course && <MotherJourneyDashboard data={course} onToggle={toggle} onMedia={media} onVideoComplete={completeVideo} onDismissAnnouncement={dismissAnnouncement} onReadAnnouncement={readAnnouncement} />}
     </div>
   );
 }

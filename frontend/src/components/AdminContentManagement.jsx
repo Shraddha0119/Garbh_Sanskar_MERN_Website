@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import "./admin-content-builder.css";
+import MotherJourneyDashboard from "./MotherJourneyDashboard";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const r = await fetch(API + path, {
@@ -27,25 +29,62 @@ const categoryNames = [
   "Garbh Satsang",
   "Reflection & Journaling",
 ];
+const EMPTY_ACTIVITY = {
+  day: "1", category: "", duration: "5", title: "", description: "",
+  instructions: "", safetyNote: "", professionalReview: "",
+  reviewStatus: "pending", status: "draft",
+};
+const ACTIVITY_TEMPLATES = [
+  { name: "Aahar Awareness", icon: "◉", duration: "8", title: "Mindful Aahar Reflection", description: "Pause before your meal and notice its colours, aroma, and nourishment with gratitude.", instructions: "Sit comfortably before your meal.\nTake three slow breaths.\nNotice the colours and aroma.\nWrite one sentence of gratitude.", safetyNote: "Follow your doctor or dietitian’s personalised nutrition guidance." },
+  { name: "Yoga & Dhyan", icon: "☼", duration: "10", title: "Gentle Breath & Stillness", description: "A calm breathing pause to settle the mind and connect gently with your baby.", instructions: "Choose a supported seated position.\nRelax your shoulders.\nBreathe naturally for five minutes.\nStop if you feel uncomfortable.", safetyNote: "Only practise movements approved by your healthcare professional." },
+  { name: "Prarthana", icon: "ॐ", duration: "7", title: "Morning Prarthana", description: "Begin the day with a short prayer and a peaceful intention for you and your baby.", instructions: "Sit in a comfortable place.\nRead or listen to your chosen prayer.\nClose with one positive intention.", safetyNote: "Choose a comfortable position and avoid strain." },
+  { name: "Story Time", icon: "▤", duration: "12", title: "A Gentle Story for Baby", description: "Read a warm, uplifting story aloud and enjoy a quiet bonding moment.", instructions: "Choose a short positive story.\nRead slowly and clearly.\nPause and share one loving thought with your baby.", safetyNote: "Select calm, age-appropriate and culturally comfortable content." },
+];
 export default function AdminContentManagement({ token }) {
   const [courses, setCourses] = useState([]),
     [course, setCourse] = useState(""),
     [week, setWeek] = useState(1),
     [lessons, setLessons] = useState([]),
     [categories, setCategories] = useState([]),
+    [announcements, setAnnouncements] = useState([]),
     [suggestions, setSuggestions] = useState([]),
     [uploadedKey, setUploadedKey] = useState(""),
+    [activityDraft, setActivityDraft] = useState(() => {
+      try { return { ...EMPTY_ACTIVITY, ...JSON.parse(localStorage.getItem("adminActivityDraft") || "{}") }; }
+      catch { return EMPTY_ACTIVITY; }
+    }),
+    [announcementDraft, setAnnouncementDraft] = useState(""),
+    [showMemberPreview, setShowMemberPreview] = useState(false),
     [message, setMessage] = useState(""),
     [error, setError] = useState("");
   const lesson = lessons.find((x) => x.week === week);
+  useEffect(() => {
+    const timer = window.setTimeout(() => localStorage.setItem("adminActivityDraft", JSON.stringify(activityDraft)), 350);
+    return () => window.clearTimeout(timer);
+  }, [activityDraft]);
+  const workflowState = activityDraft.status === "published" && activityDraft.reviewStatus === "reviewed"
+    ? "Published"
+    : activityDraft.reviewStatus === "reviewed"
+      ? "Ready to publish"
+      : activityDraft.title || activityDraft.description
+        ? "Review required"
+        : "Draft";
+  const validationItems = [
+    ["Title", Boolean(activityDraft.title.trim())],
+    ["Category", Boolean(activityDraft.category)],
+    ["Instructions", Boolean(activityDraft.instructions.trim())],
+    ["Safety note", Boolean(activityDraft.safetyNote.trim())],
+  ];
   async function load() {
     try {
-      const [c, g] = await Promise.all([
+      const [c, g, a] = await Promise.all([
         api("/admin/courses", token),
         api("/admin/activity-categories", token),
+        api("/admin/announcements", token),
       ]);
       setCourses(c.courses);
       setCategories(g.categories);
+      setAnnouncements(a.announcements || []);
       if (!course && c.courses[0]) setCourse(c.courses[0]._id);
     } catch (e) {
       setError(e.message);
@@ -177,8 +216,15 @@ export default function AdminContentManagement({ token }) {
           status: f.get("status"),
         }),
       });
-      setMessage("Daily activity saved.");
+      const status = f.get("status"), reviewStatus = f.get("reviewStatus");
+      setMessage(
+        status === "published" && reviewStatus === "reviewed"
+          ? "Daily activity published and visible on eligible member dashboards."
+          : "Daily activity saved as a draft. Mark it professionally reviewed and published when it is ready for members.",
+      );
       e.currentTarget.reset();
+      setActivityDraft(EMPTY_ACTIVITY);
+      localStorage.removeItem("adminActivityDraft");
       const d = await api(`/admin/courses/${course}/lessons`, token);
       setLessons(d.lessons);
     } catch (e) {
@@ -194,6 +240,8 @@ export default function AdminContentManagement({ token }) {
         method: "POST",
         body: JSON.stringify({
           course: course || undefined,
+          audience: f.get("audience"),
+          priority: f.get("priority"),
           message: f.get("message"),
           startsAt: f.get("startsAt") || undefined,
           endsAt: f.get("endsAt") || undefined,
@@ -201,7 +249,10 @@ export default function AdminContentManagement({ token }) {
         }),
       });
       form.reset();
+      setAnnouncementDraft("");
       setMessage("Announcement published.");
+      const d = await api("/admin/announcements", token);
+      setAnnouncements(d.announcements || []);
     } catch (e) {
       setError(e.message);
     }
@@ -383,15 +434,37 @@ export default function AdminContentManagement({ token }) {
         ))}
       </div>
       <div className="admin-box">
-        <h2>Daily Activity Builder</h2>
+        <div className="admin-box-head builder-heading">
+          <div>
+            <p className="admin-eyebrow">✦ &nbsp; ACTIVITY CREATOR</p>
+            <h2>Daily Activity Builder</h2>
+            <p>Create one clear, reviewed and beautifully presented practice for the selected week.</p>
+          </div>
+          <div className="builder-head-actions">
+            <span className="builder-week-badge">Week {week}</span>
+            <button type="button" className="admin-outline" onClick={() => setShowMemberPreview(true)}>Preview as member</button>
+          </div>
+        </div>
         {!lesson ? (
           <p>Create this weekly module first.</p>
         ) : (
           <form key={"activity-" + uploadedKey} onSubmit={addActivity}>
+            <div className="activity-templates">
+              <div className="preview-label"><span>QUICK START</span><small>Choose a professionally structured template, then customise it</small></div>
+              <div>
+                {ACTIVITY_TEMPLATES.map((template) => (
+                  <button type="button" key={template.name} onClick={() => {
+                    const category = categories.find((item) => item.name === template.name);
+                    setActivityDraft({ ...activityDraft, ...template, category: category?._id || "", reviewStatus: "pending", status: "draft" });
+                  }}><span>{template.icon}</span><strong>{template.name}</strong></button>
+                ))}
+              </div>
+            </div>
+            <div className="builder-section-title"><span>01</span><div><strong>Basic information</strong><small>What mothers will see on the activity card</small></div></div>
             <div className="form-row">
               <label>
                 Day
-                <select name="day">
+                <select name="day" value={activityDraft.day} onChange={(e) => setActivityDraft({ ...activityDraft, day: e.target.value })}>
                   {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                     <option key={d} value={d}>
                       Day {d}
@@ -401,7 +474,7 @@ export default function AdminContentManagement({ token }) {
               </label>
               <label>
                 Category
-                <select name="category">
+                <select name="category" required value={activityDraft.category} onChange={(e) => setActivityDraft({ ...activityDraft, category: e.target.value })}>
                   <option value="">Uncategorised</option>
                   {categories
                     .filter((c) => c.enabled)
@@ -414,20 +487,21 @@ export default function AdminContentManagement({ token }) {
               </label>
               <label>
                 Estimated minutes
-                <input name="duration" type="number" min="0" />
+                <input name="duration" type="number" min="1" max="600" value={activityDraft.duration} onChange={(e) => setActivityDraft({ ...activityDraft, duration: e.target.value })} />
               </label>
             </div>
             <label>
-              Title
-              <input name="title" required />
+              Activity title
+              <input name="title" required maxLength="150" placeholder="Example: Mindful Aahar Reflection" value={activityDraft.title} onChange={(e) => setActivityDraft({ ...activityDraft, title: e.target.value })} />
             </label>
             <label>
-              Description
-              <textarea name="description" />
+              Short description
+              <textarea name="description" maxLength="2000" placeholder="Explain the purpose in simple, reassuring language." value={activityDraft.description} onChange={(e) => setActivityDraft({ ...activityDraft, description: e.target.value })} />
             </label>
+            <div className="builder-section-title"><span>02</span><div><strong>Guided practice</strong><small>Instructions, translations and care guidance</small></div></div>
             <label>
               Step-by-step instructions, one per line
-              <textarea name="instructions" />
+              <textarea name="instructions" required placeholder={"Sit comfortably and take three slow breaths.\nRead today’s guidance.\nComplete the reflection and note how you feel."} value={activityDraft.instructions} onChange={(e) => setActivityDraft({ ...activityDraft, instructions: e.target.value })} />
             </label>
             <div className="form-row">
               <label>
@@ -443,24 +517,28 @@ export default function AdminContentManagement({ token }) {
               Safety note
               <textarea
                 name="safetyNote"
+                required
                 placeholder="Follow healthcare professional guidance where applicable."
+                value={activityDraft.safetyNote}
+                onChange={(e) => setActivityDraft({ ...activityDraft, safetyNote: e.target.value })}
               />
             </label>
             <label>
               Professional review information
-              <input name="professionalReview" />
+              <input name="professionalReview" placeholder="Example: Reviewed by the centre wellness team" value={activityDraft.professionalReview} onChange={(e) => setActivityDraft({ ...activityDraft, professionalReview: e.target.value })} />
             </label>
+            <div className="builder-section-title"><span>03</span><div><strong>Publishing & resources</strong><small>Review, schedule and attach supporting material</small></div></div>
             <div className="form-row">
               <label>
                 Review status
-                <select name="reviewStatus">
+                <select name="reviewStatus" value={activityDraft.reviewStatus} onChange={(e) => setActivityDraft({ ...activityDraft, reviewStatus: e.target.value })}>
                   <option value="pending">Pending</option>
                   <option value="reviewed">Reviewed</option>
                 </select>
               </label>
               <label>
                 Content status
-                <select name="status">
+                <select name="status" value={activityDraft.status} onChange={(e) => setActivityDraft({ ...activityDraft, status: e.target.value })}>
                   <option value="draft">Draft</option>
                   <option value="scheduled">Scheduled</option>
                   <option value="published">Published</option>
@@ -495,8 +573,41 @@ export default function AdminContentManagement({ token }) {
                 </select>
               </label>
             </div>
-            <button className="admin-primary">Save activity</button>
+            <div className="publishing-workflow">
+              <div className={`workflow-badge ${workflowState.toLowerCase().replaceAll(" ", "-")}`}>{workflowState}</div>
+              <div className="workflow-track" aria-label="Publishing workflow">
+                {['Draft', 'Review required', 'Ready to publish', 'Published'].map((step) => <span className={step === workflowState ? "active" : ""} key={step}>{step}</span>)}
+              </div>
+              <div className="validation-checklist">
+                {validationItems.map(([label, valid]) => <span className={valid ? "valid" : "missing"} key={label}>{valid ? "✓" : "!"} {label}</span>)}
+              </div>
+              <div className="workflow-actions">
+                {activityDraft.reviewStatus !== "reviewed" ? (
+                  <button type="button" className="admin-outline" disabled={!validationItems.every(([, valid]) => valid)} onClick={() => setActivityDraft({ ...activityDraft, reviewStatus: "reviewed", professionalReview: activityDraft.professionalReview || "Reviewed by the centre care team" })}>Mark professionally reviewed</button>
+                ) : activityDraft.status !== "published" ? (
+                  <button type="button" className="admin-outline" onClick={() => setActivityDraft({ ...activityDraft, status: "published" })}>Ready — publish next</button>
+                ) : <span className="workflow-ready">✓ Ready for member dashboard</span>}
+              </div>
+            </div>
+            <div className="builder-submit-row">
+              <p><strong>Autosaved locally.</strong> Professional review is required before publishing.</p>
+              <button className="admin-primary" disabled={!validationItems.every(([, valid]) => valid)}>Save activity</button>
+            </div>
           </form>
+        )}
+        {lesson && (
+          <div className="activity-live-preview" aria-label="Live activity preview">
+            <div className="preview-label"><span>LIVE PREVIEW</span><small>Mother dashboard activity card</small></div>
+            <article>
+              <div className="preview-activity-icon">✦</div>
+              <div>
+                <small>DAY {activityDraft.day} · {categories.find((c) => c._id === activityDraft.category)?.name || "DAILY PRACTICE"} · {activityDraft.duration || 5} MIN</small>
+                <h3>{activityDraft.title || "Your activity title will appear here"}</h3>
+                <p>{activityDraft.description || "Add a short description to help mothers understand this gentle practice."}</p>
+                <span>Begin activity →</span>
+              </div>
+            </article>
+          </div>
         )}
         <div className="content-preview">
           <h3>Mother preview · Week {week}</h3>
@@ -514,13 +625,35 @@ export default function AdminContentManagement({ token }) {
         </div>
       </div>
       <div className="admin-box">
-        <h2>Admin Announcements</h2>
-        <p>Published announcements appear in the Mother User calendar.</p>
+        <div className="admin-box-head builder-heading">
+          <div>
+            <p className="admin-eyebrow">✦ &nbsp; MEMBER COMMUNICATION</p>
+            <h2>Admin Announcements</h2>
+            <p>Published announcements appear prominently inside the Mother Journey dashboard.</p>
+          </div>
+        </div>
         <form onSubmit={addAnnouncement}>
           <label>
-            Announcement
-            <textarea name="message" required maxLength="500" />
+            Announcement message
+            <textarea name="message" required maxLength="500" placeholder="Example: Your new Week 1 activities are ready. Begin whenever you feel comfortable." value={announcementDraft} onChange={(e) => setAnnouncementDraft(e.target.value)} />
           </label>
+          <div className="form-row">
+            <label>
+              Priority
+              <select name="priority" defaultValue="normal">
+                <option value="normal">Normal update</option>
+                <option value="important">Important</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </label>
+            <label>
+              Audience
+              <select name="audience" defaultValue="course">
+                <option value="course">Selected course</option>
+                <option value="all">All active members</option>
+              </select>
+            </label>
+          </div>
           <div className="form-row">
             <label>
               Starts at
@@ -531,9 +664,48 @@ export default function AdminContentManagement({ token }) {
               <input name="endsAt" type="datetime-local" />
             </label>
           </div>
-          <button className="admin-primary">Publish announcement</button>
+          <div className="announcement-preview-card">
+            <span>✦</span>
+            <div><small>MESSAGE FROM YOUR CARE TEAM</small><strong>{announcementDraft || "Your announcement preview will appear here."}</strong></div>
+          </div>
+          <div className="builder-submit-row">
+            <p>Only announcements inside the selected start and end dates are shown.</p>
+            <button className="admin-primary">Publish announcement</button>
+          </div>
         </form>
+        <div className="published-announcements" aria-label="Published announcements">
+          <div className="preview-label"><span>PUBLISHED</span><small>Member dashboard visibility</small></div>
+          {announcements.length === 0 ? (
+            <p>No announcements have been published yet.</p>
+          ) : announcements.slice(0, 5).map((item) => {
+            const now = Date.now(), starts = new Date(item.startsAt).getTime(), ends = item.endsAt ? new Date(item.endsAt).getTime() : null;
+            const state = !item.published ? "Hidden" : starts > now ? "Scheduled" : ends && ends < now ? "Expired" : "Visible now";
+            return <article key={item._id}>
+              <div><strong>{item.message}</strong><small>{item.course?.title || (item.course ? "Selected course" : "All members")} · {item.priority || "normal"}</small></div>
+              <span className={`announcement-state ${state.toLowerCase().replaceAll(" ", "-")}`}>{state}</span>
+            </article>;
+          })}
+        </div>
       </div>
+      {showMemberPreview && (
+        <div className="admin-member-preview" role="dialog" aria-modal="true" aria-label="Member dashboard preview">
+          <div className="admin-preview-toolbar"><strong>Member dashboard preview · Week {week}</strong><button type="button" onClick={() => setShowMemberPreview(false)}>Close preview ×</button></div>
+          <MotherJourneyDashboard
+            data={{
+              enrollment: { startDate: new Date(Date.now() - (week - 1) * 7 * 86400000).toISOString() },
+              currentWeek: week,
+              lessons: lessons.map((item) => ({ ...item, released: true, activities: (item.activities || []).filter((activity) => activity.status === "published") })),
+              progress: [], videoProgress: [], announcements: announcements.filter((item) => item.published).slice(0, 3),
+            }}
+            onToggle={() => {}}
+            onMedia={() => {}}
+            onVideoComplete={() => {}}
+            onDismissAnnouncement={() => {}}
+            onReadAnnouncement={() => {}}
+            previewMode
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./purchase.css";
+import "./journey-reference.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const res = await fetch(API + path, {
@@ -185,15 +186,18 @@ export default function DemoPurchaseFlow({
     return (
       <section className="purchase-screen wrap">
         <div className="payment-success">
-          <span className="success-icon">✓</span>
-          <p className="home-kicker">DEMO PAYMENT RECORDED</p>
-          <h2>Payment Successful</h2>
-          <p>
-            Thank you for choosing Garbh Sanskar Centre! Your payment has been
-            successfully recorded. Your course access request has been sent to
-            our Admin team. Your 9-month Garbh Sanskar journey will begin once
-            your request is approved.
-          </p>
+          <div className="success-celebration">
+            <span className="success-icon">✓</span>
+            <p className="home-kicker">PAYMENT RECEIVED</p>
+            <h2>Welcome to your Garbh Sanskar journey</h2>
+            <p>Your registration and payment are complete. We have safely saved your place in the nine-month program.</p>
+          </div>
+          <div className="success-next-steps">
+            <div className="done"><span>1</span><strong>Registration</strong><small>Details saved</small></div>
+            <div className="done"><span>2</span><strong>Payment</strong><small>Successfully received</small></div>
+            <div><span>3</span><strong>Centre approval</strong><small>Usually reviewed shortly</small></div>
+            <div><span>4</span><strong>Journey begins</strong><small>Daily activities unlock</small></div>
+          </div>
           <dl>
             <div>
               <dt>Transaction ID</dt>
@@ -237,6 +241,7 @@ export default function DemoPurchaseFlow({
               Go to My Dashboard →
             </button>
           </div>
+          <p className="success-help">Need help? WhatsApp our care team at <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">+91 75888 01255</a>.</p>
         </div>
       </section>
     );
