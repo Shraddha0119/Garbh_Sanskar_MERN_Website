@@ -40,17 +40,9 @@ const validPhone = (v) =>
 const cleanDate = (v) => (v ? new Date(v) : undefined);
 const dateValid = (v) => !v || !Number.isNaN(new Date(v).getTime());
 const orderId = () =>
-  `GS-DEMO-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  `GS-ORDER-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 const transactionId = () =>
-  `DEMO-TXN-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
-const placeholderActivities = () =>
-  Array.from({ length: 7 }, (_, i) => ({
-    day: i + 1,
-    title: `Day ${i + 1} activity`,
-    description: "Admin-managed activity content will be available here.",
-    status: "published",
-    order: 1,
-  }));
+  `UPI-TXN-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 const mediaRoot = path.resolve(
   process.env.COURSE_MEDIA_DIR || path.join(__dirname, "..", "private-media"),
 );
@@ -90,17 +82,11 @@ async function ensureJourney(course) {
         course: course._id,
         week,
         title: `Week ${week}`,
-        description: "This weekly module is being prepared by the centre.",
-        activities: placeholderActivities(),
+        description: "Weekly guidance and activities for your pregnancy journey.",
+        activities: [],
         published: true,
       });
       continue;
-    }
-    if (existing.activities.length < 7) {
-      existing.activities.push(
-        ...placeholderActivities().slice(existing.activities.length),
-      );
-      await existing.save();
     }
   }
 }
@@ -305,6 +291,39 @@ module.exports = function ({ auth, admin }) {
           admins.map((a) => ({
             user: a._id,
             message: `New paid course purchase awaiting approval: ${purchase.fullName} · ${purchase.course.title} · ${purchase.providerOrderId}`,
+          })),
+        );
+      res.json({ purchase });
+    }),
+  );
+  r.patch(
+    "/purchases/:id/qr-payment",
+    auth,
+    wrap(async (req, res) => {
+      const reference = typeof req.body.transactionId === "string"
+        ? req.body.transactionId.trim()
+        : "";
+      if (reference.length < 4 || reference.length > 120)
+        return res.status(400).json({ error: "Enter the UPI transaction ID from your payment app." });
+      const purchase = await Purchase.findOne({
+        _id: req.params.id,
+        user: req.user._id,
+        status: { $in: ["pending", "failed"] },
+      }).populate("course", "title");
+      if (!purchase)
+        return res.status(409).json({ error: "This payment request is no longer pending." });
+      purchase.status = "paid";
+      purchase.providerPaymentId = reference;
+      purchase.paidAt = new Date();
+      purchase.approvalStatus = "pending";
+      purchase.decisionMessage = "";
+      await purchase.save();
+      const admins = await User.find({ role: "admin" }).select("_id");
+      if (admins.length)
+        await Notification.insertMany(
+          admins.map((a) => ({
+            user: a._id,
+            message: `New UPI QR payment awaiting approval: ${purchase.fullName} · ${purchase.course.title} · ${purchase.providerPaymentId}`,
           })),
         );
       res.json({ purchase });
@@ -744,7 +763,7 @@ module.exports = function ({ auth, admin }) {
       if (!purchase)
         return res
           .status(409)
-          .json({ error: "Only a successful demo payment can be reviewed." });
+          .json({ error: "Only a successful QR payment can be reviewed." });
       if (purchase.approvalStatus === "approved")
         return res.json({
           purchase,
