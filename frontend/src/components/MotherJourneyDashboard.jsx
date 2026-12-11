@@ -245,7 +245,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
                   <button key={category.name} className={selectedCategory === category.name ? "active" : ""} onClick={() => setSelectedCategory(category.name)}>
                     <span className={`category-icon ${category.tone}`}>{category.icon}</span>
                     <strong>{category.name}</strong>
-                    <small>{count ? `${count} available` : "Coming soon"}</small>
+                    <small>{count ? `${count} available` : "Not published yet"}</small>
                   </button>
                 );
               })}
@@ -280,7 +280,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
               ) : (
                 <div className="journey-empty-state">
                   <span>♡</span>
-                  <h2>Your day is being prepared</h2>
+                  <h2>Your next activity will appear here</h2>
                   <p>{selectedCategory === "all" ? "The centre will add your activities here. Choose another available day or visit Classes." : `${selectedCategory} activities will appear here when the centre publishes them.`}</p>
                   <button onClick={() => selectedCategory === "all" ? openTab("classes") : setSelectedCategory("all")}>{selectedCategory === "all" ? "View classes" : "Show all activities"} →</button>
                 </div>

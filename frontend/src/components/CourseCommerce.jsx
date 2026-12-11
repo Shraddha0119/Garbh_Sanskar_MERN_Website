@@ -120,7 +120,7 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
             Purchase Course →
           </button>
           <p>
-            Demo QR payment only. Course access begins after admin approval.
+            Pay by UPI QR. Course access begins after payment verification and admin approval.
           </p>
         </div>
       )}
@@ -288,7 +288,7 @@ export function MyCourses({ token }) {
               <div className={"approval-note " + p.approvalStatus}>
                 <p role="status">
                   {p.status === "failed"
-                    ? "Demo payment failed."
+                    ? "Payment could not be confirmed. You can try again or contact the care team."
                     : p.status !== "paid"
                       ? "Payment not completed."
                       : p.approvalStatus === "rejected"
@@ -471,7 +471,7 @@ export function AdminCourses({ token }) {
               min="0.01"
               step="0.01"
               required
-              defaultValue={editing ? editing.priceMinor / 100 : 4999}
+              defaultValue={editing ? editing.priceMinor / 100 : 2}
             />
           </label>
           <label>

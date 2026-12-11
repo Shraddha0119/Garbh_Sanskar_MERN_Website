@@ -193,7 +193,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
                 {active === "overview"
                   ? "A clear view of your community and course activity."
                   : active === "approvals"
-                    ? "Review successful demo payments and activate course access."
+                    ? "Review successful UPI QR payments and activate course access."
                   : active === "requests"
                     ? "Review course access requests from members."
                     : active === "users"
@@ -341,7 +341,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
                     <p><strong>Full address</strong>{p.address}</p>
                     <p><strong>Expected delivery</strong>{p.expectedDeliveryDate ? new Date(p.expectedDeliveryDate).toLocaleDateString() : "Not provided"}</p>
                     <p><strong>LMP / pregnancy start</strong>{p.lmpDate ? new Date(p.lmpDate).toLocaleDateString() : "Not provided"}</p>
-                    <p><strong>Payment method</strong>DEMO QR</p>
+                    <p><strong>Payment method</strong>UPI QR</p>
                   </div>
                   {p.decisionMessage && <p>{p.decisionMessage}</p>}
                   {p.status === "paid" &&

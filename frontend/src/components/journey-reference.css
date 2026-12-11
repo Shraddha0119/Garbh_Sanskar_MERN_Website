@@ -57,6 +57,9 @@
 .success-celebration { max-width: 680px; margin: auto; }
 .success-celebration h2 { font-size: clamp(34px, 5vw, 55px); line-height: 1.05; }
 .success-celebration > p { line-height: 1.8; color: #705c52; }
+.approval-pending-message { display: grid; gap: 5px; max-width: 620px; margin: 22px auto 0; padding: 14px 16px; border: 1px solid #d8c28f; border-left: 4px solid #c5a16b; border-radius: 10px; background: #fff8e9; color: #633b46; text-align: left; }
+.approval-pending-message strong { font-size: 13px; }
+.approval-pending-message span { color: #806d61; font-size: 12px; line-height: 1.6; }
 .success-next-steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 36px 0 24px; }
 .success-next-steps::before { position: absolute; top: 21px; left: 12%; right: 12%; height: 2px; background: #e6d9cd; content: ''; }
 .success-next-steps div { position: relative; z-index: 1; }

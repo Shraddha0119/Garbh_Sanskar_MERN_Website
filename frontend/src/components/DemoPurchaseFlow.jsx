@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./purchase.css";
 import "./journey-reference.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
@@ -19,28 +19,6 @@ const money = (minor, currency = "INR") =>
     minor / 100,
   );
 
-function DummyQr({ order }) {
-  const cells = useMemo(
-    () =>
-      Array.from({ length: 225 }, (_, i) => {
-        const c = order.charCodeAt(i % order.length);
-        return (i * 17 + c * 7 + (i % 11)) % 5 < 2;
-      }),
-    [order],
-  );
-  return (
-    <div
-      className="demo-qr"
-      role="img"
-      aria-label="Dummy demonstration QR code"
-    >
-      {cells.map((on, i) => (
-        <i key={i} className={on ? "on" : ""} />
-      ))}
-    </div>
-  );
-}
-
 export default function DemoPurchaseFlow({
   course,
   token,
@@ -53,7 +31,8 @@ export default function DemoPurchaseFlow({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [downloading, setDownloading] = useState(false),
-    [failed, setFailed] = useState(false);
+    [failed, setFailed] = useState(false),
+    [transactionId, setTransactionId] = useState("");
   useEffect(() => {
     Promise.all([
       api("/users/me", token),
@@ -101,20 +80,19 @@ export default function DemoPurchaseFlow({
       setBusy(false);
     }
   }
-  async function simulate(result) {
+  async function submitQrPayment(e) {
+    e.preventDefault();
     setBusy(true);
     setError("");
     try {
       const d = await api(
-        "/purchases/" + purchase._id + "/demo-payment",
+        "/purchases/" + purchase._id + "/qr-payment",
         token,
-        { method: "PATCH", body: JSON.stringify({ result }) },
+        { method: "PATCH", body: JSON.stringify({ transactionId }) },
       );
       setPurchase(d.purchase);
-      if (result === "success") {
-        setStep("success");
-        window.scrollTo(0, 0);
-      } else setFailed(true);
+      setStep("success");
+      window.scrollTo(0, 0);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -137,7 +115,7 @@ export default function DemoPurchaseFlow({
       pdf.setFontSize(20);
       pdf.text("GARBH SANSKAR CENTRE", 20, 24);
       pdf.setFontSize(13);
-      pdf.text("DEMO PAYMENT RECEIPT", 20, 34);
+      pdf.text("UPI PAYMENT RECEIPT", 20, 34);
       pdf.setDrawColor(197, 161, 107);
       pdf.line(20, 40, 190, 40);
       pdf.setTextColor(64, 51, 45);
@@ -167,7 +145,7 @@ export default function DemoPurchaseFlow({
       pdf.setTextColor(99, 59, 70);
       pdf.text(
         pdf.splitTextToSize(
-          "DEMONSTRATION ONLY: No real money was transferred. This receipt is not a tax invoice. Course access begins only after admin approval.",
+          "Payment recorded via UPI QR. Course access begins after admin approval.",
           156,
         ),
         27,
@@ -188,14 +166,18 @@ export default function DemoPurchaseFlow({
         <div className="payment-success">
           <div className="success-celebration">
             <span className="success-icon">✓</span>
-            <p className="home-kicker">PAYMENT RECEIVED</p>
-            <h2>Welcome to your Garbh Sanskar journey</h2>
-            <p>Your registration and payment are complete. We have safely saved your place in the nine-month program.</p>
+            <p className="home-kicker">PAYMENT SUCCESSFUL</p>
+            <h2>Thank you — your payment was received</h2>
+            <p>Your place in the nine-month Garbh Sanskar journey is reserved. Our care team will review your payment and approve your course access shortly.</p>
+            <div className="approval-pending-message" role="status">
+              <strong>Payment successful · Approval pending</strong>
+              <span>We’ll notify you when your activities are unlocked. You can safely return to your dashboard while you wait.</span>
+            </div>
           </div>
           <div className="success-next-steps">
             <div className="done"><span>1</span><strong>Registration</strong><small>Details saved</small></div>
             <div className="done"><span>2</span><strong>Payment</strong><small>Successfully received</small></div>
-            <div><span>3</span><strong>Centre approval</strong><small>Usually reviewed shortly</small></div>
+            <div><span>3</span><strong>Admin approval</strong><small>Access unlocks after review</small></div>
             <div><span>4</span><strong>Journey begins</strong><small>Daily activities unlock</small></div>
           </div>
           <dl>
@@ -225,7 +207,7 @@ export default function DemoPurchaseFlow({
             </div>
             <div>
               <dt>Course Approval</dt>
-              <dd>Pending Admin Approval</dd>
+              <dd>Waiting for Admin Approval</dd>
             </div>
           </dl>
           {error && <p className="purchase-error" role="alert">{error}</p>}
@@ -254,9 +236,9 @@ export default function DemoPurchaseFlow({
         <div className="payment-card">
           <div>
             <p className="home-kicker">GARBH SANSKAR CENTRE</p>
-            <h2>Demo QR Payment</h2>
-            <p className="demo-warning">
-              DEMO PAYMENT – NO REAL MONEY TRANSFERRED.
+            <h2>Pay securely with UPI</h2>
+            <p className="payment-guidance">
+              Scan the QR and pay {money(purchase.amountMinor, purchase.currency)}.
             </p>
             <h3>{course.title}</h3>
             <p>Course duration: 9 Months</p>
@@ -267,40 +249,39 @@ export default function DemoPurchaseFlow({
               Total: {money(purchase.amountMinor, purchase.currency)}
             </p>
             <ol>
-              <li>View or scan this demonstration QR.</li>
-              <li>No UPI PIN, OTP or banking details are required.</li>
-              <li>
-                Use one of the simulation buttons to choose the demo result.
-              </li>
+              <li>Scan this QR with PhonePe, GPay or your UPI app.</li>
+              <li>Complete the payment and copy the UPI transaction ID.</li>
+              <li>Submit the transaction ID below for admin verification.</li>
             </ol>
           </div>
           <div className="qr-area">
-            <DummyQr order={purchase.providerOrderId} />
-            <small>DUMMY QR · DEMONSTRATION ONLY</small>
+            <img
+              className="payment-qr-image"
+              src="/payment-qr.png"
+              alt="Garbh Sanskar UPI payment QR code"
+            />
+            <small>SCAN TO PAY WITH UPI</small>
             <span
               className={"payment-state " + (failed ? "failed" : "pending")}
             >
-              {failed ? "Demo payment failed" : "Waiting for demo confirmation"}
+              {failed ? "Previous payment was not submitted" : "Waiting for payment confirmation"}
             </span>
-            {failed && <p>You can retry the demonstration payment.</p>}
-            <button
-              className="home-button"
-              disabled={busy}
-              onClick={() => simulate("success")}
-            >
-              {busy
-                ? "Processing…"
-                : failed
-                  ? "Retry: Simulate Successful Payment"
-                  : "Simulate Successful Payment"}
-            </button>
-            <button
-              className="admin-outline"
-              disabled={busy}
-              onClick={() => simulate("failed")}
-            >
-              Simulate Failed Payment
-            </button>
+            {failed && <p>Please complete your UPI payment and submit the transaction ID below.</p>}
+            <form className="qr-payment-confirm" onSubmit={submitQrPayment}>
+              <label htmlFor="upi-transaction-id">UPI transaction ID</label>
+              <input
+                id="upi-transaction-id"
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+                placeholder="e.g. 423456789012"
+                minLength={4}
+                maxLength={120}
+                required
+              />
+              <button className="home-button" disabled={busy}>
+                {busy ? "Submitting…" : "I’ve completed payment →"}
+              </button>
+            </form>
             {error && (
               <p className="purchase-error" role="alert">
                 {error}
@@ -397,7 +378,7 @@ export default function DemoPurchaseFlow({
           </p>
         )}
         <button className="home-button" disabled={busy}>
-          {busy ? "Creating demo order…" : "Proceed to Payment →"}
+          {busy ? "Creating order…" : "Continue to secure payment →"}
         </button>
       </form>
     </section>

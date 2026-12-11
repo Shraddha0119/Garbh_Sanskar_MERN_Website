@@ -311,6 +311,11 @@
   }
 }
 
+/* Keep the About section edge-to-edge; no rounded outer corner. */
+.intro-about-overlap .about-profile {
+  border-radius: 0;
+}
+
 /* Professional site footer */
 .site-footer {
   position: relative;
