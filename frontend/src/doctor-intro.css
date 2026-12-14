@@ -1,0 +1,495 @@
+/* Doctor introduction: video with a bottom caption overlay (design "Overlay 2"). */
+.doctor-intro.doctor-intro-v2 {
+  background: #faf5ed;
+}
+
+.doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 32px;
+  background: #463b37;
+  box-shadow: 0 50px 100px -50px rgba(70, 59, 55, 0.6);
+  aspect-ratio: 16 / 9;
+}
+
+.doctor-intro-v2 .doctor-intro-full .doctor-intro-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+  background: #463b37;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.doctor-intro-v2 .doctor-intro-media:hover video {
+  transform: scale(1.04);
+}
+
+.doctor-intro-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgba(60, 35, 43, 0.88) 0%, rgba(60, 35, 43, 0.35) 42%, rgba(60, 35, 43, 0) 68%);
+  pointer-events: none;
+}
+
+.doctor-intro-caption {
+  position: absolute;
+  z-index: 2;
+  left: clamp(22px, 5vw, 72px);
+  right: clamp(22px, 5vw, 72px);
+  bottom: clamp(22px, 4.5vw, 64px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  color: #faf5ed;
+}
+
+.doctor-intro-text {
+  max-width: min(760px, 72%);
+}
+
+@media (max-width: 520px) {
+  .doctor-intro-text {
+    max-width: none;
+  }
+}
+
+.doctor-intro-v2 .doctor-intro-caption .home-kicker {
+  margin: 0 0 14px;
+  color: #e7cfa4 !important;
+  letter-spacing: 0.22em;
+}
+
+.doctor-intro-v2 .doctor-intro-caption h2 {
+  margin: 0;
+  color: #faf5ed !important;
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-weight: 500;
+  font-size: clamp(30px, 4.4vw, 64px);
+  line-height: 1.05;
+  white-space: normal;
+}
+
+.doctor-intro-name {
+  margin: 12px 0 0;
+  color: #f2cfc3;
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-style: italic;
+  font-size: clamp(19px, 2vw, 28px);
+}
+
+.doctor-intro-sub {
+  margin: 10px 0 0;
+  max-width: 460px;
+  color: rgba(250, 245, 237, 0.85);
+  font-size: clamp(14px, 1.25vw, 18px);
+  line-height: 1.6;
+}
+
+.doctor-intro-watch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+}
+
+.doctor-intro-watch > span {
+  color: rgba(250, 245, 237, 0.85);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+.doctor-intro-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 6.4vw, 92px);
+  height: clamp(64px, 6.4vw, 92px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c5a16b;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s;
+}
+
+.doctor-intro-play:hover {
+  transform: scale(1.1);
+  background: #b38f59;
+}
+
+.doctor-intro-play:focus-visible,
+.doctor-video-close:focus-visible {
+  outline: 3px solid #faf5ed;
+  outline-offset: 4px;
+}
+
+.doctor-intro-play svg {
+  width: 32%;
+  height: 32%;
+  margin-left: 4px;
+  fill: currentColor;
+}
+
+.doctor-intro-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  animation: doctorIntroPulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.doctor-intro-ring + .doctor-intro-ring {
+  animation-delay: 1.3s;
+}
+
+@keyframes doctorIntroPulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* Popup player */
+.doctor-video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: doctorModalFade 0.35s ease;
+}
+
+.doctor-video-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(46, 32, 36, 0.85);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.doctor-video-dialog {
+  position: relative;
+  width: min(1000px, 100%);
+  overflow: hidden;
+  border-radius: 22px;
+  background: #000;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+  animation: doctorModalPop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.doctor-video-dialog video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.doctor-video-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.doctor-video-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #463b37;
+  stroke-width: 2.2;
+}
+
+@keyframes doctorModalFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes doctorModalPop { from { opacity: 0; transform: scale(0.94) translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Tablet and mobile: taller frame so the caption has room. */
+@media (max-width: 800px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 4 / 3;
+    border-radius: 24px;
+  }
+
+  .doctor-intro-caption {
+    gap: 18px;
+  }
+
+  .doctor-intro-watch > span {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .doctor-intro-shade {
+    background: linear-gradient(0deg, rgba(60, 35, 43, 0.92) 0%, rgba(60, 35, 43, 0.45) 50%, rgba(60, 35, 43, 0) 78%);
+  }
+
+  .doctor-intro-caption {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .doctor-intro-v2 .doctor-intro-caption .home-kicker {
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doctor-intro-ring,
+  .doctor-video-modal,
+  .doctor-video-dialog {
+    animation: none;
+  }
+
+  .doctor-intro-v2 .doctor-intro-media:hover video {
+    transform: none;
+  }
+}
+
+/* ---- Wider, balanced stage with a layered premium frame ---- */
+.doctor-intro-v2 .doctor-intro-full {
+  position: relative;
+  max-width: 1560px;
+  padding-left: clamp(16px, 3.2vw, 56px);
+  padding-right: clamp(16px, 3.2vw, 56px);
+  isolation: isolate;
+}
+
+/* Layer 1: soft peach/sage slab offset behind the video */
+.doctor-intro-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.doctor-intro-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  top: 26px;
+  bottom: -26px;
+  left: 34px;
+  right: -18px;
+  border-radius: 40px;
+  background: linear-gradient(120deg, #e9bdaf 0%, #f3ddd2 45%, #c9d1c2 100%);
+  opacity: 0.75;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Layer 2: fine gold outline offset the other way */
+.doctor-intro-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -16px;
+  bottom: 16px;
+  left: -16px;
+  right: 16px;
+  border: 1px solid rgba(197, 161, 107, 0.7);
+  border-radius: 40px;
+  pointer-events: none;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.doctor-intro-stage:hover::before { transform: translate(6px, 6px); }
+.doctor-intro-stage:hover::after { transform: translate(-6px, -6px); }
+
+/* The video now fills the width and fits the screen height */
+.doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+.intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+  width: 100%;
+  margin-inline: 0;
+  aspect-ratio: 21 / 10;
+  max-height: calc(100vh - 190px);
+  min-height: 420px;
+  border-radius: 36px;
+  box-shadow: 0 0 0 8px #fffdf9, 0 60px 110px -50px rgba(70, 59, 55, 0.65);
+}
+
+.intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media video {
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+/* Inner gold hairline that draws in on hover */
+.doctor-intro-frame {
+  position: absolute;
+  z-index: 1;
+  inset: 18px;
+  border: 1px solid rgba(231, 207, 164, 0.55);
+  border-radius: 24px;
+  pointer-events: none;
+  transition: inset 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.7s;
+}
+
+.doctor-intro-v2 .doctor-intro-media:hover .doctor-intro-frame {
+  inset: 12px;
+  border-color: rgba(231, 207, 164, 0.85);
+}
+
+/* Floating lotus accents at two corners */
+.doctor-intro-deco {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffdf9;
+  color: #c5a16b;
+  box-shadow: 0 18px 36px -18px rgba(70, 59, 55, 0.45);
+  animation: doctorDecoFloat 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.doctor-intro-deco svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.doctor-intro-deco-a { width: 64px; height: 64px; top: -26px; left: 48px; }
+.doctor-intro-deco-b { width: 46px; height: 46px; bottom: -14px; right: 120px; color: #633b46; animation-delay: -3.5s; }
+
+@keyframes doctorDecoFloat {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-10px) rotate(8deg); }
+}
+
+@media (max-width: 800px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+    min-height: 0;
+    border-radius: 26px;
+    box-shadow: 0 0 0 6px #fffdf9, 0 40px 80px -40px rgba(70, 59, 55, 0.6);
+  }
+  .doctor-intro-stage::before { left: 24px; right: -8px; top: 18px; bottom: -18px; border-radius: 30px; }
+  .doctor-intro-stage::after { left: -8px; right: 10px; top: -10px; bottom: 10px; border-radius: 30px; }
+  .doctor-intro-frame { inset: 12px; border-radius: 18px; }
+  .doctor-intro-deco-a { width: 44px; height: 44px; top: -18px; left: 24px; }
+  .doctor-intro-deco-b { display: none; }
+}
+
+@media (max-width: 520px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doctor-intro-deco { animation: none; }
+  .doctor-intro-stage:hover::before,
+  .doctor-intro-stage:hover::after { transform: none; }
+}
+
+/* ---- Vertical presence: closer to 16:9, sized to the screen height ---- */
+.doctor-intro-v2 .doctor-intro-stage {
+  width: min(100%, 1360px);
+  margin-inline: auto;
+}
+
+.doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+.intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+  aspect-ratio: 16 / 9;
+  max-height: max(480px, calc(100vh - 170px));
+  min-height: 0;
+}
+
+@media (min-width: 801px) {
+  .intro-about-overlap .doctor-intro.doctor-intro-v2 {
+    padding-top: 40px;
+    padding-bottom: 120px;
+  }
+}
+
+@media (max-width: 800px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 5 / 4;
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* Size the frame from the screen height so it never feels flat or overflows */
+@media (min-width: 801px) {
+  .doctor-intro-v2 .doctor-intro-stage {
+    width: min(100%, calc(max(520px, 100vh - 200px) * 1.9));
+  }
+
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    aspect-ratio: 1.9;
+    max-height: max(520px, calc(100vh - 200px));
+  }
+}
+
+/* ---- Bottom clipping fix ----
+   Cause: the section is sticky under the 84px header and had overflow: hidden, while the
+   frame had a 520px minimum height. On shorter screens the frame (plus its offset layers)
+   was taller than the space left below the header, so its bottom was cut off, and the
+   About sheet (-78px margin) rose over the last part. Now the frame is sized to the space
+   below the header, the section is not clipped, and the bottom padding covers the
+   decorative layers plus the About overlap. */
+.doctor-intro.doctor-intro-v2,
+.doctor-intro.doctor-intro-v2.rootwell-reveal {
+  overflow: visible;
+}
+
+@media (min-width: 801px) {
+  .doctor-intro-v2 .doctor-intro-stage {
+    width: min(100%, calc(max(300px, 100svh - 190px) * 1.9));
+  }
+
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    max-height: max(300px, calc(100svh - 190px));
+  }
+
+  /* 78px About overlap + 26px back layer + 36px breathing room */
+  .intro-about-overlap .doctor-intro.doctor-intro-v2 {
+    padding-bottom: 140px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  .doctor-intro-v2 .doctor-intro-full .doctor-intro-media,
+  .intro-about-overlap .doctor-intro-v2 .doctor-intro-full .doctor-intro-media {
+    max-height: max(280px, calc(100svh - 170px));
+  }
+
+  /* 54px About overlap + 18px back layer + 30px breathing room */
+  .intro-about-overlap .doctor-intro.doctor-intro-v2 {
+    padding-bottom: 102px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* 24px About overlap + 18px back layer + 28px breathing room */
+  .intro-about-overlap .doctor-intro.doctor-intro-v2 {
+    padding-bottom: 70px;
+  }
+}

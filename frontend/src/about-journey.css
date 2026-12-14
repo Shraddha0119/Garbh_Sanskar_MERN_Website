@@ -1,0 +1,770 @@
+/* About ("The Heart of Garbh Sanskar") and Nine-Month Journey (Bloom Timeline).
+   Palette: ivory #FAF5ED, plum #633B46, sage #778772, peach #E9BDAF,
+   gold #C5A16B, ink #463B37. */
+
+/* ---------- About: The Heart of Garbh Sanskar ---------- */
+.home-page .about-heart,
+.intro-about-overlap .about-profile.about-heart {
+  padding-top: 72px;
+  padding-bottom: 40px;
+  background:
+    radial-gradient(circle at 50% 45%, #f6e3d8 0%, rgba(246, 227, 216, 0) 34%),
+    #faf5ed;
+  color: #463b37;
+}
+
+.about-heart .ah-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+/* Left: heading, subtitle, one line, link */
+.home-page .about-heart .ah-title {
+  margin: 0;
+  font-size: clamp(40px, 4.3vw, 58px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: #463b37;
+}
+
+.about-heart .ah-title span,
+.about-heart .ah-title em {
+  display: block;
+}
+
+.home-page .about-heart .ah-title em {
+  color: #633b46;
+}
+
+.about-heart .ah-subtitle {
+  margin: 22px 0 0;
+  padding-left: 18px;
+  border-left: 1px solid #c5a16b;
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.45;
+  color: #633b46;
+}
+
+.about-heart .ah-intro {
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #463b37;
+}
+
+.about-heart .ah-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 26px;
+  padding: 13px 22px;
+  border: 1px solid #633b46;
+  border-radius: 40px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #633b46;
+  transition: background 0.3s, color 0.3s;
+}
+
+.about-heart .ah-cta:hover {
+  background: #633b46;
+  color: #faf5ed;
+}
+
+/* Middle: arched photo with an overlapping illustration */
+.about-heart .ah-visual {
+  position: relative;
+  width: 100%;
+  max-width: 330px;
+  height: 450px;
+  margin: 0 auto;
+}
+
+.about-heart .ah-halo {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 1px dashed rgba(197, 161, 107, 0.45);
+  transform: translate(-50%, -50%);
+}
+
+.about-heart .ah-arch-outline,
+.about-heart .ah-arch {
+  position: absolute;
+  top: 0;
+  width: 86%;
+  height: 420px;
+  border-radius: 999px 999px 22px 22px;
+}
+
+.about-heart .ah-arch-outline {
+  right: 0;
+  top: 12px;
+  border: 1px solid #c5a16b;
+}
+
+.about-heart .ah-arch {
+  right: 14px;
+  margin: 0;
+  overflow: hidden;
+  box-shadow: 0 36px 70px -36px rgba(70, 59, 55, 0.45);
+}
+
+.about-heart .ah-circle {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 132px;
+  height: 132px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 6px solid #faf5ed;
+  box-shadow: 0 20px 40px -20px rgba(70, 59, 55, 0.5);
+}
+
+.about-heart .ah-arch img,
+.about-heart .ah-circle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-heart .ah-arch img {
+  object-position: center 30%;
+}
+
+.about-heart .ah-arch:hover img,
+.about-heart .ah-circle:hover img {
+  transform: scale(1.05);
+}
+
+/* Right: three principles on a gold vine */
+.about-heart .ah-vine {
+  position: relative;
+  display: grid;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-heart .ah-vine::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  bottom: 24px;
+  width: 1px;
+  background: linear-gradient(#c5a16b, #e3d3bc);
+}
+
+.about-heart .ah-principle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.about-heart .ah-bead {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #c5a16b;
+  background: #faf5ed;
+  transition: background 0.4s, box-shadow 0.4s, transform 0.4s;
+}
+
+.about-heart .ah-bead svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #633b46;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.4s;
+}
+
+.about-heart .ah-principle:hover .ah-bead {
+  background: #633b46;
+  box-shadow: 0 0 0 7px rgba(197, 161, 107, 0.2);
+  transform: scale(1.06);
+}
+
+.about-heart .ah-principle:hover .ah-bead svg {
+  stroke: #f3ddb6;
+}
+
+.home-page .about-heart .ah-principle h3 {
+  margin: 0 0 3px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #633b46;
+}
+
+.about-heart .ah-principle p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #463b37;
+}
+
+.about-heart .ah-disclaimer {
+  margin: 28px auto 0;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  color: #6b5a52;
+}
+
+/* ---------- Nine-Month Journey: Bloom Timeline ---------- */
+.home-page .journey-bloom {
+  position: relative;
+  padding: 0 0 72px;
+  background: linear-gradient(180deg, #faf5ed 0%, #f7eee6 100%);
+  color: #463b37;
+  scroll-margin-top: 84px;
+}
+
+.journey-bloom .jb-thread {
+  display: block;
+  width: 1px;
+  height: 48px;
+  margin: 0 auto 16px;
+  background: linear-gradient(#e3d3bc, #c5a16b);
+}
+
+.journey-bloom .jb-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: end;
+}
+
+.home-page .journey-bloom h2 {
+  margin: 0;
+  font-size: clamp(40px, 4.6vw, 62px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #463b37;
+}
+
+.home-page .journey-bloom h2 em {
+  color: #633b46;
+}
+
+.journey-bloom .jb-intro {
+  padding-bottom: 6px;
+}
+
+.journey-bloom .jb-intro p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #463b37;
+}
+
+.journey-bloom .jb-intro .jb-lead {
+  margin-bottom: 12px;
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: 22px;
+  line-height: 1.45;
+  color: #633b46;
+}
+
+/* Timeline */
+.journey-bloom .jb-track {
+  margin-top: 48px;
+  scroll-margin-top: 110px;
+}
+
+.journey-bloom .jb-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.journey-bloom .jb-stage {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px 14px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.journey-bloom p.jb-stage-rooting { background: #e9ede3; color: #4f5e4a; }
+.journey-bloom p.jb-stage-growing { background: #f6e3d8; color: #8a4e3e; }
+.journey-bloom p.jb-stage-blossoming { background: #efe0e3; color: #633b46; }
+
+.journey-bloom .jb-months {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  padding: 24px 0 8px;
+  border-top: 1px solid #e3d3bc;
+}
+
+.journey-bloom .jb-line {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  top: 54px;
+  height: 1.5px;
+  background: #c5a16b;
+  transform-origin: left center;
+}
+
+.journey-bloom .jb-month {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #463b37;
+  font: inherit;
+  cursor: pointer;
+}
+
+.journey-bloom .jb-month:focus-visible {
+  outline: 2px solid #c5a16b;
+  outline-offset: 4px;
+}
+
+.journey-bloom .jb-dot-wrap {
+  display: flex;
+  align-items: center;
+  height: 60px;
+}
+
+.journey-bloom .jb-dot {
+  display: block;
+  width: var(--jb-size, 20px);
+  height: var(--jb-size, 20px);
+  border: 1.5px solid #c5a16b;
+  border-radius: 50%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.4s, box-shadow 0.4s;
+}
+
+.journey-bloom .jb-stage-rooting .jb-dot { background: #e9ede3; }
+.journey-bloom .jb-stage-growing .jb-dot { background: #f6e3d8; }
+.journey-bloom .jb-stage-blossoming .jb-dot { background: #efe0e3; }
+
+.journey-bloom .jb-month:hover .jb-dot {
+  transform: scale(1.12);
+}
+
+.journey-bloom .jb-month.is-active .jb-dot {
+  background: #633b46;
+  box-shadow: 0 0 0 7px rgba(197, 161, 107, 0.22);
+}
+
+.journey-bloom .jb-month small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #8a6a3e;
+}
+
+.journey-bloom .jb-month strong {
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  color: #463b37;
+}
+
+.journey-bloom .jb-month.is-active strong {
+  color: #633b46;
+  font-weight: 500;
+}
+
+/* Selected month */
+.journey-bloom .jb-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 40px;
+  align-items: center;
+  max-width: 880px;
+  margin: 32px auto 0;
+  padding: 22px 30px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 30px 60px -40px rgba(70, 59, 55, 0.35);
+}
+
+.journey-bloom .jb-detail-copy,
+.journey-bloom .jb-weeks {
+  animation: jb-fade 0.6s ease both;
+}
+
+.journey-bloom .jb-detail-meta {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #8a6a3e;
+  text-transform: uppercase;
+}
+
+.journey-bloom .jb-detail-title {
+  margin: 0;
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.1;
+  color: #633b46;
+}
+
+.journey-bloom .jb-detail-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #463b37;
+}
+
+.journey-bloom .jb-weeks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-bloom .jb-weeks li {
+  padding: 10px 8px;
+  border: 1px solid #efe4d4;
+  border-radius: 14px;
+  background: #faf5ed;
+  text-align: center;
+  transition: background 0.3s, color 0.3s;
+}
+
+.journey-bloom .jb-weeks li:hover {
+  background: #633b46;
+  color: #faf5ed;
+}
+
+.journey-bloom .jb-weeks small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #8a6a3e;
+}
+
+.journey-bloom .jb-weeks li:hover small {
+  color: #f3ddb6;
+}
+
+.journey-bloom .jb-weeks strong {
+  display: block;
+  margin-top: 2px;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+/* Join steps + link */
+.journey-bloom .jb-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 24px;
+  align-items: center;
+  margin-top: 40px;
+  padding: 30px 32px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(197, 161, 107, 0.28) 0%, rgba(197, 161, 107, 0) 40%),
+    linear-gradient(135deg, #633b46 0%, #4b2c35 100%);
+  box-shadow: 0 34px 60px -34px rgba(75, 44, 53, 0.7);
+}
+
+.journey-bloom .jb-steps p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.journey-bloom .jb-steps p > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #d9b97f;
+  background: rgba(243, 221, 182, 0.12);
+  color: #f3ddb6;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.journey-bloom .jb-steps strong,
+.journey-bloom .jb-steps small {
+  display: block;
+}
+
+.journey-bloom .jb-steps strong {
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: #faf5ed;
+  white-space: nowrap;
+}
+
+.journey-bloom .jb-steps small {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #e7d8cf;
+}
+
+.journey-bloom .jb-cta {
+  gap: 18px;
+  border-radius: 40px;
+  padding: 16px 26px;
+  white-space: nowrap;
+}
+
+.home-page .journey-bloom .jb-steps .jb-cta {
+  background: #f3ddb6;
+  border-color: #f3ddb6;
+  color: #4b2c35;
+}
+
+.home-page .journey-bloom .jb-steps .jb-cta:hover {
+  background: #faf5ed;
+  color: #4b2c35;
+}
+
+@keyframes jb-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes jb-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes ah-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* Scroll reveals: the reveal observer adds .rootwell-reveal, then .rootwell-in-view */
+@media (prefers-reduced-motion: no-preference) {
+  .about-heart .ah-arch {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+  }
+
+  .about-heart.rootwell-reveal:not(.rootwell-in-view) .ah-arch {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .about-heart .ah-circle {
+    animation: ah-drift 7s ease-in-out infinite;
+  }
+
+  .about-heart .ah-halo {
+    animation: ah-spin 60s linear infinite;
+  }
+
+  .about-heart.rootwell-in-view .ah-vine::before {
+    transform-origin: top center;
+    animation: ah-grow 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+  }
+
+  .about-heart .ah-rise,
+  .journey-bloom .jb-rise,
+  .journey-bloom .jb-month {
+    transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .about-heart .ah-principle.ah-rise {
+    transition-delay: calc(0.5s + var(--ah-order, 0) * 0.2s);
+  }
+
+  .journey-bloom .jb-month {
+    transition-delay: calc(0.3s + var(--jb-order, 0) * 0.08s);
+  }
+
+  .about-heart.rootwell-reveal:not(.rootwell-in-view) .ah-rise,
+  .journey-bloom.rootwell-reveal:not(.rootwell-in-view) .jb-rise,
+  .journey-bloom.rootwell-reveal:not(.rootwell-in-view) .jb-month {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  .journey-bloom.rootwell-in-view .jb-line {
+    animation: jb-draw 2s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  @keyframes ah-drift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes ah-spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-bloom .jb-detail-copy,
+  .journey-bloom .jb-weeks {
+    animation: none;
+  }
+}
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 1000px) {
+  .about-heart .ah-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px 36px;
+  }
+
+  .about-heart .ah-vine {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .about-heart .ah-vine::before {
+    display: none;
+  }
+
+  .journey-bloom .jb-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .journey-bloom .jb-cta {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 800px) {
+  .home-page .about-heart,
+  .intro-about-overlap .about-profile.about-heart {
+    padding-top: 56px;
+    padding-bottom: 32px;
+  }
+
+  .about-heart .ah-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .about-heart .ah-visual {
+    max-width: 290px;
+    height: 390px;
+  }
+
+  .about-heart .ah-arch-outline,
+  .about-heart .ah-arch {
+    height: 360px;
+  }
+
+  .about-heart .ah-halo {
+    width: 340px;
+    height: 340px;
+  }
+
+  .about-heart .ah-circle {
+    width: 112px;
+    height: 112px;
+  }
+
+  .about-heart .ah-vine {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .about-heart .ah-vine::before {
+    display: block;
+  }
+
+  .journey-bloom .jb-head,
+  .journey-bloom .jb-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .journey-bloom .jb-head {
+    gap: 22px;
+  }
+
+  .journey-bloom .jb-track {
+    margin-top: 40px;
+    margin-inline: -22px;
+    padding: 0 22px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .journey-bloom .jb-track-inner {
+    min-width: 820px;
+  }
+
+  .journey-bloom .jb-month {
+    scroll-snap-align: center;
+  }
+
+  .journey-bloom .jb-detail {
+    gap: 18px;
+    padding: 22px 20px;
+  }
+
+  .journey-bloom .jb-steps {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 26px 22px;
+  }
+
+  .journey-bloom .jb-steps strong {
+    white-space: normal;
+  }
+
+  .journey-bloom .jb-cta {
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 420px) {
+  .about-heart .ah-subtitle {
+    font-size: 18px;
+  }
+
+  .journey-bloom .jb-weeks {
+    gap: 8px;
+  }
+
+  .journey-bloom .jb-weeks strong {
+    font-size: 24px;
+  }
+}
