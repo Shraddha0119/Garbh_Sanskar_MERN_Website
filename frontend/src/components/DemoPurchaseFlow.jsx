@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./purchase.css";
 import "./journey-reference.css";
+import "./purchase-checkout.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const res = await fetch(API + path, {
@@ -162,21 +163,24 @@ export default function DemoPurchaseFlow({
   }
   if (step === "success")
     return (
-      <section className="purchase-screen wrap">
+      <section className="purchase-screen ck-screen wrap">
+        <div className="ck-top ck-top-center">
+          <CheckoutSteps current={3} />
+        </div>
         <div className="payment-success">
           <div className="success-celebration">
             <span className="success-icon">✓</span>
-            <p className="home-kicker">PAYMENT SUCCESSFUL</p>
-            <h2>Thank you — your payment was received</h2>
-            <p>Your place in the nine-month Garbh Sanskar journey is reserved. Our care team will review your payment and approve your course access shortly.</p>
+            <p className="home-kicker">PAYMENT DETAILS SUBMITTED</p>
+            <h2>Thank you — we’re reviewing your payment</h2>
+            <p>Your UPI transaction ID has been submitted. Our care team will verify the payment before approving your course access.</p>
             <div className="approval-pending-message" role="status">
-              <strong>Payment successful · Approval pending</strong>
+              <strong>Verification and approval pending</strong>
               <span>We’ll notify you when your activities are unlocked. You can safely return to your dashboard while you wait.</span>
             </div>
           </div>
           <div className="success-next-steps">
             <div className="done"><span>1</span><strong>Registration</strong><small>Details saved</small></div>
-            <div className="done"><span>2</span><strong>Payment</strong><small>Successfully received</small></div>
+            <div className="done"><span>2</span><strong>Payment details</strong><small>Submitted for verification</small></div>
             <div><span>3</span><strong>Admin approval</strong><small>Access unlocks after review</small></div>
             <div><span>4</span><strong>Journey begins</strong><small>Daily activities unlock</small></div>
           </div>
@@ -194,16 +198,16 @@ export default function DemoPurchaseFlow({
               <dd>{course.title}</dd>
             </div>
             <div>
-              <dt>Paid Amount</dt>
+              <dt>Amount submitted</dt>
               <dd>{money(purchase.amountMinor, purchase.currency)}</dd>
             </div>
             <div>
-              <dt>Payment Date</dt>
+              <dt>Submission date</dt>
               <dd>{new Date(purchase.paidAt).toLocaleString()}</dd>
             </div>
             <div>
               <dt>Payment Status</dt>
-              <dd>Successful</dd>
+              <dd>Awaiting verification</dd>
             </div>
             <div>
               <dt>Course Approval</dt>
@@ -212,13 +216,6 @@ export default function DemoPurchaseFlow({
           </dl>
           {error && <p className="purchase-error" role="alert">{error}</p>}
           <div className="receipt-actions">
-            <button
-              className="outline"
-              disabled={downloading}
-              onClick={downloadReceipt}
-            >
-              {downloading ? "Preparing receipt…" : "Download Receipt ↓"}
-            </button>
             <button className="home-button" onClick={onDashboard}>
               Go to My Dashboard →
             </button>
@@ -229,45 +226,50 @@ export default function DemoPurchaseFlow({
     );
   if (step === "payment")
     return (
-      <section className="purchase-screen wrap">
-        <button className="purchase-back" onClick={() => setStep("details")}>
-          ← Purchase details
-        </button>
-        <div className="payment-card">
-          <div>
+      <section className="purchase-screen ck-screen wrap">
+        <div className="ck-top">
+          <button className="purchase-back" onClick={() => setStep("details")}>
+            ← Purchase details
+          </button>
+          <CheckoutSteps current={2} />
+        </div>
+        <div className="ck-pay">
+          <div className="ck-pay-info">
             <p className="home-kicker">GARBH SANSKAR CENTRE</p>
             <h2>Pay securely with UPI</h2>
-            <p className="payment-guidance">
+            <p className="ck-pay-lead">
               Scan the QR and pay {money(purchase.amountMinor, purchase.currency)}.
             </p>
-            <h3>{course.title}</h3>
-            <p>Course duration: 9 Months</p>
-            <p>
-              Order ID: <strong>{purchase.providerOrderId}</strong>
-            </p>
-            <p className="payment-total">
-              Total: {money(purchase.amountMinor, purchase.currency)}
-            </p>
-            <ol>
-              <li>Scan this QR with PhonePe, GPay or your UPI app.</li>
-              <li>Complete the payment and copy the UPI transaction ID.</li>
-              <li>Submit the transaction ID below for admin verification.</li>
+            <dl className="ck-order">
+              <div><dt>Course</dt><dd>{course.title}</dd></div>
+              <div><dt>Duration</dt><dd>9 Months</dd></div>
+              <div><dt>Order ID</dt><dd><strong>{purchase.providerOrderId}</strong></dd></div>
+              <div className="ck-order-total">
+                <dt>Total</dt>
+                <dd>{money(purchase.amountMinor, purchase.currency)}</dd>
+              </div>
+            </dl>
+            <ol className="ck-howto">
+              <li><span>1</span>Scan this QR with PhonePe, GPay or your UPI app.</li>
+              <li><span>2</span>Complete the payment and copy the UPI transaction ID.</li>
+              <li><span>3</span>Submit the transaction ID below for admin verification.</li>
             </ol>
           </div>
-          <div className="qr-area">
-            <img
-              className="payment-qr-image"
-              src="/payment-qr.png"
-              alt="Garbh Sanskar UPI payment QR code"
-            />
+          <div className="ck-pay-qr">
+            <div className="ck-qr-frame">
+              <img
+                src="/payment-qr.png"
+                alt="Garbh Sanskar UPI payment QR code"
+              />
+            </div>
             <small>SCAN TO PAY WITH UPI</small>
             <span
-              className={"payment-state " + (failed ? "failed" : "pending")}
+              className={"ck-state " + (failed ? "failed" : "pending")}
             >
               {failed ? "Previous payment was not submitted" : "Waiting for payment confirmation"}
             </span>
-            {failed && <p>Please complete your UPI payment and submit the transaction ID below.</p>}
-            <form className="qr-payment-confirm" onSubmit={submitQrPayment}>
+            {failed && <p className="ck-failed-note">Please complete your UPI payment and submit the transaction ID below.</p>}
+            <form className="ck-tx-form" onSubmit={submitQrPayment}>
               <label htmlFor="upi-transaction-id">UPI transaction ID</label>
               <input
                 id="upi-transaction-id"
@@ -278,7 +280,7 @@ export default function DemoPurchaseFlow({
                 maxLength={120}
                 required
               />
-              <button className="home-button" disabled={busy}>
+              <button className="ck-gold-button" disabled={busy}>
                 {busy ? "Submitting…" : "I’ve completed payment →"}
               </button>
             </form>
@@ -292,95 +294,142 @@ export default function DemoPurchaseFlow({
       </section>
     );
   return (
-    <section className="purchase-screen wrap">
-      <button className="purchase-back" onClick={onClose}>
-        ← Courses
-      </button>
-      <div className="purchase-heading">
-        <p className="home-kicker">✦ COURSE PURCHASE DETAILS</p>
-        <h2>Begin your nine-month journey</h2>
-        <p>
-          {course.title} · 9 Months · 36 weekly sessions · 252 daily activity
-          slots
-        </p>
+    <section className="purchase-screen ck-screen wrap">
+      <div className="ck-head">
+        <div>
+          <button className="purchase-back" onClick={onClose}>
+            ← Courses
+          </button>
+          <h2>Begin your nine-month journey</h2>
+        </div>
+        <CheckoutSteps current={1} />
       </div>
-      <form className="purchase-form panel" onSubmit={proceed}>
-        <div className="purchase-summary">
+      <div className="ck-grid">
+        <form className="ck-form" onSubmit={proceed}>
+          <fieldset className="ck-fieldset">
+            <legend>About you</legend>
+            <div className="ck-row ck-row-3">
+              <label>
+                Full Name
+                <input
+                  name="fullName"
+                  required
+                  maxLength="100"
+                  autoComplete="name"
+                  defaultValue={me?.name || ""}
+                />
+              </label>
+              <label>
+                Email Address
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  maxLength="254"
+                  autoComplete="email"
+                  defaultValue={me?.email || ""}
+                />
+              </label>
+              <label>
+                Mobile Number
+                <input
+                  name="mobile"
+                  type="tel"
+                  required
+                  maxLength="20"
+                  autoComplete="tel"
+                  defaultValue={me?.phone || ""}
+                />
+              </label>
+            </div>
+            <div className="ck-row ck-row-3">
+              <label>
+                Preferred Language
+                <select name="language" defaultValue={me?.language || "en"}>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="mr">Marathi</option>
+                </select>
+              </label>
+              <label className="ck-span-2">
+                Full Address
+                <textarea name="address" required maxLength="500" rows="1" autoComplete="street-address" />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="ck-fieldset ck-dates">
+            <legend>
+              Pregnancy dates <small>optional · helps us place you on the right week</small>
+            </legend>
+            <div className="ck-row">
+              <label>
+                Expected Delivery Date
+                <input name="expectedDeliveryDate" type="date" />
+              </label>
+              <label>
+                Pregnancy Start Date / LMP
+                <input name="lmpDate" type="date" />
+              </label>
+            </div>
+          </fieldset>
+          {error && (
+            <p className="purchase-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="ck-form-foot">
+            <div className="ck-consent">
+              <label className="check">
+                <input type="checkbox" name="termsAccepted" required />
+                <span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</a>.</span>
+              </label>
+              <label className="check">
+                <input type="checkbox" name="privacyAccepted" required />
+                <span>I accept the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</span>
+              </label>
+            </div>
+            <button className="ck-button" disabled={busy}>
+              {busy ? "Creating order…" : "Continue to secure payment →"}
+            </button>
+          </div>
+        </form>
+        <aside className="ck-summary" aria-label="Your order">
+          <p className="ck-summary-kicker">YOUR ORDER</p>
           <h3>{course.title}</h3>
-          <strong>{money(course.priceMinor, course.currency)}</strong>
-          <p>The price is fixed securely from the published course record.</p>
-        </div>
-        <div className="form-row">
-          <label>
-            Full Name
-            <input
-              name="fullName"
-              required
-              maxLength="100"
-              defaultValue={me?.name || ""}
-            />
-          </label>
-          <label>
-            Email Address
-            <input
-              name="email"
-              type="email"
-              required
-              maxLength="254"
-              defaultValue={me?.email || ""}
-            />
-          </label>
-        </div>
-        <div className="form-row">
-          <label>
-            Mobile Number
-            <input
-              name="mobile"
-              required
-              maxLength="20"
-              defaultValue={me?.phone || ""}
-            />
-          </label>
-          <label>
-            Preferred Language
-            <select name="language" defaultValue={me?.language || "en"}>
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
-              <option value="mr">Marathi</option>
-            </select>
-          </label>
-        </div>
-        <label>
-          Full Address
-          <textarea name="address" required maxLength="500" rows="3" />
-        </label>
-        <div className="form-row">
-          <label>
-            Expected Delivery Date <small>(optional)</small>
-            <input name="expectedDeliveryDate" type="date" />
-          </label>
-          <label>
-            Pregnancy Start Date / LMP <small>(optional)</small>
-            <input name="lmpDate" type="date" />
-          </label>
-        </div>
-        <label className="check">
-          <input type="checkbox" name="termsAccepted" required />
-          <span>I accept the Terms &amp; Conditions.</span>
-        </label>
-        <label className="check">
-          <input type="checkbox" name="privacyAccepted" required />
-          <span>I accept the Privacy Policy.</span>
-        </label>
-        {error && (
-          <p className="purchase-error" role="alert">
-            {error}
+          <p className="ck-summary-meta">9 Months · 36 weekly sessions · 252 daily activity slots</p>
+          <div className="ck-summary-total">
+            <span>Total</span>
+            <strong>{money(course.priceMinor, course.currency)}</strong>
+          </div>
+          <p className="ck-summary-fine">The price is fixed securely from the published course record.</p>
+          <p className="ck-summary-next">Next you’ll scan a UPI QR, then submit your transaction ID. Access begins after verification and admin approval.</p>
+          <p className="ck-summary-help">
+            Need help? <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">WhatsApp +91 75888 01255</a>
           </p>
-        )}
-        <button className="home-button" disabled={busy}>
-          {busy ? "Creating order…" : "Continue to secure payment →"}
-        </button>
-      </form>
+        </aside>
+      </div>
     </section>
+  );
+}
+
+function CheckoutSteps({ current }) {
+  const steps = ["Your details", "UPI payment", "Verification"];
+  return (
+    <ol className="ck-steps" aria-label="Checkout progress">
+      {steps.map((label, i) => {
+        const n = i + 1,
+          state = n < current ? "done" : n === current ? "active" : "todo";
+        return (
+          <li
+            key={label}
+            className={"ck-step " + state}
+            aria-current={state === "active" ? "step" : undefined}
+          >
+            <span aria-hidden="true">{state === "done" ? "✓" : n}</span>
+            {label}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
