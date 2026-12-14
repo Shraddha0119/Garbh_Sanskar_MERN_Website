@@ -1,0 +1,127 @@
+/* Navbar, Concept A "Aligned floating pill". Styling only for the existing site header; loaded last so it refines earlier rules. */
+.site-header{--nav-plum:#633B46;--nav-plum-deep:#4e2c37;--nav-gold:#C5A16B;--nav-ivory:#FAF5ED;--nav-ease:cubic-bezier(.22,.61,.36,1);--nav-h:72px;--nav-gap:12px}
+
+/* Header: sticky, transparent (no solid band), fixed height so the page never jumps when the pill condenses */
+.site-header{position:sticky;top:0;z-index:30;height:calc(var(--nav-h) + var(--nav-gap) + 6px);padding:var(--nav-gap) 30px 0;background:transparent;border:0;pointer-events:none}
+
+/* The pill: lined up with the 1140px content column of every .wrap */
+.site-header .nav{
+  max-width:1140px;height:var(--nav-h);margin:0 auto;padding:0 10px 0 12px;gap:18px;
+  border-radius:999px;pointer-events:auto;
+  background:rgba(255,252,247,.72);
+  border:1px solid rgba(197,161,107,.38);
+  box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 6px 22px rgba(70,59,55,.07);
+  -webkit-backdrop-filter:saturate(1.35) blur(14px);backdrop-filter:saturate(1.35) blur(14px);
+  transition:height .45s var(--nav-ease),background-color .45s var(--nav-ease),box-shadow .45s var(--nav-ease),border-color .45s var(--nav-ease);
+}
+.site-header.is-scrolled .nav{height:60px;background:rgba(255,252,247,.92);border-color:rgba(197,161,107,.5);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 14px 36px rgba(70,59,55,.13)}
+
+/* Brand */
+.site-header .brand{flex:none;gap:11px;padding:0;color:var(--nav-plum);letter-spacing:.16em;font-size:12px;font-weight:700;cursor:pointer}
+.site-header .brand img{width:46px;height:46px;box-shadow:0 0 0 1px rgba(197,161,107,.6),0 4px 12px rgba(99,59,70,.1);transition:width .45s var(--nav-ease),height .45s var(--nav-ease),transform .45s var(--nav-ease),box-shadow .35s var(--nav-ease)}
+.site-header .brand small{letter-spacing:.05em;color:#8a6f68;font-weight:500;font-size:10px;margin-top:4px;max-height:16px;overflow:hidden;transition:opacity .3s var(--nav-ease),max-height .45s var(--nav-ease),margin .45s var(--nav-ease)}
+.site-header .brand:hover img{transform:rotate(-6deg) scale(1.05);box-shadow:0 0 0 1px rgba(197,161,107,.9),0 6px 16px rgba(99,59,70,.16)}
+.site-header.is-scrolled .brand img{width:38px;height:38px}
+.site-header.is-scrolled .brand small{opacity:0;max-height:0;margin-top:0}
+
+/* Nav row: links centred, language and account actions on the right */
+.site-header nav{flex:1;display:flex;align-items:center;gap:clamp(18px,2.3vw,30px);font-size:14px}
+.site-header nav>a:first-child{margin-left:auto}
+.site-header nav select{margin-left:auto}
+
+/* Links: shared type and a gold underline that grows from the centre */
+.site-header nav>a,.site-header .nav-courses-toggle{position:relative;padding:8px 2px;color:var(--nav-plum);font-weight:500;letter-spacing:.01em;font-size:14px;transition:color .25s var(--nav-ease)}
+.site-header nav>a::after,.site-header .nav-courses-toggle::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--nav-gold) 20%,var(--nav-gold) 80%,transparent);transform:scaleX(0);transform-origin:center;transition:transform .35s var(--nav-ease)}
+.site-header nav>a:hover,.site-header nav>a:focus-visible,.site-header .nav-courses-toggle:hover,.site-header .nav-courses-toggle[aria-expanded=true]{color:var(--nav-plum-deep)}
+.site-header nav>a:hover::after,.site-header nav>a:focus-visible::after,.site-header .nav-courses-toggle:hover::after,.site-header .nav-courses-toggle[aria-expanded=true]::after{transform:scaleX(1)}
+
+/* Courses dropdown */
+.site-header .nav-courses-menu{top:calc(100% + 14px);left:-14px;min-width:240px;padding:8px;border:1px solid rgba(197,161,107,.35);border-radius:14px;background:#fffdfa;box-shadow:0 18px 40px rgba(70,59,55,.14);animation:navMenuIn .22s var(--nav-ease)}
+.site-header .nav-courses-menu button{border-radius:10px;padding:12px 14px;font-weight:500;transition:background-color .2s var(--nav-ease),padding-left .2s var(--nav-ease),color .2s}
+.site-header .nav-courses-menu button:hover,.site-header .nav-courses-menu button:focus-visible{background:var(--nav-ivory);padding-left:18px;color:var(--nav-plum-deep)}
+@keyframes navMenuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Language picker as a quiet pill */
+.site-header nav select{appearance:none;-webkit-appearance:none;padding:8px 30px 8px 14px;border:1px solid rgba(197,161,107,.45);border-radius:999px;background:rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23633B46' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--nav-plum);font-size:13px;font-weight:500;cursor:pointer;transition:border-color .25s,background-color .25s}
+.site-header nav select:hover{border-color:var(--nav-gold);background-color:#fff}
+
+/* Log in: text button with a soft pill on hover; thin gold divider before it */
+.site-header .text-button{position:relative;margin-left:-6px;padding:10px 16px;border-radius:999px;color:var(--nav-plum);font-weight:600;font-size:14px;transition:background-color .25s var(--nav-ease),color .25s}
+.site-header .text-button::before{content:"";position:absolute;left:-10px;top:50%;width:1px;height:22px;transform:translateY(-50%);background:rgba(197,161,107,.55)}
+.site-header .text-button:hover,.site-header .text-button:focus-visible{background:rgba(197,161,107,.15);color:var(--nav-plum-deep)}
+
+/* Sign Up (primary) and Dashboard */
+.site-header .button.small,.site-header .outline{position:relative;overflow:hidden;isolation:isolate;margin-left:-14px;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px;letter-spacing:.02em;transition:transform .35s var(--nav-ease),box-shadow .35s var(--nav-ease),background-color .25s,color .25s}
+.site-header .outline{margin-left:0}
+.site-header .button.small{background:linear-gradient(135deg,#7a4a59,var(--nav-plum) 55%,var(--nav-plum-deep));border-color:var(--nav-plum);color:#fff;box-shadow:0 6px 16px rgba(99,59,70,.22)}
+.site-header .button.small::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--nav-ease)}
+.site-header .button.small:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(99,59,70,.3)}
+.site-header .button.small:hover::after{transform:translateX(120%)}
+.site-header .button.small:active,.site-header .outline:active{transform:translateY(0) scale(.98)}
+.site-header .outline{border:1px solid var(--nav-plum);color:var(--nav-plum);background:transparent}
+.site-header .outline:hover,.site-header .outline:focus-visible{background:var(--nav-plum);color:#fff;transform:translateY(-2px);box-shadow:0 10px 22px rgba(99,59,70,.22)}
+
+/* Day/Night switch sits at the end of the pill */
+.site-header .hero-theme-toggle{margin-left:0}
+
+/* Keyboard focus */
+.site-header a:focus-visible,.site-header button:focus-visible,.site-header select:focus-visible{outline:2px solid var(--nav-gold);outline-offset:4px;border-radius:999px}
+
+/* Laptop widths: drop the tagline and tighten so nothing crowds */
+@media(max-width:1180px){
+  .site-header .brand small{display:none}
+  .site-header nav{gap:18px}
+  .site-header .button.small,.site-header .outline{padding:11px 20px}
+}
+
+/* Tablet and phone: pill with logo, Day/Night switch and a round menu button; menu drops down as a card */
+.site-header .menu{display:none}
+@media(max-width:920px){
+  .site-header{--nav-h:62px;--nav-gap:10px;padding:var(--nav-gap) 22px 0}
+  .site-header.is-scrolled .nav{height:56px}
+  .site-header .nav{padding:0 8px 0 10px;gap:0}
+  .site-header .brand img{width:40px;height:40px}
+  .site-header.is-scrolled .brand img{width:36px;height:36px}
+  .site-header .brand small{display:block;font-size:9px}
+
+  .site-header .menu{display:block;position:relative;flex:none;width:44px;height:44px;padding:0;border:1px solid rgba(197,161,107,.5);border-radius:50%;font-size:0;color:transparent;cursor:pointer;
+    background:#fff linear-gradient(var(--nav-plum),var(--nav-plum)) no-repeat center/16px 1.6px;
+    transition:background-size .25s var(--nav-ease),background-color .25s var(--nav-ease),transform .25s var(--nav-ease)}
+  .site-header .menu::before,.site-header .menu::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.6px;margin-left:-8px;border-radius:2px;background:var(--nav-plum);transition:transform .35s var(--nav-ease)}
+  .site-header .menu::before{transform:translateY(-5.5px)}
+  .site-header .menu::after{transform:translateY(5.5px)}
+  .site-header .menu:hover{background-color:var(--nav-ivory)}
+  .site-header .menu[aria-expanded=true]{background-size:0 1.6px;background-color:var(--nav-ivory)}
+  .site-header .menu[aria-expanded=true]::before{transform:rotate(45deg)}
+  .site-header .menu[aria-expanded=true]::after{transform:rotate(-45deg)}
+
+  /* Menu card: always rendered so it can fade both in and out */
+  .site-header .nav nav{display:flex;position:absolute;top:calc(100% + 10px);left:0;right:0;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:4px 8px;padding:12px;
+    background:#fffcf7;border:1px solid rgba(197,161,107,.4);border-radius:22px;box-shadow:0 22px 44px rgba(70,59,55,.16);
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.98);transform-origin:top center;
+    transition:opacity .28s var(--nav-ease),transform .35s var(--nav-ease),visibility 0s linear .35s;animation:none}
+  .site-header .nav nav.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .28s var(--nav-ease),transform .35s var(--nav-ease),visibility 0s}
+  .site-header .nav nav>*{flex:1 1 100%;margin:0;opacity:0;transform:translateY(6px);transition:opacity .25s var(--nav-ease),transform .3s var(--nav-ease),background-color .2s}
+  .site-header .nav nav.open>*{opacity:1;transform:none}
+  .site-header .nav nav.open>:nth-child(2){transition-delay:.03s}
+  .site-header .nav nav.open>:nth-child(3){transition-delay:.06s}
+  .site-header .nav nav.open>:nth-child(4){transition-delay:.09s}
+  .site-header .nav nav.open>:nth-child(n+5){transition-delay:.12s}
+  .site-header .nav nav>a:first-child,.site-header .nav nav select{margin-left:0}
+  .site-header .nav nav>a,.site-header .nav nav .nav-courses-toggle{display:flex;width:100%;justify-content:space-between;padding:13px 14px;border-radius:12px;font-size:15px}
+  .site-header .nav nav>a::after,.site-header .nav nav .nav-courses-toggle::after{display:none}
+  .site-header .nav nav>a:hover,.site-header .nav nav .nav-courses-toggle:hover{background:var(--nav-ivory)}
+  .site-header .nav-courses-menu{position:static;margin:4px 0 6px;box-shadow:none;border-radius:12px;animation:none}
+  .site-header .nav nav select{margin-top:6px;width:100%;padding:12px 34px 12px 14px;font-size:15px}
+  .site-header .nav nav .text-button,.site-header .nav nav .button.small{flex:1 1 calc(50% - 4px);margin:6px 0 0;padding:13px 16px;font-size:15px;justify-content:center;text-align:center}
+  .site-header .nav nav .outline{margin:6px 0 0;padding:13px 16px;font-size:15px;justify-content:center}
+  .site-header .nav nav .text-button{border:1px solid rgba(197,161,107,.5)}
+  .site-header .nav nav .text-button::before{display:none}
+}
+@media(max-width:800px){.site-header{padding:var(--nav-gap) 22px 0}}
+@media(max-width:480px){
+  .site-header{padding:var(--nav-gap) 12px 0}
+  .site-header .brand{gap:9px;letter-spacing:.13em;font-size:10.5px}
+  .site-header .brand small{font-size:8.5px}
+}
+@media(prefers-reduced-motion:reduce){.site-header *,.site-header{transition:none!important;animation:none!important}}
