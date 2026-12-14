@@ -123,7 +123,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <button className="admin-logo" onClick={onWebsite}>
-          <img src="/logo.jpg" alt="" />
+          <img src="/garbh-sanskar-logo.png" alt="" />
           <span>
             GARBH SANSKAR<small>ADMIN WORKSPACE</small>
           </span>
