@@ -39,20 +39,23 @@ export default function TestimonialRibbons({ tr }) {
   const second = [PREVIEWS[2], PREVIEWS[3], PREVIEWS[0], PREVIEWS[1]];
   return (
     <section className="gs-reviews" aria-labelledby="reviews-title" ref={ref}>
+      {/* Compact header row: title on the left, permission note + link on the right. */}
       <div className="wrap gs-reviews-head" data-reveal>
-        <p className="gs-kicker">✦ &nbsp;{tr("MOTHERS' EXPERIENCES")}</p>
-        <h2 id="reviews-title">{tr('Words from')} <em>{tr('families')}</em></h2>
-        <p>
-          <span className="gs-badge">{tr('Placeholder previews')}</span>
-          {tr('Genuine stories appear here only after each family gives permission.')}
-        </p>
+        <div className="gs-reviews-title">
+          <p className="gs-kicker">✦ &nbsp;{tr("MOTHERS' EXPERIENCES")}</p>
+          <h2 id="reviews-title">{tr('Words from')} <em>{tr('families')}</em></h2>
+        </div>
+        <div className="gs-reviews-note">
+          <p>
+            <span className="gs-badge">{tr('Placeholder previews')}</span>
+            {tr('Genuine stories appear here only after each family gives permission.')}
+          </p>
+          <a className="gs-text-link" href="#contact">{tr('Share your experience')} <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <div className="gs-rv-rows" data-reveal>
         <Ribbon items={PREVIEWS} tr={tr} tone="is-ivory" />
         <Ribbon items={second} tr={tr} tone="is-peach" reverse />
-      </div>
-      <div className="wrap gs-reviews-foot">
-        <a className="gs-text-link" href="#contact">{tr('Share your experience')} <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   );
