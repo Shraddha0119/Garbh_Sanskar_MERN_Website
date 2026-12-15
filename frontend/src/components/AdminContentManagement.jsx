@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./admin-content-builder.css";
 import MotherJourneyDashboard from "./MotherJourneyDashboard";
+import { WeekGrid } from "./AdminCourseGrid";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const r = await fetch(API + path, {
@@ -40,10 +41,10 @@ const ACTIVITY_TEMPLATES = [
   { name: "Prarthana", icon: "ॐ", duration: "7", title: "Morning Prarthana", description: "Begin the day with a short prayer and a peaceful intention for you and your baby.", instructions: "Sit in a comfortable place.\nRead or listen to your chosen prayer.\nClose with one positive intention.", safetyNote: "Choose a comfortable position and avoid strain." },
   { name: "Story Time", icon: "▤", duration: "12", title: "A Gentle Story for Baby", description: "Read a warm, uplifting story aloud and enjoy a quiet bonding moment.", instructions: "Choose a short positive story.\nRead slowly and clearly.\nPause and share one loving thought with your baby.", safetyNote: "Select calm, age-appropriate and culturally comfortable content." },
 ];
-export default function AdminContentManagement({ token }) {
+export default function AdminContentManagement({ token, initialWeek = 1 }) {
   const [courses, setCourses] = useState([]),
     [course, setCourse] = useState(""),
-    [week, setWeek] = useState(1),
+    [week, setWeek] = useState(initialWeek),
     [lessons, setLessons] = useState([]),
     [categories, setCategories] = useState([]),
     [announcements, setAnnouncements] = useState([]),
@@ -58,6 +59,7 @@ export default function AdminContentManagement({ token }) {
     [message, setMessage] = useState(""),
     [error, setError] = useState("");
   const lesson = lessons.find((x) => x.week === week);
+  useEffect(() => { setWeek(initialWeek); }, [initialWeek]);
   useEffect(() => {
     const timer = window.setTimeout(() => localStorage.setItem("adminActivityDraft", JSON.stringify(activityDraft)), 350);
     return () => window.clearTimeout(timer);
@@ -259,16 +261,13 @@ export default function AdminContentManagement({ token }) {
   }
   return (
     <div className="content-manager">
-      <div className="admin-box">
-        <h2>Course Content Management</h2>
-        <p>
-          Manage the 9-month roadmap, weekly videos, daily activities,
-          schedules, languages and preview.
-        </p>
-        {error && <p className="admin-alert">{error}</p>}
-        {message && <p className="admin-success">{message}</p>}
-        <div className="form-row">
-          <label>
+      <div className="admin-box content-week-picker">
+        <div className="admin-box-head">
+          <div>
+            <h2>Choose a week</h2>
+            <p>9 months × 4 weeks. Pick a week, then edit its video and daily activities below.</p>
+          </div>
+          <label className="content-course-select">
             Course
             <select value={course} onChange={(e) => setCourse(e.target.value)}>
               {courses.map((c) => (
@@ -278,25 +277,15 @@ export default function AdminContentManagement({ token }) {
               ))}
             </select>
           </label>
-          <label>
-            Month / Week
-            <select
-              value={week}
-              onChange={(e) => setWeek(Number(e.target.value))}
-            >
-              {Array.from({ length: 36 }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  Month {Math.ceil((i + 1) / 4)} · Week {i + 1}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-        <p>
-          Status: {lesson?.published ? "Published" : "Draft or not created"} ·{" "}
-          {lesson?.activities?.length || 0} activities
-        </p>
+        <WeekGrid lessons={lessons} selected={week} onSelect={setWeek} weeks={Math.min(52, courses.find((c) => c._id === course)?.durationWeeks || 36)} />
+        <div className="content-week-status">
+          <span className="builder-week-badge">Month {Math.ceil(week / 4)} · Week {week}</span>
+          <span>{lesson ? (lesson.published ? "Published" : "Draft") : "Not created yet"} · {lesson?.activities?.length || 0} activities</span>
+        </div>
       </div>
+      {error && <p className="admin-alert" role="alert">{error}</p>}
+      {message && <p className="admin-success" role="status">{message}</p>}
       <div className="admin-box">
         <div className="admin-box-head">
           <div>
@@ -330,7 +319,7 @@ export default function AdminContentManagement({ token }) {
         {!lesson ? (
           <p>Create Week {week} in Courses & lessons first.</p>
         ) : (
-          <form key={(lesson.updatedAt || "lesson") + uploadedKey} onSubmit={saveVideo}>
+          <form key={week + "-" + (lesson.updatedAt || "lesson") + uploadedKey} onSubmit={saveVideo}>
             <div className="form-row">
               <label>
                 Video title

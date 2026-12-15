@@ -283,3 +283,24 @@
   .admin-member-preview { padding: 54px 0 0; }
   .admin-member-preview .journey-app-shell { border-radius: 0; }
 }
+
+/* Plum Console polish for Content studio */
+.admin-shell .content-manager{display:grid;gap:0}
+.admin-shell .content-week-picker .admin-box-head{align-items:flex-end;flex-wrap:wrap}
+.admin-shell .content-course-select{min-width:260px;margin:0;font-size:13px;font-weight:600;color:#4A3B36}
+.admin-shell .content-week-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.admin-shell .builder-week-badge{border:0;border-radius:8px;background:var(--plum);color:#fff;padding:7px 12px;font-size:12px;font-weight:700}
+.admin-shell .admin-box>label{display:block;font-size:13px;font-weight:600;color:#4A3B36;margin:0 0 14px}
+.admin-shell .content-manager form label{font-size:13px;font-weight:600;color:#4A3B36;margin-bottom:14px}
+.admin-shell .content-manager .form-row{gap:14px}
+.admin-shell .category-grid{display:flex;flex-wrap:wrap;gap:8px}
+.admin-shell .category-grid button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:600;opacity:1;transition:background .2s,border-color .2s,transform .12s}
+.admin-shell .category-grid button:hover{border-color:var(--plum-600)}
+.admin-shell .category-grid button:active{transform:scale(.97)}
+.admin-shell .category-grid small{margin:0;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
+.admin-shell .category-grid .category-on{background:var(--sage-50);border-color:#CFE0C9}
+.admin-shell .category-grid .category-on small{background:#fff;color:var(--sage)}
+.admin-shell .category-grid .category-off{background:#F6F1EA;color:#7B6A61}
+.admin-shell .category-grid .category-off small{background:#EEE8E1;color:#5E504A}
+.admin-shell .builder-section-title>span{border-radius:9px;background:var(--plum)}
+.admin-shell .content-manager>.admin-success,.admin-shell .content-manager>.admin-alert{position:sticky;top:76px;z-index:15;box-shadow:0 10px 24px rgba(47,36,40,.12);animation:admin-toast .3s ease both}
