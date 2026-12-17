@@ -35,3 +35,27 @@
 .auth-form-heading h2{font-size:28px}
 .auth-overline{margin-bottom:10px}
 }
+
+/* Phones, less scrolling: the banner becomes one slim brand strip with "Back" on its right, and repeated or decorative lines are dropped so the whole login form fits on one screen. */
+@media(max-width:850px){.auth-shell{position:relative;grid-template-rows:auto 1fr;align-content:start}
+.auth-visual-inner{padding:8px 16px;flex-direction:row;align-items:center}
+.auth-brand{margin:0;align-self:center;gap:10px;font-size:12px}
+.auth-brand img{width:36px;height:36px}
+.auth-brand small{font-size:7px;margin-top:3px}
+.auth-visual-copy{display:none}
+.back-home{position:absolute;top:6px;right:10px;margin:0;color:#7a5a4a}
+.auth-main{padding-top:4px}
+.auth-content{margin:14px auto 12px}
+.auth-overline{display:none}
+.auth-form-heading h2{font-size:27px}
+.auth-form-heading>p:last-child{margin:6px 0 16px;font-size:13.5px;line-height:1.55}
+.auth-field{margin-bottom:12px}
+.auth-field>span:first-child{margin-bottom:6px}
+.auth-field input,.auth-field select{height:48px}
+.auth-options{margin:-2px 0 10px}
+.auth-primary{min-height:50px;padding:14px 20px}
+.auth-divider{margin:14px 0}
+.auth-switch{margin:8px 0 6px}
+.auth-legal{line-height:1.7}
+.auth-bottom{display:none}
+}
