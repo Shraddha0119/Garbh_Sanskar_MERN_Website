@@ -75,23 +75,23 @@ export default function AdminCourseGrid({ token, onOpenWeek }) {
   return (
     <section className="admin-split admin-course-overview">
       <div className="admin-card">
-        <div className="admin-card-head"><div><h2>{course ? `${course.title}` : "9-month course"}</h2><p>{weeks} weekly sessions · pick a week to see its video and daily activities</p></div></div>
+        <div className="admin-card-head"><div><h2>{course ? `${course.title}` : "9-month course"}</h2><p>{weeks} weeks · pick a week</p></div></div>
         {error && <p className="admin-empty">{error}</p>}
-        {loading ? <div className="admin-skeleton block" /> : course ? <WeekGrid lessons={lessons} selected={selected} onSelect={setSelected} weeks={weeks} /> : <p className="admin-empty">No course yet. Create one in Courses &amp; lessons.</p>}
+        {loading ? <div className="admin-skeleton block" /> : course ? <WeekGrid lessons={lessons} selected={selected} onSelect={setSelected} weeks={weeks} /> : <p className="admin-empty">No course yet. Create one in Courses.</p>}
       </div>
       <div className="admin-card admin-week-panel" key={selected}>
         <p className="admin-kicker">Month {Math.ceil(selected / 4)} · Week {selected}</p>
         <h2>{lesson?.title || "Not created yet"}</h2>
         <div className="admin-video-row">
           <span className={"admin-video-thumb" + (lesson?.published ? "" : " muted")} aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
-          <div><strong>{lesson?.video?.title || lesson?.videoFile || "No weekly video yet"}</strong><small className={lesson?.published ? "ok" : ""}>{lesson ? `${lesson.published ? "Published" : "Draft"} · review ${lesson.video?.reviewStatus || "pending"}` : "Create this week in Courses & lessons"}</small></div>
+          <div><strong>{lesson?.video?.title || lesson?.videoFile || "No weekly video yet"}</strong><small className={lesson?.published ? "ok" : ""}>{lesson ? `${lesson.published ? "Published" : "Draft"} · review ${lesson.video?.reviewStatus || "pending"}` : "Create this week in Courses"}</small></div>
         </div>
         <ul className="admin-day-list">
           {days.map((acts, i) => (
             <li key={i}><b>Day {i + 1}</b><span>{acts.length ? acts.map((a) => a.title).join(", ") : <em>No activity</em>}</span><i className={acts.some((a) => a.status === "published") ? "published" : acts.length ? "draft" : "empty"} aria-hidden="true" /></li>
           ))}
         </ul>
-        <button className="admin-primary full" onClick={() => onOpenWeek(selected)}>Edit week in content studio</button>
+        <button className="admin-primary full" onClick={() => onOpenWeek(selected)}>Edit Week {selected}</button>
       </div>
     </section>
   );

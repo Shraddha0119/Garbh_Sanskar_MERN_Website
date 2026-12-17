@@ -352,3 +352,104 @@
   .admin-table-card .admin-mother-cards{padding:8px 0 0}
   .admin-table-card .admin-empty{background:#fff;border-radius:14px}
 }
+
+/* ---------- Minimal pass (design/admin-minimal) ---------- */
+.admin-nav{gap:4px;margin-top:6px}
+.admin-top .admin-title{margin:0 auto 0 0;font-size:20px;line-height:1.2;font-weight:600;color:var(--plum-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-body{padding-top:22px}
+.admin-greeting{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.admin-card-head h2{font-size:15.5px}
+.admin-card,.admin-box{transition:box-shadow .25s var(--ease),border-color .25s}
+
+/* KPIs: four tiles with icons */
+.admin-shell .admin-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;background:none;border:0;border-radius:0;overflow:visible}
+.admin-shell .admin-kpi{flex-direction:row;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.admin-shell .admin-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(61,31,49,.08);border-color:#E0D3C6;background:#fff}
+.admin-kpi-icon{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--plum-50);color:var(--plum)}
+.admin-kpi-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.admin-kpi-text>span{font-size:13px;color:var(--muted)}
+.admin-shell .admin-kpi.warn{background:#FFF8F2;border-color:#F4D3BD}
+.admin-kpi.warn .admin-kpi-icon{background:var(--peach-50);color:var(--peach)}
+.admin-kpi:nth-child(3) .admin-kpi-icon{background:var(--sage-50);color:var(--sage)}
+.admin-kpi:nth-child(4) .admin-kpi-icon{background:var(--gold-50);color:var(--gold-ink)}
+
+/* Needs attention */
+.admin-attention-row{align-items:start}
+.admin-queue-item{gap:10px}
+.admin-queue-item .admin-avatar{flex:0 0 32px;width:32px;height:32px;font-size:11.5px}
+.admin-queue-item .admin-icon-btn{width:36px;height:36px;flex-basis:36px}
+.admin-alert-links{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.admin-alert-links button{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border:1px dashed var(--line);border-radius:11px;background:none;color:var(--ink);font-size:13.5px;text-align:left;transition:background .2s,border-color .2s}
+.admin-alert-links button svg:first-child{color:var(--gold-ink)}
+.admin-alert-links button svg:last-child{margin-left:auto;color:var(--muted);transition:transform .2s}
+.admin-alert-links button:hover{background:#FBF7F2;border-color:#DCCDBF}
+.admin-alert-links button:hover svg:last-child{transform:translateX(3px)}
+
+/* Manage (quick actions) */
+.admin-quick{display:flex;flex-direction:column;gap:6px}
+.admin-quick .admin-card-head{margin-bottom:8px}
+.admin-quick-item{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);text-align:left;transition:background .2s,border-color .2s}
+.admin-quick-item:hover{background:#FBF7F2;border-color:var(--line-soft)}
+.admin-quick-item>span:nth-child(2){flex:1;min-width:0}
+.admin-quick-item strong{display:block;font-size:14px}
+.admin-quick-item small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.admin-quick-item>svg{color:var(--muted);transition:transform .2s}
+.admin-quick-item:hover>svg{transform:translateX(3px);color:var(--plum)}
+.admin-quick-icon{flex:0 0 38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--plum-50);color:var(--plum);transition:background .2s,color .2s}
+.admin-quick-item:hover .admin-quick-icon{background:var(--plum);color:#fff}
+
+/* Segmented page tabs (Approvals, Inbox, Content) */
+.admin-segments{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.admin-segments::-webkit-scrollbar{display:none}
+.admin-shell .admin-segments button{position:relative;display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-height:42px;padding:0 14px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:500;transition:color .2s}
+.admin-segments button::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--plum);transform:scaleX(0);transition:transform .25s var(--ease)}
+.admin-shell .admin-segments button:hover{color:var(--plum)}
+.admin-shell .admin-segments button.active{color:var(--plum-900);font-weight:700}
+.admin-segments button.active::after{transform:scaleX(1)}
+.admin-segments b{border-radius:7px;background:var(--peach-50);color:var(--peach);padding:0 7px;font-size:11.5px;line-height:19px}
+.admin-filter-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+
+/* Payments: one compact row, details on demand */
+.admin-purchase-list{gap:10px}
+.admin-purchase{padding:14px 18px}
+.admin-purchase:hover{box-shadow:0 8px 22px rgba(61,31,49,.06)}
+.admin-purchase-top{gap:12px 16px}
+.admin-shell .admin-purchase-amount{font-size:16px;color:var(--plum-900);text-align:right}
+.admin-more{margin-top:10px}
+.admin-more summary{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--plum);cursor:pointer;list-style:none;padding:2px 0}
+.admin-more summary::-webkit-details-marker{display:none}
+.admin-more summary::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.admin-more[open] summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.admin-more .admin-purchase-details{margin-top:10px;animation:admin-fade .25s ease both}
+
+/* Content studio tabs */
+.admin-shell .content-manager [hidden]{display:none!important}
+.admin-shell .content-upload{padding:14px 18px}
+.admin-shell .content-upload label{margin:0}
+.admin-shell .content-upload label small{font-weight:400;color:var(--muted);margin-left:6px}
+.content-upload-key{margin:10px 0 0;font-size:13px;color:var(--sage)}
+
+@media(max-width:1180px){
+  .admin-shell .admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-shell .admin-kpi{border-top:1px solid var(--line);border-right:1px solid var(--line)}
+}
+@media(max-width:900px){
+  .admin-top .admin-title{font-size:17px}
+}
+@media(max-width:640px){
+  .admin-shell .admin-kpis{gap:10px}
+  .admin-shell .admin-kpi{padding:12px;gap:10px;border:1px solid var(--line)}
+  .admin-shell .admin-kpi:nth-child(3){border-right:1px solid var(--line)}
+  .admin-kpi-icon{flex-basis:36px;height:36px}
+  .admin-shell .admin-purchase-amount{text-align:left}
+  .admin-purchase-top .admin-row-actions{width:100%}
+  .admin-purchase-top .admin-row-actions button{flex:1;min-height:42px}
+}
+.admin-shell .admin-box>h2{margin-bottom:14px}
+.admin-shell .content-preview h3{font-size:15px;margin:22px 0 8px}
+.admin-shell .content-preview article{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.admin-shell .content-preview article:last-child{border-bottom:0}
+.admin-shell .content-preview article small{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
+.admin-shell .content-preview article strong{font-size:14px}
+.admin-shell .content-preview article p{margin:0;font-size:13px;color:var(--muted)}
+@media(max-width:640px){.admin-quick-item{min-height:52px}}

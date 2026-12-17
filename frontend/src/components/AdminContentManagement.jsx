@@ -41,7 +41,8 @@ const ACTIVITY_TEMPLATES = [
   { name: "Prarthana", icon: "ॐ", duration: "7", title: "Morning Prarthana", description: "Begin the day with a short prayer and a peaceful intention for you and your baby.", instructions: "Sit in a comfortable place.\nRead or listen to your chosen prayer.\nClose with one positive intention.", safetyNote: "Choose a comfortable position and avoid strain." },
   { name: "Story Time", icon: "▤", duration: "12", title: "A Gentle Story for Baby", description: "Read a warm, uplifting story aloud and enjoy a quiet bonding moment.", instructions: "Choose a short positive story.\nRead slowly and clearly.\nPause and share one loving thought with your baby.", safetyNote: "Select calm, age-appropriate and culturally comfortable content." },
 ];
-export default function AdminContentManagement({ token, initialWeek = 1 }) {
+const TABS = [["video", "Weekly video"], ["activities", "Daily activities"], ["announcements", "Announcements"], ["categories", "Categories"]];
+export default function AdminContentManagement({ token, initialWeek = 1, tab = "video", onTab = () => {} }) {
   const [courses, setCourses] = useState([]),
     [course, setCourse] = useState(""),
     [week, setWeek] = useState(initialWeek),
@@ -261,11 +262,15 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
   }
   return (
     <div className="content-manager">
-      <div className="admin-box content-week-picker">
+      <div className="admin-segments" role="tablist" aria-label="Content type">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => onTab(id)}>{label}</button>
+        ))}
+      </div>
+      <div className="admin-box content-week-picker" hidden={tab !== "video" && tab !== "activities"}>
         <div className="admin-box-head">
           <div>
             <h2>Choose a week</h2>
-            <p>9 months × 4 weeks. Pick a week, then edit its video and daily activities below.</p>
           </div>
           <label className="content-course-select">
             Course
@@ -286,11 +291,18 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
       </div>
       {error && <p className="admin-alert" role="alert">{error}</p>}
       {message && <p className="admin-success" role="status">{message}</p>}
-      <div className="admin-box">
+      <div className="admin-box content-upload" hidden={tab !== "video" && tab !== "activities"}>
+        <label>
+          Upload file <small>Image, audio, MP4, PDF or VTT · max 100 MB</small>
+          <input type="file" accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/mp4,video/mp4,application/pdf,text/vtt" onChange={uploadMedia} />
+        </label>
+        {uploadedKey && <p className="content-upload-key">Uploaded as <strong>{uploadedKey}</strong> · filled in below</p>}
+      </div>
+      <div className="admin-box" hidden={tab !== "categories"}>
         <div className="admin-box-head">
           <div>
-            <h2>Activity Category Library</h2>
-            <p>Reusable categories for all 36 weeks.</p>
+            <h2>Activity categories</h2>
+            <p>Tap a category to turn it on or off.</p>
           </div>
           <button className="admin-primary" onClick={seedCategories}>
             Add initial categories
@@ -309,15 +321,10 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
           ))}
         </div>
       </div>
-      <div className="admin-box">
-        <h2>Weekly Video Management</h2>
-        <label>
-          Protected media upload (image, audio, MP4, PDF or VTT; maximum 100 MB)
-          <input type="file" accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/mp4,video/mp4,application/pdf,text/vtt" onChange={uploadMedia} />
-        </label>
-        {uploadedKey && <p><strong>Latest private filename:</strong> {uploadedKey}</p>}
+      <div className="admin-box" hidden={tab !== "video"}>
+        <h2>Week {week} video</h2>
         {!lesson ? (
-          <p>Create Week {week} in Courses & lessons first.</p>
+          <p>Create Week {week} in Courses first.</p>
         ) : (
           <form key={week + "-" + (lesson.updatedAt || "lesson") + uploadedKey} onSubmit={saveVideo}>
             <div className="form-row">
@@ -405,11 +412,11 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
           </form>
         )}
       </div>
-      <div className="admin-box">
+      <div className="admin-box" hidden={tab !== "activities"}>
         <div className="admin-box-head">
           <div>
-            <h2>Activity Suggestions</h2>
-            <p>Suggestions only; admin must review and assign.</p>
+            <h2>Ideas</h2>
+            <p>Suggestions only. Review before adding.</p>
           </div>
           <button className="admin-outline" onClick={getSuggestions}>
             Suggest for Week {week}
@@ -422,12 +429,10 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
           </p>
         ))}
       </div>
-      <div className="admin-box">
+      <div className="admin-box" hidden={tab !== "activities"}>
         <div className="admin-box-head builder-heading">
           <div>
-            <p className="admin-eyebrow">✦ &nbsp; ACTIVITY CREATOR</p>
-            <h2>Daily Activity Builder</h2>
-            <p>Create one clear, reviewed and beautifully presented practice for the selected week.</p>
+            <h2>Add daily activity</h2>
           </div>
           <div className="builder-head-actions">
             <span className="builder-week-badge">Week {week}</span>
@@ -435,11 +440,11 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
           </div>
         </div>
         {!lesson ? (
-          <p>Create this weekly module first.</p>
+          <p>Create Week {week} in Courses first.</p>
         ) : (
           <form key={"activity-" + uploadedKey} onSubmit={addActivity}>
             <div className="activity-templates">
-              <div className="preview-label"><span>QUICK START</span><small>Choose a professionally structured template, then customise it</small></div>
+              <div className="preview-label"><span>TEMPLATES</span><small>Start from one, then edit</small></div>
               <div>
                 {ACTIVITY_TEMPLATES.map((template) => (
                   <button type="button" key={template.name} onClick={() => {
@@ -449,7 +454,7 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
                 ))}
               </div>
             </div>
-            <div className="builder-section-title"><span>01</span><div><strong>Basic information</strong><small>What mothers will see on the activity card</small></div></div>
+            <div className="builder-section-title"><span>01</span><div><strong>Basics</strong></div></div>
             <div className="form-row">
               <label>
                 Day
@@ -487,7 +492,7 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
               Short description
               <textarea name="description" maxLength="2000" placeholder="Explain the purpose in simple, reassuring language." value={activityDraft.description} onChange={(e) => setActivityDraft({ ...activityDraft, description: e.target.value })} />
             </label>
-            <div className="builder-section-title"><span>02</span><div><strong>Guided practice</strong><small>Instructions, translations and care guidance</small></div></div>
+            <div className="builder-section-title"><span>02</span><div><strong>Instructions</strong></div></div>
             <label>
               Step-by-step instructions, one per line
               <textarea name="instructions" required placeholder={"Sit comfortably and take three slow breaths.\nRead today’s guidance.\nComplete the reflection and note how you feel."} value={activityDraft.instructions} onChange={(e) => setActivityDraft({ ...activityDraft, instructions: e.target.value })} />
@@ -516,7 +521,7 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
               Professional review information
               <input name="professionalReview" placeholder="Example: Reviewed by the centre wellness team" value={activityDraft.professionalReview} onChange={(e) => setActivityDraft({ ...activityDraft, professionalReview: e.target.value })} />
             </label>
-            <div className="builder-section-title"><span>03</span><div><strong>Publishing & resources</strong><small>Review, schedule and attach supporting material</small></div></div>
+            <div className="builder-section-title"><span>03</span><div><strong>Publish</strong></div></div>
             <div className="form-row">
               <label>
                 Review status
@@ -579,7 +584,7 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
               </div>
             </div>
             <div className="builder-submit-row">
-              <p><strong>Autosaved locally.</strong> Professional review is required before publishing.</p>
+              <p>Draft saves automatically. Review is needed before publishing.</p>
               <button className="admin-primary" disabled={!validationItems.every(([, valid]) => valid)}>Save activity</button>
             </div>
           </form>
@@ -599,7 +604,7 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
           </div>
         )}
         <div className="content-preview">
-          <h3>Mother preview · Week {week}</h3>
+          <h3>Week {week} activities</h3>
           {lesson?.activities
             ?.sort((a, b) => a.day - b.day || a.order - b.order)
             .map((a) => (
@@ -613,12 +618,11 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
             ))}
         </div>
       </div>
-      <div className="admin-box">
+      <div className="admin-box" hidden={tab !== "announcements"}>
         <div className="admin-box-head builder-heading">
           <div>
-            <p className="admin-eyebrow">✦ &nbsp; MEMBER COMMUNICATION</p>
-            <h2>Admin Announcements</h2>
-            <p>Published announcements appear prominently inside the Mother Journey dashboard.</p>
+            <h2>New announcement</h2>
+            <p>Shown on the mother's dashboard.</p>
           </div>
         </div>
         <form onSubmit={addAnnouncement}>
@@ -658,7 +662,7 @@ export default function AdminContentManagement({ token, initialWeek = 1 }) {
             <div><small>MESSAGE FROM YOUR CARE TEAM</small><strong>{announcementDraft || "Your announcement preview will appear here."}</strong></div>
           </div>
           <div className="builder-submit-row">
-            <p>Only announcements inside the selected start and end dates are shown.</p>
+            <p>Visible only between the start and end dates.</p>
             <button className="admin-primary">Publish announcement</button>
           </div>
         </form>
