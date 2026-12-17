@@ -601,7 +601,11 @@ app.use((err, req, res, next) => {
       .status(409)
       .json({ error: "An account with this email already exists." });
   if (err.name === "ValidationError")
-    return res.status(400).json({ error: "Please check the course details." });
+    return res.status(400).json({
+      error: req.path.startsWith("/api/auth")
+        ? "Please check your details and try again."
+        : "Please check the course details.",
+    });
   if (err.name === "CastError")
     return res.status(400).json({ error: "Invalid identifier." });
   if (err.name === "MulterError" || err.message === "Unsupported media type.")
