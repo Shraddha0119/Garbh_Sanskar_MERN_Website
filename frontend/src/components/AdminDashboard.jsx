@@ -421,20 +421,16 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
             {active === "overview" && (
               <div className="admin-home">
                 <header className="admin-hello">
-                  <h2>{greeting}, {user.name || "Admin"}</h2>
-                  <p>{!overview ? "Loading your day…" : todos.length ? <>You have <strong>{todos.length} {todos.length === 1 ? "thing" : "things"}</strong> to do today.</> : "Nothing is waiting. You are all caught up."}</p>
+                  <div>
+                    <h2>{greeting}, {user.name || "Admin"}</h2>
+                    <p>{!overview ? "Loading your day…" : todos.length ? <>You have <strong>{todos.length} {todos.length === 1 ? "thing" : "things"}</strong> to do today.</> : "Nothing is waiting. You are all caught up."}</p>
+                  </div>
+                  <div className="admin-quick-add" aria-label="Add something new">
+                    <button onClick={() => go("content", "video")}><span>+</span>Weekly video</button>
+                    <button onClick={() => go("content", "activities")}><span>+</span>Daily activity</button>
+                    <button onClick={() => go("content", "announcements")}><span>+</span>Announcement</button>
+                  </div>
                 </header>
-                <section aria-label="To do today">
-                  <h3 className="admin-label">To do today</h3>
-                  {todos.length === 0 && overview && <div className="admin-todo done"><span className="admin-todo-icon"><Icon name="approved" size={22} /></span><div><strong>All done</strong><small>No payments, requests or messages are waiting.</small></div></div>}
-                  {todos.map((t, i) => (
-                    <div key={t.key} className={"admin-todo" + (t.tone ? " " + t.tone : "")} style={{ animationDelay: i * 60 + "ms" }}>
-                      <span className="admin-todo-icon"><Icon name={t.icon} size={22} /></span>
-                      <div><strong>{t.title}</strong><small>{t.sub}</small></div>
-                      <button className={t.primary === "approve" ? "admin-approve" : t.primary === "plum" ? "admin-primary" : "admin-ghost"} onClick={t.onClick}>{t.action}</button>
-                    </div>
-                  ))}
-                </section>
                 <section className="admin-numbers" aria-label="Key figures">
                   {[
                     ["Total mothers", overview?.users, "", () => go("users", "all")],
@@ -448,15 +444,20 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
                     </button>
                   ))}
                 </section>
-                <CourseStatus token={token} onAddVideo={(w) => go("content", "video", w)} onAddActivity={(w) => go("content", "activities", w)} />
-                <section aria-label="Add something new">
-                  <h3 className="admin-label">Add something new</h3>
-                  <div className="admin-quick-add">
-                    <button onClick={() => go("content", "video")}><span>+</span>Weekly video</button>
-                    <button onClick={() => go("content", "activities")}><span>+</span>Daily activity</button>
-                    <button onClick={() => go("content", "announcements")}><span>+</span>Announcement</button>
-                  </div>
-                </section>
+                <div className="admin-home-grid">
+                  <section className="admin-card admin-todo-card" aria-label="To do today">
+                    <div className="admin-card-head"><h2>To do today</h2>{todos.length > 0 && <span className="admin-count">{todos.length}</span>}</div>
+                    {todos.length === 0 && overview && <div className="admin-todo done"><span className="admin-todo-icon"><Icon name="approved" size={20} /></span><div><strong>All done</strong><small>No payments, requests or messages are waiting.</small></div></div>}
+                    {todos.map((t, i) => (
+                      <div key={t.key} className={"admin-todo" + (t.tone ? " " + t.tone : "")} style={{ animationDelay: i * 60 + "ms" }}>
+                        <span className="admin-todo-icon"><Icon name={t.icon} size={20} /></span>
+                        <div><strong>{t.title}</strong><small>{t.sub}</small></div>
+                        <button className={t.primary === "approve" ? "admin-approve" : t.primary === "plum" ? "admin-primary" : "admin-ghost"} onClick={t.onClick}>{t.action}</button>
+                      </div>
+                    ))}
+                  </section>
+                  <CourseStatus token={token} onAddVideo={(w) => go("content", "video", w)} onAddActivity={(w) => go("content", "activities", w)} />
+                </div>
               </div>
             )}
             {active === "users" && (

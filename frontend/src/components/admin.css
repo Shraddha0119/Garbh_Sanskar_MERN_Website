@@ -521,3 +521,34 @@
 @media(max-width:1180px){.admin-pay-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.admin-pay-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.admin-pay-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Home: fit on one screen ---------- */
+.admin-home{gap:16px;max-width:none}
+.admin-shell .admin-hello{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.admin-hello h2{font-size:26px}
+.admin-hello p{margin-top:2px;font-size:14.5px}
+.admin-quick-add{display:flex;gap:8px;flex-wrap:wrap}
+.admin-shell .admin-quick-add button{min-height:40px;padding:0 14px;font-size:13.5px;border-radius:10px;gap:6px}
+.admin-quick-add span{font-size:18px}
+.admin-number{padding:12px 16px}
+.admin-number strong{font-size:24px}
+.admin-home-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.admin-home-grid>.admin-card{margin:0;padding:16px 18px}
+.admin-home-grid .admin-card-head{margin-bottom:8px}
+.admin-home-grid .admin-card-head h2{font-size:16px}
+.admin-todo-card .admin-todo{border:0;border-top:1px solid var(--line-soft);border-radius:0;margin:0;padding:11px 0;background:none;gap:12px}
+.admin-todo-card .admin-todo:hover{transform:none;box-shadow:none}
+.admin-todo-card .admin-todo.warn{background:none}
+.admin-todo-card .admin-todo strong{font-size:15px}
+.admin-todo-card .admin-todo small{font-size:12.5px}
+.admin-todo-card .admin-todo-icon{flex-basis:38px;height:38px;border-radius:11px}
+.admin-todo-card .admin-todo>button{min-height:38px;padding:0 14px;font-size:13px}
+.admin-home-grid .admin-status-row{padding:10px 0}
+.admin-home-grid .admin-status-row>button{min-height:36px;padding:0 12px;font-size:13px}
+@media(max-width:1100px){.admin-home-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .admin-shell .admin-hello{align-items:flex-start}
+  .admin-quick-add{width:100%}
+  .admin-shell .admin-quick-add button{flex:1 1 30%;justify-content:center;padding:0 8px;font-size:12.5px}
+  .admin-todo-card .admin-todo>button{width:100%}
+}
