@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AdminCourses } from "./CourseCommerce";
 import AdminContentManagement from "./AdminContentManagement";
-import AdminCourseGrid from "./AdminCourseGrid";
+import { CourseStatus } from "./AdminCourseGrid";
 import "./admin.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function request(path, token, options = {}) {
@@ -51,17 +51,7 @@ export function Icon({ name, size = 18 }) {
   );
 }
 
-/* Sidebar items. "videos" and "activities" open the content studio on that tab. */
-const sections = [
-  ["overview", "Dashboard"],
-  ["users", "Mothers"],
-  ["approvals", "Approvals"],
-  ["courses", "Courses"],
-  ["videos", "Weekly videos"],
-  ["activities", "Daily activities"],
-  ["inbox", "Inbox"],
-];
-const CONTENT_TABS = { video: "Weekly videos", activities: "Daily activities", announcements: "Announcements", categories: "Categories" };
+
 const STATUS_LABEL = { pending: "Pending", approved: "Approved", rejected: "Declined", none: "No request", paid: "Paid", created: "Unpaid", failed: "Failed" };
 const inr = (minor, currency = "INR") =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: currency || "INR", maximumFractionDigits: 0 }).format((minor || 0) / 100);
@@ -78,7 +68,7 @@ export function StatusBadge({ status, label }) {
 }
 
 
-function MothersTable({ rows, purchases, busy, onDecide, onDetails, total, emptyText, initialTab = "all" }) {
+function MothersTable({ rows, purchases, busy, onDecide, onDetails, total, emptyText, initialTab = "all", hideTabs = false }) {
   const [query, setQuery] = useState(""), [tab, setTab] = useState(initialTab);
   const purchaseByEmail = useMemo(() => {
     const map = {};
@@ -94,11 +84,11 @@ function MothersTable({ rows, purchases, busy, onDecide, onDetails, total, empty
   return (
     <div className="admin-card admin-table-card">
       <div className="admin-toolbar">
-        <div className="admin-tabs" role="tablist" aria-label="Filter by status">
+        {!hideTabs && <div className="admin-tabs" role="tablist" aria-label="Filter by status">
           {[["all", "All", total ?? rows.length], ["pending", "Pending", counts.pending || 0], ["approved", "Approved", counts.approved || 0], ["rejected", "Declined", counts.rejected || 0]].map(([id, label, n]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>{label} <b>{n}</b></button>
           ))}
-        </div>
+        </div>}
         <label className="admin-search">
           <Icon name="search" size={16} />
           <span className="sr-only">Search mothers</span>
@@ -187,6 +177,50 @@ function Segments({ value, onChange, items, label }) {
   );
 }
 
+
+function PurchaseCard({ p, busy, ask }) {
+  return (
+    <article className="admin-card admin-purchase">
+      <div className="admin-purchase-top">
+        <div className="admin-person"><span className={"admin-avatar " + (isPendingPurchase(p) ? "pending" : p.approvalStatus || "")}>{initials(p.user?.name)}</span><div><strong>{p.user?.name || "Member"}</strong><small>{p.course?.title || "Course"} · {new Date(p.paidAt || p.createdAt).toLocaleDateString()}</small></div></div>
+        {isPendingPurchase(p) ? <span className="admin-action-text">Paid {inr(p.amountMinor, p.currency)}. Start her course?</span> : <strong className="admin-purchase-amount">{inr(p.amountMinor, p.currency)}</strong>}
+        <StatusBadge status={p.status === "paid" ? p.approvalStatus || "pending" : p.status} label={p.status === "paid" ? undefined : "Payment " + (STATUS_LABEL[p.status] || p.status).toLowerCase()} />
+        {isPendingPurchase(p) && (
+          <div className="admin-row-actions">
+            <button className="admin-approve" disabled={!!busy} onClick={() => ask("purchase", p._id, "approved", p.user?.name || "this mother")}><Icon name="check" size={15} />Approve</button>
+            <button className="admin-decline" disabled={!!busy} onClick={() => ask("purchase", p._id, "rejected", p.user?.name || "this mother")}>Decline</button>
+          </div>
+        )}
+      </div>
+      <details className="admin-more">
+        <summary>More details</summary>
+        <dl className="admin-purchase-details">
+          <div><dt>Email</dt><dd>{p.email || p.user?.email || "—"}</dd></div>
+          <div><dt>Phone</dt><dd>{p.mobile || p.user?.phone || "—"}</dd></div>
+          <div><dt>Purchased</dt><dd>{new Date(p.paidAt || p.createdAt).toLocaleString()}</dd></div>
+          <div><dt>Language</dt><dd>{({ en: "English", hi: "Hindi", mr: "Marathi" })[p.language] || p.language || "—"}</dd></div>
+          <div><dt>Due date</dt><dd>{p.expectedDeliveryDate ? new Date(p.expectedDeliveryDate).toLocaleDateString() : "—"}</dd></div>
+          <div><dt>LMP</dt><dd>{p.lmpDate ? new Date(p.lmpDate).toLocaleDateString() : "—"}</dd></div>
+          <div><dt>Payment</dt><dd>UPI QR</dd></div>
+          <div><dt>Order · Txn</dt><dd>{p.providerOrderId} · {p.providerPaymentId || "—"}</dd></div>
+          <div className="full"><dt>Address</dt><dd>{p.address || "—"}</dd></div>
+        </dl>
+      </details>
+      {p.decisionMessage && <p className="admin-note">“{p.decisionMessage}”</p>}
+    </article>
+  );
+}
+
+/* Sidebar: five pages. */
+const sections = [
+  ["overview", "Home", "overview"],
+  ["users", "Mothers", "users"],
+  ["content", "Course content", "videos"],
+  ["courses", "Courses", "courses"],
+  ["inbox", "Messages", "inbox"],
+];
+const CONTENT_TITLE = "Course content";
+
 export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
   const [purchases, setPurchases] = useState([]),
     [active, setActive] = useState("overview"),
@@ -205,10 +239,9 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
     [navOpen, setNavOpen] = useState(false),
     [decision, setDecision] = useState(null),
     [detail, setDetail] = useState(null),
-    [purchaseTab, setPurchaseTab] = useState("pending"),
-    [approvalTab, setApprovalTab] = useState("payments"),
+    [purchaseTab, setPurchaseTab] = useState("all"),
+    [mothersTab, setMothersTab] = useState("action"),
     [inboxTab, setInboxTab] = useState("messages"),
-    [memberTab, setMemberTab] = useState("all"),
     [contentTab, setContentTab] = useState("video"),
     [contentWeek, setContentWeek] = useState(1);
   useEffect(() => { try { localStorage.setItem("adminSidebarCollapsed", collapsed ? "1" : "0"); } catch {} }, [collapsed]);
@@ -297,41 +330,57 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
       setError(e.message);
     }
   }
-  /* go(id, sub): sidebar ids map onto pages; sub picks a tab inside that page. */
-  function go(id, sub) {
-    if (id === "videos" || id === "activities") { setContentTab(id === "videos" ? "video" : "activities"); id = "content"; }
-    if (id === "content" && sub) setContentTab(sub);
-    if (id === "approvals" && sub) setApprovalTab(sub);
+  /* go(page, tab, week): open a page, optionally on one of its tabs (and, for course content, a week). */
+  function go(id, sub, week) {
+    if (id === "content") { setContentTab(sub || "video"); if (week) setContentWeek(week); }
+    if (id === "users") setMothersTab(sub || "action");
     if (id === "inbox" && sub) setInboxTab(sub);
-    if (id === "users") setMemberTab(sub || "all");
     setActive(id);
     setNavOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  const isCurrent = (id) => id === "videos" ? active === "content" && contentTab === "video" : id === "activities" ? active === "content" && contentTab !== "video" : active === id;
   const pendingPurchases = purchases.filter(isPendingPurchase);
-  const pendingRequests = overview?.pending || 0;
+  const pendingRequestRows = requests.filter((r) => r.requestStatus === "pending");
+  const pendingRequests = overview?.pending ?? pendingRequestRows.length;
   const unread = notifications.filter((n) => !n.readAt).length;
   const newMessages = messages.filter((m) => m.status === "new").length;
   const collected = purchases.filter((p) => p.status === "paid").reduce((s, p) => s + (p.amountMinor || 0), 0);
-  const badges = { approvals: pendingPurchases.length + pendingRequests, inbox: unread + newMessages };
-  const queue = [
-    ...pendingPurchases.map((p) => ({ key: p._id, kind: "purchase", id: p._id, name: p.user?.name || "Member", sub: `Paid ${inr(p.amountMinor, p.currency)}`, paid: true })),
-    ...requests.filter((r) => r.requestStatus === "pending").map((r) => ({ key: r.id, kind: "request", id: r.id, name: r.name, sub: "Access request" })),
-  ];
+  const needsAction = pendingPurchases.length + pendingRequests;
+  const badges = { users: needsAction, inbox: unread + newMessages };
   const ask = (kind, id, status, name) => setDecision({ kind, id, status, name });
   const shownPurchases = purchases.filter((p) => purchaseTab === "all" ? true : purchaseTab === "pending" ? isPendingPurchase(p) : p.approvalStatus === purchaseTab);
-  const title = active === "content" ? CONTENT_TABS[contentTab] : sections.find((s) => s[0] === active)?.[1];
+  const title = sections.find((s) => s[0] === active)?.[1] || CONTENT_TITLE;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const todos = [
+    pendingPurchases.length > 0 && { key: "pay", tone: "warn", icon: "approvals", title: `${pendingPurchases.length} ${pendingPurchases.length === 1 ? "mother has" : "mothers have"} paid`, sub: "Check the payment and start the course.", action: "Review payments", primary: "approve", onClick: () => go("users", "action") },
+    pendingRequests > 0 && { key: "req", icon: "users", title: `${pendingRequests} new ${pendingRequests === 1 ? "sign-up wants" : "sign-ups want"} access`, sub: "Approve or decline each request.", action: "See requests", primary: "plum", onClick: () => go("users", "action") },
+    newMessages > 0 && { key: "msg", icon: "messages", title: `${newMessages} new ${newMessages === 1 ? "message" : "messages"}`, sub: "From the website contact form.", action: "Read", onClick: () => go("inbox", "messages") },
+    unread > 0 && { key: "note", icon: "notifications", title: `${unread} unread ${unread === 1 ? "notification" : "notifications"}`, sub: "Updates about payments and members.", action: "Open", onClick: () => go("inbox", "notifications") },
+  ].filter(Boolean);
   const navItems = (
     <nav className="admin-nav" aria-label="Admin navigation">
-      {sections.map(([id, label]) => (
-        <button key={id} className={isCurrent(id) ? "admin-nav-active" : ""} aria-current={isCurrent(id) ? "page" : undefined} title={collapsed ? label : undefined} onClick={() => go(id)}>
-          <Icon name={id} />
+      {sections.map(([id, label, icon]) => (
+        <button key={id} className={active === id ? "admin-nav-active" : ""} aria-current={active === id ? "page" : undefined} title={collapsed ? label : undefined} onClick={() => go(id)}>
+          <Icon name={icon} />
           <span className="admin-nav-text">{label}</span>
           {badges[id] > 0 && <b>{badges[id]}</b>}
         </button>
       ))}
     </nav>
+  );
+  const requestRow = (r) => (
+    <div className="admin-card admin-purchase" key={r.id}>
+      <div className="admin-purchase-top">
+        <div className="admin-person"><span className="admin-avatar">{initials(r.name)}</span><div><strong>{r.name}</strong><small>{r.email}{r.phone ? " · " + r.phone : ""}</small></div></div>
+        <span className="admin-action-text plum">Signed up. Asking to join.</span>
+        <div className="admin-row-actions">
+          <button className="admin-approve" disabled={!!busy} onClick={() => ask("request", r.id, "approved", r.name)}><Icon name="check" size={15} />Approve</button>
+          <button className="admin-decline" disabled={!!busy} onClick={() => ask("request", r.id, "rejected", r.name)}>Decline</button>
+          <button className="admin-ghost" onClick={() => setDetail({ member: r })}>View</button>
+        </div>
+      </div>
+    </div>
   );
   return (
     <div className={"admin-shell" + (collapsed ? " admin-collapsed" : "") + (navOpen ? " admin-nav-open" : "")}>
@@ -361,127 +410,86 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
         <div className="admin-body">
           <div className="admin-page" key={active}>
             {active === "overview" && (
-              <>
-                <p className="admin-greeting">Welcome back, {user.name || "Admin"}</p>
-                <section className="admin-kpis" aria-label="Key figures">
+              <div className="admin-home">
+                <header className="admin-hello">
+                  <h2>{greeting}, {user.name || "Admin"}</h2>
+                  <p>{!overview ? "Loading your day…" : todos.length ? <>You have <strong>{todos.length} {todos.length === 1 ? "thing" : "things"}</strong> to do today.</> : "Nothing is waiting. You are all caught up."}</p>
+                </header>
+                <section aria-label="To do today">
+                  <h3 className="admin-label">To do today</h3>
+                  {todos.length === 0 && overview && <div className="admin-todo done"><span className="admin-todo-icon"><Icon name="approved" size={22} /></span><div><strong>All done</strong><small>No payments, requests or messages are waiting.</small></div></div>}
+                  {todos.map((t, i) => (
+                    <div key={t.key} className={"admin-todo" + (t.tone ? " " + t.tone : "")} style={{ animationDelay: i * 60 + "ms" }}>
+                      <span className="admin-todo-icon"><Icon name={t.icon} size={22} /></span>
+                      <div><strong>{t.title}</strong><small>{t.sub}</small></div>
+                      <button className={t.primary === "approve" ? "admin-approve" : t.primary === "plum" ? "admin-primary" : "admin-ghost"} onClick={t.onClick}>{t.action}</button>
+                    </div>
+                  ))}
+                </section>
+                <section className="admin-numbers" aria-label="Key figures">
                   {[
-                    ["Total mothers", overview?.users, "users", () => go("users")],
-                    ["Pending", overview ? pendingPurchases.length + pendingRequests : undefined, "pending", () => go("approvals", pendingPurchases.length ? "payments" : "requests"), true],
-                    ["Approved", overview?.approved, "approved", () => go("users", "approved")],
-                    ["Published weeks", overview?.lessons, "videos", () => go("videos")],
-                  ].map(([label, value, icon, onClick, warn], i) => (
-                    <button key={label} className={"admin-kpi" + (warn && value > 0 ? " warn" : "")} style={{ animationDelay: i * 50 + "ms" }} onClick={onClick}>
-                      <span className="admin-kpi-icon"><Icon name={icon} size={18} /></span>
-                      <span className="admin-kpi-text">
-                        {value === undefined ? <i className="admin-skeleton" /> : <strong>{value}</strong>}
-                        <span>{label}</span>
-                      </span>
+                    ["Total mothers", overview?.users, "", () => go("users", "all")],
+                    ["Approved", overview?.approved, "ok", () => go("users", "active")],
+                    ["Waiting", overview ? needsAction : undefined, "warn", () => go("users", "action")],
+                    ["Weeks ready", overview?.lessons, "", () => go("content", "video")],
+                  ].map(([label, value, tone, onClick]) => (
+                    <button key={label} className={"admin-number " + tone} onClick={onClick}>
+                      {value === undefined ? <i className="admin-skeleton" /> : <strong>{value}</strong>}
+                      <span>{label}</span>
                     </button>
                   ))}
                 </section>
-                <section className="admin-split admin-attention-row">
-                  <div className="admin-card admin-queue">
-                    <div className="admin-card-head"><h2>Needs attention</h2>{queue.length > 0 && <span className="admin-count warn">{queue.length}</span>}</div>
-                    {queue.slice(0, 5).map((q) => (
-                      <div key={q.key} className={"admin-queue-item" + (q.paid ? " paid" : "")}>
-                        <span className={"admin-avatar pending"}>{initials(q.name)}</span>
-                        <div><strong>{q.name}</strong><small>{q.sub}</small></div>
-                        <button className="admin-icon-btn approve" aria-label={"Approve " + q.name} title="Approve" disabled={!!busy} onClick={() => ask(q.kind, q.id, "approved", q.name)}><Icon name="check" /></button>
-                        <button className="admin-icon-btn decline" aria-label={"Decline " + q.name} title="Decline" disabled={!!busy} onClick={() => ask(q.kind, q.id, "rejected", q.name)}><Icon name="close" /></button>
-                      </div>
-                    ))}
-                    {queue.length > 5 && <button className="admin-link" onClick={() => go("approvals", pendingPurchases.length ? "payments" : "requests")}>View all {queue.length} →</button>}
-                    {(newMessages > 0 || unread > 0) && (
-                      <div className="admin-alert-links">
-                        {newMessages > 0 && <button onClick={() => go("inbox", "messages")}><Icon name="messages" size={16} />{newMessages} new {newMessages === 1 ? "message" : "messages"}<Icon name="chevron" size={16} /></button>}
-                        {unread > 0 && <button onClick={() => go("inbox", "notifications")}><Icon name="notifications" size={16} />{unread} unread {unread === 1 ? "notification" : "notifications"}<Icon name="chevron" size={16} /></button>}
-                      </div>
-                    )}
-                    {!loading && queue.length === 0 && newMessages === 0 && unread === 0 && <p className="admin-empty">All caught up.</p>}
-                  </div>
-                  <div className="admin-card admin-quick">
-                    <div className="admin-card-head"><h2>Manage</h2></div>
-                    {[
-                      ["courses", "Courses", `${overview?.courses ?? "—"} ${overview?.courses === 1 ? "course" : "courses"}`, () => go("courses")],
-                      ["videos", "Weekly videos", `${overview?.lessons ?? "—"} published`, () => go("videos")],
-                      ["activities", "Daily activities", "Add or edit", () => go("activities")],
-                      ["announcements", "Announcements", "Notify mothers", () => go("content", "announcements")],
-                    ].map(([icon, label, meta, onClick]) => (
-                      <button key={label} className="admin-quick-item" onClick={onClick}>
-                        <span className="admin-quick-icon"><Icon name={icon} /></span>
-                        <span><strong>{label}</strong><small>{meta}</small></span>
-                        <Icon name="chevron" size={16} />
-                      </button>
-                    ))}
+                <CourseStatus token={token} onAddVideo={(w) => go("content", "video", w)} onAddActivity={(w) => go("content", "activities", w)} />
+                <section aria-label="Add something new">
+                  <h3 className="admin-label">Add something new</h3>
+                  <div className="admin-quick-add">
+                    <button onClick={() => go("content", "video")}><span>+</span>Weekly video</button>
+                    <button onClick={() => go("content", "activities")}><span>+</span>Daily activity</button>
+                    <button onClick={() => go("content", "announcements")}><span>+</span>Announcement</button>
                   </div>
                 </section>
-                <AdminCourseGrid token={token} onOpenWeek={(w) => { setContentWeek(w); go("videos"); }} />
-              </>
+              </div>
             )}
-            {active === "approvals" && (
+            {active === "users" && (
               <>
-                <Segments label="Approval type" value={approvalTab} onChange={setApprovalTab} items={[["payments", "Payments", pendingPurchases.length], ["requests", "Access requests", pendingRequests]]} />
-                {approvalTab === "payments" && (
+                <Segments label="Show" value={mothersTab} onChange={setMothersTab} items={[["action", "Needs action", needsAction], ["active", "Active"], ["all", "All mothers"], ["payments", "Payments"]]} />
+                {mothersTab === "action" && (
+                  <div className="admin-purchase-list">
+                    {!loading && needsAction === 0 && <div className="admin-card"><p className="admin-empty">Nothing needs your action right now.</p></div>}
+                    {pendingPurchases.map((p) => <PurchaseCard key={p._id} p={p} busy={busy} ask={ask} />)}
+                    {pendingRequestRows.map(requestRow)}
+                  </div>
+                )}
+                {mothersTab === "active" && (
+                  <MothersTable key="active" hideTabs rows={members.filter((m) => m.requestStatus === "approved")} purchases={purchases} busy={busy} onDecide={(r, s) => ask("request", r.id, s, r.name)} onDetails={(r, p) => setDetail({ member: r, purchase: p })} emptyText="No mothers yet." />
+                )}
+                {mothersTab === "all" && (
+                  <>
+                    <MothersTable key="all" rows={members} total={total} purchases={purchases} busy={busy} onDecide={(r, s) => ask("request", r.id, s, r.name)} onDetails={(r, p) => setDetail({ member: r, purchase: p })} emptyText="No mothers yet." />
+                    <div className="admin-pagination">
+                      <span>{members.length ? (page - 1) * 50 + 1 : 0}–{(page - 1) * 50 + members.length} of {total}</span>
+                      <div>
+                        <button disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}>← Prev</button>
+                        <b>{page}</b>
+                        <button disabled={page * 50 >= total || loading} onClick={() => setPage(page + 1)}>Next →</button>
+                      </div>
+                    </div>
+                  </>
+                )}
+                {mothersTab === "payments" && (
                   <>
                     <div className="admin-filter-row">
-                      <div className="admin-tabs" role="tablist" aria-label="Filter purchases">
-                        {[["pending", "Waiting", pendingPurchases.length], ["approved", "Approved"], ["rejected", "Declined"], ["all", "All", purchases.length]].map(([id, label, n]) => (
+                      <div className="admin-tabs" role="tablist" aria-label="Filter payments">
+                        {[["all", "All", purchases.length], ["pending", "Waiting", pendingPurchases.length], ["approved", "Approved"], ["rejected", "Declined"]].map(([id, label, n]) => (
                           <button key={id} role="tab" aria-selected={purchaseTab === id} className={purchaseTab === id ? "active" : ""} onClick={() => setPurchaseTab(id)}>{label}{n !== undefined && <b>{n}</b>}</button>
                         ))}
                       </div>
                       <span className="admin-muted">{inr(collected)} collected</span>
                     </div>
                     {shownPurchases.length === 0 && !loading && <div className="admin-card"><p className="admin-empty">{purchases.length ? "No payments in this view." : "No payments yet."}</p></div>}
-                    <div className="admin-purchase-list">
-                      {shownPurchases.map((p) => (
-                        <article className="admin-card admin-purchase" key={p._id}>
-                          <div className="admin-purchase-top">
-                            <div className="admin-person"><span className="admin-avatar">{initials(p.user?.name)}</span><div><strong>{p.user?.name || "Member"}</strong><small>{p.course?.title || "Course"} · {new Date(p.paidAt || p.createdAt).toLocaleDateString()}</small></div></div>
-                            <strong className="admin-purchase-amount">{inr(p.amountMinor, p.currency)}</strong>
-                            <StatusBadge status={p.status === "paid" ? p.approvalStatus || "pending" : p.status} label={p.status === "paid" ? undefined : "Payment " + (STATUS_LABEL[p.status] || p.status).toLowerCase()} />
-                            {isPendingPurchase(p) && (
-                              <div className="admin-row-actions">
-                                <button className="admin-approve" disabled={!!busy} onClick={() => ask("purchase", p._id, "approved", p.user?.name || "this mother")}><Icon name="check" size={15} />Approve</button>
-                                <button className="admin-decline" disabled={!!busy} onClick={() => ask("purchase", p._id, "rejected", p.user?.name || "this mother")}>Decline</button>
-                              </div>
-                            )}
-                          </div>
-                          <details className="admin-more">
-                            <summary>More details</summary>
-                            <dl className="admin-purchase-details">
-                              <div><dt>Email</dt><dd>{p.email || p.user?.email || "—"}</dd></div>
-                              <div><dt>Phone</dt><dd>{p.mobile || p.user?.phone || "—"}</dd></div>
-                              <div><dt>Purchased</dt><dd>{new Date(p.paidAt || p.createdAt).toLocaleString()}</dd></div>
-                              <div><dt>Language</dt><dd>{({ en: "English", hi: "Hindi", mr: "Marathi" })[p.language] || p.language || "—"}</dd></div>
-                              <div><dt>Due date</dt><dd>{p.expectedDeliveryDate ? new Date(p.expectedDeliveryDate).toLocaleDateString() : "—"}</dd></div>
-                              <div><dt>LMP</dt><dd>{p.lmpDate ? new Date(p.lmpDate).toLocaleDateString() : "—"}</dd></div>
-                              <div><dt>Payment</dt><dd>UPI QR</dd></div>
-                              <div><dt>Order · Txn</dt><dd>{p.providerOrderId} · {p.providerPaymentId || "—"}</dd></div>
-                              <div className="full"><dt>Address</dt><dd>{p.address || "—"}</dd></div>
-                            </dl>
-                          </details>
-                          {p.decisionMessage && <p className="admin-note">“{p.decisionMessage}”</p>}
-                        </article>
-                      ))}
-                    </div>
+                    <div className="admin-purchase-list">{shownPurchases.map((p) => <PurchaseCard key={p._id} p={p} busy={busy} ask={ask} />)}</div>
                   </>
                 )}
-                {approvalTab === "requests" && (
-                  <MothersTable initialTab="pending" rows={requests} purchases={purchases} busy={busy} onDecide={(r, s) => ask("request", r.id, s, r.name)} onDetails={(r, p) => setDetail({ member: r, purchase: p })} emptyText="No access requests yet." />
-                )}
-              </>
-            )}
-            {active === "users" && (
-              <>
-                <MothersTable initialTab={memberTab} rows={members} total={total} purchases={purchases} busy={busy} onDecide={(r, s) => ask("request", r.id, s, r.name)} onDetails={(r, p) => setDetail({ member: r, purchase: p })} emptyText="No mothers yet." />
-                <div className="admin-pagination">
-                  <span>{members.length ? (page - 1) * 50 + 1 : 0}–{(page - 1) * 50 + members.length} of {total}</span>
-                  <div>
-                    <button disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}>← Prev</button>
-                    <b>{page}</b>
-                    <button disabled={page * 50 >= total || loading} onClick={() => setPage(page + 1)}>Next →</button>
-                  </div>
-                </div>
               </>
             )}
             {active === "courses" && (
@@ -492,7 +500,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
             {active === "content" && <AdminContentManagement token={token} initialWeek={contentWeek} tab={contentTab} onTab={setContentTab} />}
             {active === "inbox" && (
               <>
-                <Segments label="Inbox" value={inboxTab} onChange={setInboxTab} items={[["messages", "Messages", newMessages], ["notifications", "Notifications", unread]]} />
+                <Segments label="Messages" value={inboxTab} onChange={setInboxTab} items={[["messages", "Website messages", newMessages], ["notifications", "Notifications", unread]]} />
                 {inboxTab === "messages" && (
                   <div className="admin-message-list">
                     {messages.length === 0 && !loading && <div className="admin-card"><p className="admin-empty">No messages yet.</p></div>}
@@ -523,8 +531,8 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
         </div>
       </main>
       <nav className="admin-bottom-bar" aria-label="Admin quick navigation">
-        {[["overview", "Home"], ["users", "Mothers"], ["approvals", "Approvals"], ["videos", "Videos"]].map(([id, label]) => (
-          <button key={id} className={isCurrent(id) ? "active" : ""} aria-current={isCurrent(id) ? "page" : undefined} onClick={() => go(id)}><Icon name={id} size={20} />{label}{badges[id] > 0 && <b>{badges[id]}</b>}</button>
+        {[["overview", "Home", "overview"], ["users", "Mothers", "users"], ["content", "Content", "videos"], ["inbox", "Messages", "inbox"]].map(([id, label, icon]) => (
+          <button key={id} className={active === id ? "active" : ""} aria-current={active === id ? "page" : undefined} onClick={() => go(id)}><Icon name={icon} size={20} />{label}{badges[id] > 0 && <b>{badges[id]}</b>}</button>
         ))}
         <button onClick={() => setNavOpen(true)}><Icon name="more" size={20} />More</button>
       </nav>
