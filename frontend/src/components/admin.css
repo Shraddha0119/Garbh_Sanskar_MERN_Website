@@ -504,3 +504,20 @@
   .admin-status-row>button{width:100%}
 }
 .admin-shell .admin-hello{background:none;border:0;padding:0;margin:0;position:static;box-shadow:none;backdrop-filter:none}
+
+/* ---------- Payments page ---------- */
+.admin-pay-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.admin-pay-summary>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:2px;animation:admin-rise .45s var(--ease) both}
+.admin-pay-summary span{font-size:13px;color:var(--muted)}
+.admin-pay-summary strong{font-size:24px;line-height:1.2;color:var(--plum-900)}
+.admin-pay-summary small{font-size:12px;color:var(--muted)}
+.admin-pay-summary .warn{background:#FFFBF7;border-color:#F4D3BD}.admin-pay-summary .warn strong{color:var(--peach)}
+.admin-pay-summary .ok strong{color:var(--sage)}
+.admin-pay-facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 16px;margin:12px 0 0;padding:12px 14px;background:#FBF8F4;border-radius:10px}
+.admin-pay-facts dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+.admin-pay-facts dd{margin:3px 0 0;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.admin-pay-facts dd strong{font-size:16px;color:var(--plum-900)}
+.admin-pay-facts .mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+@media(max-width:1180px){.admin-pay-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.admin-pay-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.admin-pay-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
