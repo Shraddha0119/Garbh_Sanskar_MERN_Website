@@ -125,7 +125,7 @@ export function CourseStatus({ token, onAddVideo, onAddActivity }) {
   const ready = lessons.filter((l) => l.published && l.week <= weeks).length;
   /* Weeks still to finish: video not published, or fewer than 7 days of activities. */
   const todo = [];
-  for (let w = 1; w <= weeks && todo.length < 5; w++) {
+  for (let w = 1; w <= weeks && todo.length < 3; w++) {
     const l = byWeek[w];
     const video = !!(l && l.published);
     const days = new Set((l?.activities || []).map((a) => a.day)).size;
@@ -137,7 +137,7 @@ export function CourseStatus({ token, onAddVideo, onAddActivity }) {
       <div className="admin-card-head"><h2>{course?.title || "Course content"}</h2>{course && <span className="admin-count">{ready} / {weeks} weeks ready</span>}</div>
       {loading ? <div className="admin-skeleton block short" /> : error ? <p className="admin-empty">Could not load the course: {error}</p> : !course ? <p className="admin-empty">No course yet. Create one in Courses.</p> : (<>
         <div className="admin-progress" role="progressbar" aria-valuemin={0} aria-valuemax={weeks} aria-valuenow={ready} aria-label="Weeks ready"><i style={{ width: (ready / weeks) * 100 + "%" }} /></div>
-        {todo.length === 0 ? <p className="admin-empty">Every week has its video and 7 days of activities.</p> : (<>
+        {todo.length === 0 ? <p className="admin-all-ready">✓ All {weeks} weeks have their video and 7 days of activities.</p> : (<>
           <p className="admin-week-sub">Next weeks to finish{left > todo.length ? ` · ${left} in total` : ""}</p>
           <ul className="admin-week-list">
             {todo.map((t) => (
@@ -149,6 +149,16 @@ export function CourseStatus({ token, onAddVideo, onAddActivity }) {
             ))}
           </ul>
         </>)}
+        <p className="admin-week-sub">All weeks · tap one to open it</p>
+        <div className="admin-week-grid">
+          {Array.from({ length: weeks }, (_, i) => {
+            const w = i + 1, l = byWeek[w];
+            const days = new Set((l?.activities || []).map((a) => a.day)).size;
+            const state = !l ? "none" : l.published && days >= 7 ? "ok" : "part";
+            return <button key={w} className={"admin-week-cell " + state} onClick={() => (l && l.published ? onAddActivity(w) : onAddVideo(w))} title={`Week ${w}: ${!l ? "not created" : (l.published ? "video ready" : "video not published") + ", " + days + "/7 days of activities"}`}>{w}</button>;
+          })}
+        </div>
+        <div className="admin-week-legend"><span className="ok">Ready</span><span className="part">Unfinished</span><span className="none">Not created</span></div>
       </>)}
     </section>
   );
