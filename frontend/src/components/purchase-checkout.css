@@ -150,3 +150,9 @@ body:has(.ck-screen) .gs-footer{display:none}
   .ck-pay{border-radius:26px}
 }
 @media(prefers-reduced-motion:reduce){.ck-button,.ck-gold-button{transition:none}}
+
+/* "Waiting for admin approval" status on the verification step */
+.ck-wait-pill{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:7px 14px;border-radius:999px;background:#fff1d7;border:1px solid #e6c98f;color:#7a5520;font-size:13px;font-weight:700}
+.ck-wait-pill:before{content:'';width:8px;height:8px;border-radius:50%;background:#c5a16b;box-shadow:0 0 0 0 #c5a16b88;animation:ck-pulse 1.8s ease-out infinite}
+@keyframes ck-pulse{to{box-shadow:0 0 0 8px #c5a16b00}}
+@media(prefers-reduced-motion:reduce){.ck-wait-pill:before{animation:none}}

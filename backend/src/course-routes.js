@@ -15,6 +15,15 @@ const {
   AnnouncementReceipt,
 } = require("./course-models");
 const { User, Notification } = require("./models");
+// Course days follow real weekdays: day 1 = Monday, day 7 = Sunday (India time).
+// The journey starts on the Monday of the week the mother enrolled.
+const IST_OFFSET = 330 * 60000;
+const journeyStart = (date) => {
+  const local = new Date(date).getTime() + IST_OFFSET;
+  const dayNumber = Math.floor(local / 86400000);
+  const mondayIndex = (dayNumber + 3) % 7;
+  return new Date((dayNumber - mondayIndex) * 86400000 - IST_OFFSET);
+};
 const wrap = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 const fileKey = (v) =>
@@ -403,7 +412,7 @@ module.exports = function ({ auth, admin }) {
         .map((item) => ({ ...item, readAt: receiptMap.get(String(item._id))?.readAt }));
       const elapsed = Math.max(
           0,
-          Date.now() - req.enrollment.startDate.getTime(),
+          Date.now() - journeyStart(req.enrollment.startDate).getTime(),
         ),
         currentWeek = Math.min(
           req.enrollment.totalWeeks,
@@ -414,7 +423,7 @@ module.exports = function ({ auth, admin }) {
         const releaseDate =
           l.releaseDate ||
           new Date(
-            req.enrollment.startDate.getTime() + (l.week - 1) * 7 * 86400000,
+            journeyStart(req.enrollment.startDate).getTime() + (l.week - 1) * 7 * 86400000,
           );
         return {
           ...l,
@@ -528,7 +537,7 @@ module.exports = function ({ auth, admin }) {
       const release =
         lesson.releaseDate ||
         new Date(
-          req.enrollment.startDate.getTime() + (lesson.week - 1) * 7 * 86400000,
+          journeyStart(req.enrollment.startDate).getTime() + (lesson.week - 1) * 7 * 86400000,
         );
       if (
         release > new Date() ||
@@ -537,6 +546,13 @@ module.exports = function ({ auth, admin }) {
         return res
           .status(403)
           .json({ error: "This activity has not been released yet." });
+      const todayIndex = Math.floor(
+        (Date.now() - journeyStart(req.enrollment.startDate).getTime()) / 86400000,
+      );
+      if ((lesson.week - 1) * 7 + (activity.day || 1) - 1 > todayIndex)
+        return res
+          .status(403)
+          .json({ error: "This activity opens on its scheduled day." });
       const filter = {
         user: req.user._id,
         course: lesson.course,
@@ -568,7 +584,7 @@ module.exports = function ({ auth, admin }) {
       const release =
         lesson.releaseDate ||
         new Date(
-          req.enrollment.startDate.getTime() + (lesson.week - 1) * 7 * 86400000,
+          journeyStart(req.enrollment.startDate).getTime() + (lesson.week - 1) * 7 * 86400000,
         );
       if (release > new Date())
         return res
@@ -601,7 +617,7 @@ module.exports = function ({ auth, admin }) {
       if (!lesson) return res.status(404).json({ error: "Lesson not found." });
       const currentWeek =
         Math.floor(
-          Math.max(0, Date.now() - req.enrollment.startDate.getTime()) /
+          Math.max(0, Date.now() - journeyStart(req.enrollment.startDate).getTime()) /
             (7 * 86400000),
         ) + 1;
       if (lesson.week > currentWeek)

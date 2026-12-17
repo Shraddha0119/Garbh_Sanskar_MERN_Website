@@ -171,6 +171,7 @@ export default function DemoPurchaseFlow({
           <div className="success-celebration">
             <span className="success-icon">✓</span>
             <p className="home-kicker">PAYMENT DETAILS SUBMITTED</p>
+            <span className="ck-wait-pill" role="status">Waiting for admin approval</span>
             <h2>Thank you — we’re reviewing your payment</h2>
             <p>Your UPI transaction ID has been submitted. Our care team will verify the payment before approving your course access.</p>
             <div className="approval-pending-message" role="status">
@@ -413,7 +414,7 @@ export default function DemoPurchaseFlow({
 }
 
 function CheckoutSteps({ current }) {
-  const steps = ["Your details", "UPI payment", "Verification"];
+  const steps = ["Your details", "UPI payment", "Admin approval"];
   return (
     <ol className="ck-steps" aria-label="Checkout progress">
       {steps.map((label, i) => {
