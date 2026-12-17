@@ -123,30 +123,32 @@ export function CourseStatus({ token, onAddVideo, onAddActivity }) {
   const weeks = Math.min(52, course?.durationWeeks || 36);
   const byWeek = Object.fromEntries(lessons.map((l) => [l.week, l]));
   const ready = lessons.filter((l) => l.published && l.week <= weeks).length;
-  let videoWeek = null, activityWeek = null, activityDays = 0;
-  for (let w = 1; w <= weeks; w++) {
+  /* Weeks still to finish: video not published, or fewer than 7 days of activities. */
+  const todo = [];
+  for (let w = 1; w <= weeks && todo.length < 5; w++) {
     const l = byWeek[w];
-    if (!videoWeek && (!l || !l.published)) videoWeek = w;
+    const video = !!(l && l.published);
     const days = new Set((l?.activities || []).map((a) => a.day)).size;
-    if (!activityWeek && l && days < 7) { activityWeek = w; activityDays = days; }
+    if (!video || days < 7) todo.push({ week: w, video, days, created: !!l });
   }
+  const left = Array.from({ length: weeks }, (_, i) => byWeek[i + 1]).filter((l) => !l || !l.published || new Set((l.activities || []).map((a) => a.day)).size < 7).length;
   return (
     <section className="admin-card admin-course-status" aria-label="Course status">
-      <div className="admin-card-head"><h2>{course?.title || "Course"}</h2>{course && <span className="admin-count">{ready} / {weeks} weeks ready</span>}</div>
-      {loading ? <div className="admin-skeleton block short" /> : error ? <p className="admin-empty">{error}</p> : !course ? <p className="admin-empty">No course yet. Create one in Courses.</p> : (<>
+      <div className="admin-card-head"><h2>{course?.title || "Course content"}</h2>{course && <span className="admin-count">{ready} / {weeks} weeks ready</span>}</div>
+      {loading ? <div className="admin-skeleton block short" /> : error ? <p className="admin-empty">Could not load the course: {error}</p> : !course ? <p className="admin-empty">No course yet. Create one in Courses.</p> : (<>
         <div className="admin-progress" role="progressbar" aria-valuemin={0} aria-valuemax={weeks} aria-valuenow={ready} aria-label="Weeks ready"><i style={{ width: (ready / weeks) * 100 + "%" }} /></div>
-        <div className="admin-status-rows">
-          <div className="admin-status-row">
-            <span className="admin-status-dot video" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 9v6l5-3z" /></svg></span>
-            <div><strong>{videoWeek ? `Week ${videoWeek} video is not ready yet` : "All weekly videos are ready"}</strong><small>{videoWeek ? `Month ${Math.ceil(videoWeek / 4)} · add or publish it` : "Nothing to add"}</small></div>
-            {videoWeek && <button className="admin-ghost" onClick={() => onAddVideo(videoWeek)}>Add video</button>}
-          </div>
-          <div className="admin-status-row">
-            <span className="admin-status-dot act" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg></span>
-            <div><strong>{activityWeek ? `Week ${activityWeek}: ${activityDays} of 7 days have activities` : "Daily activities are complete"}</strong><small>{activityWeek ? "Fill the missing days" : "For every created week"}</small></div>
-            {activityWeek && <button className="admin-ghost" onClick={() => onAddActivity(activityWeek)}>Add activity</button>}
-          </div>
-        </div>
+        {todo.length === 0 ? <p className="admin-empty">Every week has its video and 7 days of activities.</p> : (<>
+          <p className="admin-week-sub">Next weeks to finish{left > todo.length ? ` · ${left} in total` : ""}</p>
+          <ul className="admin-week-list">
+            {todo.map((t) => (
+              <li key={t.week}>
+                <div className="admin-week-name"><strong>Week {t.week}</strong><small>Month {Math.ceil(t.week / 4)}</small></div>
+                <button className={"admin-chip " + (t.video ? "ok" : "miss")} onClick={() => onAddVideo(t.week)} title={t.video ? "Open this week's video" : "Add this week's video"}>{t.video ? "✓ Video" : "+ Video"}</button>
+                <button className={"admin-chip " + (t.days >= 7 ? "ok" : "miss")} onClick={() => onAddActivity(t.week)} title="Open this week's daily activities">{t.days >= 7 ? "✓" : "+"} Activities {t.days}/7</button>
+              </li>
+            ))}
+          </ul>
+        </>)}
       </>)}
     </section>
   );
