@@ -57,6 +57,21 @@ html, body { overflow-x: clip; }
   .gs-offer { --s: 160px; --c: 88px; --core: 80px; }
 }
 
+/* Hero photo on phones and tablets: the "36 weeks" card stays at the top but sits further right,
+   on the photo's edge, so it no longer covers the face. */
+@media (max-width: 900px) {
+  .home-hero .home-visual .home-photo-label-top { right: -44px; }
+}
+@media (max-width: 560px) {
+  .home-hero .home-visual .home-photo-label-top { right: -30px; padding: 9px 12px; }
+  .home-hero .home-visual .home-photo-label-top strong { font-size: 15px; }
+}
+/* Night look has a smaller round photo, so there the card goes to the lower right (as on desktop night). */
+@media (max-width: 900px) {
+  .home-hero.hero-night .home-visual .home-photo-label-top { top: auto; bottom: -10px; right: -12px; }
+  .home-hero.hero-night .home-visual .home-photo-label:not(.home-photo-label-top) { bottom: 58px; }
+}
+
 /* ---------- Mother dashboard ---------- */
 .journey-lang-mini { display: none; }
 @media (max-width: 800px) {
