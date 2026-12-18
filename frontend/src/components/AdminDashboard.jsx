@@ -4,6 +4,7 @@ import AdminContentManagement from "./AdminContentManagement";
 import { CourseStatus } from "./AdminCourseGrid";
 import "./admin.css";
 import { useI18n, LanguageSelect } from "../i18n";
+import { ThemeToggle } from "../theme";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function request(path, token, options = {}) {
   const response = await fetch(API + path, {
@@ -419,6 +420,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
           <h1 className="admin-title">{title}</h1>
           <button className="admin-refresh" onClick={load} disabled={loading} aria-label={t("Refresh")}><span className={loading ? "admin-spin" : ""}><Icon name="refresh" size={16} /></span><span className="admin-refresh-label">{t(loading ? "Refreshing…" : "Refresh")}</span></button>
           <LanguageSelect compact className="admin-language" />
+          <ThemeToggle className="admin-theme" />
           <div className="admin-user" title={user.name}>
             <span>{user.name?.charAt(0)?.toUpperCase()}</span>
             <div><strong>{user.name}</strong><small>{t("Admin")}</small></div>

@@ -8,6 +8,7 @@ export default {
   'An account with this email already exists.': ['इस ईमेल से पहले से एक खाता है।', 'या ईमेलने आधीच खाते आहे.'],
   'Announcement not found.': ['घोषणा नहीं मिली।', 'घोषणा सापडली नाही.'],
   'Category not found.': ['श्रेणी नहीं मिली।', 'श्रेणी सापडली नाही.'],
+  'Choose Day or Night mode.': ['दिन या रात मोड चुनें।', 'दिवस किंवा रात्र मोड निवडा.'],
   'Choose English, Hindi or Marathi.': ['अंग्रेज़ी, हिंदी या मराठी चुनें।', 'इंग्रजी, हिंदी किंवा मराठी निवडा.'],
   'Choose a valid demo payment result.': ['डेमो भुगतान का सही परिणाम चुनें।', 'डेमो पेमेंटचा योग्य निकाल निवडा.'],
   'Choose an image, audio, MP4 video, PDF or VTT captions file.': ['चित्र, ऑडियो, MP4 वीडियो, PDF या VTT कैप्शन फ़ाइल चुनें।', 'चित्र, ऑडिओ, MP4 व्हिडिओ, PDF किंवा VTT कॅप्शन फाइल निवडा.'],

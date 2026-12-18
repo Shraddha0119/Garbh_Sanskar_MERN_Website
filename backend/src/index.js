@@ -108,6 +108,7 @@ const safe = (u) => ({
   email: u.email,
   phone: u.phone,
   language: u.language,
+  theme: u.theme,
   role: u.role,
   requestStatus: u.requestStatus,
   decisionMessage: u.decisionMessage,
@@ -374,6 +375,23 @@ app.patch(
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { $set: { language } },
+      { new: true, runValidators: true },
+    );
+    if (!user) return res.status(404).json({ error: "Please sign in again." });
+    res.json({ user: safe(user) });
+  }),
+);
+// Saves the Day/Night (light/dark) mode a signed-in person chose, so it follows her to every device.
+app.patch(
+  "/api/users/me/theme",
+  auth,
+  asyncRoute(async (req, res) => {
+    const { theme } = req.body || {};
+    if (!["light", "dark"].includes(theme))
+      return res.status(400).json({ error: "Choose Day or Night mode." });
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { theme } },
       { new: true, runValidators: true },
     );
     if (!user) return res.status(404).json({ error: "Please sign in again." });

@@ -1,0 +1,42 @@
+/*
+  Base of the dark theme. Most dark colours are made automatically from the light
+  ones (scripts/postcss-dark-theme.mjs); this file holds the shared basics.
+  Brand tokens in dark mode:
+    page #1d1519 · card #2a1f25 · raised #33262d · line #4a3a40
+    text #e9ded6 · muted #c2b2aa · heading rose #e8c6cf · plum button #7a4a59 · gold #d8b67f
+*/
+:root{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --theme-page:#1d1519;--theme-card:#2a1f25;--theme-raised:#33262d;--theme-line:#4a3a40;
+  --theme-text:#e9ded6;--theme-muted:#c2b2aa;--theme-heading:#e8c6cf;--theme-plum:#7a4a59;--theme-gold:#d8b67f;
+}
+:root[data-theme="dark"],:root[data-theme="dark"] body{background:var(--theme-page);color:var(--theme-text)}
+
+/* Inputs, dropdowns and their options that use the browser's own colours */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{color-scheme:dark}
+:root[data-theme="dark"] option,:root[data-theme="dark"] optgroup{background:var(--theme-card);color:var(--theme-text)}
+:root[data-theme="dark"] ::placeholder{color:#a8968e;opacity:1}
+:root[data-theme="dark"] input:-webkit-autofill{-webkit-text-fill-color:var(--theme-text);box-shadow:0 0 0 1000px var(--theme-raised) inset}
+:root[data-theme="dark"] ::selection{background:#7a4a59;color:#fff}
+:root[data-theme="dark"] hr{border-color:var(--theme-line)}
+
+/* Photos and illustrations stay true to colour; only a touch softer at night */
+:root[data-theme="dark"] img:not([src$=".svg"]){filter:brightness(.92)}
+
+/* No colour fade while the whole page swaps theme */
+.theme-switching,.theme-switching *,.theme-switching *::before,.theme-switching *::after{transition:none!important}
+
+/* The Day/Night switch looks the same in every header, whatever the header styles around it */
+.hero-theme-toggle.hero-theme-toggle{width:auto;height:auto;margin-left:0}
+.hero-theme-toggle.hero-theme-toggle span{display:grid;padding:0;font-size:15px;font-weight:400;letter-spacing:0}
+.hero-theme-toggle.hero-theme-toggle:not(.is-night) .hero-theme-night,.hero-theme-toggle.hero-theme-toggle.is-night .hero-theme-day{background:transparent}
+.auth-tools,.journey-theme-slot{display:inline-flex;align-items:center;gap:10px}
+
+/* Hand fixes: faint decorative marks that are light-on-light in Day mode */
+:root[data-theme="dark"] .gs-faq-mark{color:#3a2b32}
+/* Small phones: the switch shows only the current mode's icon to save header space */
+@media(max-width:480px){
+  .hero-theme-toggle.hero-theme-toggle:not(.is-night) .hero-theme-night,.hero-theme-toggle.hero-theme-toggle.is-night .hero-theme-day{display:none}
+}

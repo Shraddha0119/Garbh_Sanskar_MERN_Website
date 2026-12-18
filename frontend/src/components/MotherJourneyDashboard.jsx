@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./journey-app.css";
 import ActivityArt, { TILE_INFO, activityKind } from "./ActivityArt.jsx";
 import { useI18n, LanguageSelect } from "../i18n";
+import { ThemeToggle } from "../theme";
 
 const DAY_MS = 86400000;
 const sameDay = (a, b) =>
@@ -260,6 +261,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
           </div>
           <div className="journey-app-status">
             <LanguageSelect compact />
+            <div className="journey-theme-slot"><ThemeToggle /></div>
             <button aria-label={t("Open profile menu")} onClick={() => setMenuOpen((open) => !open)}>♡</button>
             {menuOpen && (
               <div className="journey-profile-menu">
