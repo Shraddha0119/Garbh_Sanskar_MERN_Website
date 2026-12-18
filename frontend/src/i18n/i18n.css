@@ -41,3 +41,20 @@
   .site-header .nav-lang-mobile{height:40px;padding:0 12px;margin:0 6px 0 auto}
   .site-header .nav-lang-mobile .language-select-icon{display:none}
 }
+/* Mother dashboard (before the course starts): selector sits level with Log out */
+.dashboard-head .dashboard-actions{display:flex;align-items:stretch;gap:10px;flex-wrap:nowrap;flex:none}
+.dashboard-head .dashboard-actions .language-select select{height:100%;min-height:40px}
+@media (max-width:600px){
+  .dashboard-head:has(.dashboard-actions){flex-wrap:wrap;height:auto}
+  .dashboard-head .dashboard-actions{width:100%}
+  .dashboard-head .dashboard-actions .language-select{flex:1}
+  .dashboard-head .dashboard-actions .language-select select{width:100%}
+}
+/* Admin top bar: same size and shape as the Refresh button */
+.admin-shell .admin-top .language-select select{width:auto;height:40px;min-height:40px;margin:0;padding:0 34px 0 36px;border:1px solid var(--line);border-radius:10px;background-color:#fff;background-position:right 13px center;font-size:13px;line-height:38px}
+.admin-shell .admin-top .language-select-icon{left:13px}
+/* Forms give every label a bottom margin; the selector is a label, so clear it in the headers */
+.dashboard-head .language-select,.admin-top .language-select,.journey-app-status .language-select{margin:0}
+.dashboard-head .dashboard-actions{align-items:center}
+.dashboard-head .dashboard-actions .language-select select{height:42px;min-height:42px}
+.dashboard-head .dashboard-actions>.outline{display:inline-flex;align-items:center;height:42px;padding:0 18px}
