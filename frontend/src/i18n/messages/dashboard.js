@@ -159,4 +159,7 @@ export default {
   'Educational Videos': ['शैक्षिक वीडियो', 'शैक्षणिक व्हिडिओ'],
   'Brain Activities': ['बुद्धि गतिविधियाँ', 'बुद्धी उपक्रम'],
   'Reflection & Journaling': ['चिंतन और डायरी लेखन', 'चिंतन आणि डायरी लेखन'],
+  // Classes grouped by month on phones
+  'Weeks {from}–{to}': ['सप्ताह {from}–{to}', 'आठवडे {from}–{to}'],
+  '{done} of {total} watched': ['{total} में से {done} देखी', '{total} पैकी {done} पाहिले'],
 };

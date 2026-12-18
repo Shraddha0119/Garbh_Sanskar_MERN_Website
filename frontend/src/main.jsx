@@ -28,6 +28,7 @@ import OfferingsBloom from './components/OfferingsBloom';
 import FaqChips from './components/FaqChips';
 import TestimonialRibbons from './components/TestimonialRibbons';
 import SiteFooter from './components/SiteFooter';
+import './mobile.css';
 const API=import.meta.env.VITE_API_URL||'http://localhost:5000/api';
 /* A live site built without VITE_API_URL would send logins to the visitor's own computer, so say that plainly instead of a vague network error. */
 const apiMisconfigured=import.meta.env.PROD&&/\/\/(localhost|127\.0\.0\.1)[:/]/.test(API)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./journey-app.css";
 import ActivityArt, { TILE_INFO, activityKind } from "./ActivityArt.jsx";
 import { useI18n, LanguageSelect } from "../i18n";
@@ -53,6 +53,8 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   const [justCompleted, setJustCompleted] = useState(null);
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openClassMonths, setOpenClassMonths] = useState(() => new Set([Math.ceil((currentWeek || 1) / 4)]));
+  const toggleClassMonth = (month) => setOpenClassMonths((open) => { const next = new Set(open); if (next.has(month)) next.delete(month); else next.add(month); return next; });
   const [showOnboarding, setShowOnboarding] = useState(() => !previewMode && localStorage.getItem(onboardingKey) !== "1");
 
   // The journey starts on the Monday of the enrolment week, so course day 1 is always Monday.
@@ -248,6 +250,22 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   const tomorrowPlan = WEEKDAY_PLAN[((selectedActivity?.day || selectedDay) % 7) + 1];
   const selectedVideo = selectedActivity && youtubeLink(selectedActivity);
 
+  // On phones the history calendar scrolls sideways: open it at today instead of week 1.
+  useEffect(() => {
+    if (tab !== "history") return;
+    const today = document.querySelector(".journey-heatmap i.today");
+    const box = today?.closest(".journey-heatmap-scroll");
+    if (today && box && box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, today.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft - box.clientWidth / 2);
+  }, [tab]);
+
+  const classMonths = releasedLessons.reduce((months, lesson) => {
+    const month = Math.ceil(lesson.week / 4);
+    const group = months.find((item) => item.month === month);
+    if (group) group.lessons.push(lesson);
+    else months.push({ month, lessons: [lesson] });
+    return months;
+  }, []);
+
   return (
     <div className="journey-app-shell">
       <main className="journey-app">
@@ -260,7 +278,8 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
             </div>
           </div>
           <div className="journey-app-status">
-            <LanguageSelect compact />
+            <LanguageSelect compact className="journey-lang-full" />
+            <LanguageSelect mini className="journey-lang-mini" />
             <div className="journey-theme-slot"><ThemeToggle /></div>
             <button aria-label={t("Open profile menu")} onClick={() => setMenuOpen((open) => !open)}>♡</button>
             {menuOpen && (
@@ -434,22 +453,37 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
               <span>{t("{n} available", { n: releasedLessons.length })}</span>
             </div>
             <div className="journey-class-list">
-              {releasedLessons.length ? releasedLessons.map((lesson) => (
-                <article className={lesson.week === currentWeek ? "current" : ""} key={lesson._id}>
-                  <div className="journey-class-number">{String(lesson.week).padStart(2, "0")}</div>
-                  <div>
-                    <small>{t("WEEK {n}", { n: lesson.week })}</small>
-                    <h2>{tc(lesson, "title")}</h2>
-                    <p>{tc(lesson, "description") || t("Your guided weekly Garbh Sanskar class.")}</p>
-                  </div>
-                  <div className="journey-class-actions">
-                    <button onClick={() => onMedia(lesson, "video", "file")}>▷ {t("Watch class")}</button>
-                    <button className="secondary" onClick={() => onVideoComplete(lesson)}>
-                      {t(videoDone(lesson._id) ? "✓ Completed" : "Mark complete")}
+              {releasedLessons.length ? classMonths.map(({ month, lessons }) => {
+                const open = openClassMonths.has(month);
+                const watched = lessons.filter((lesson) => videoDone(lesson._id)).length;
+                return (
+                  <section className={"journey-class-month" + (open ? " is-open" : "")} key={month}>
+                    <button type="button" className="journey-class-month-toggle" aria-expanded={open} onClick={() => toggleClassMonth(month)}>
+                      <strong>{t("Month {n}", { n: month })} · {t("Weeks {from}–{to}", { from: lessons[0].week, to: lessons[lessons.length - 1].week })}</strong>
+                      <small>{t("{done} of {total} watched", { done: watched, total: lessons.length })}</small>
+                      <span aria-hidden="true">⌄</span>
                     </button>
-                  </div>
-                </article>
-              )) : <p>{t("No classes are available yet.")}</p>}
+                    <div className="journey-class-month-list">
+                      {lessons.map((lesson) => (
+                        <article className={lesson.week === currentWeek ? "current" : ""} key={lesson._id}>
+                          <div className="journey-class-number">{String(lesson.week).padStart(2, "0")}</div>
+                          <div>
+                            <small>{t("WEEK {n}", { n: lesson.week })}</small>
+                            <h2>{tc(lesson, "title")}</h2>
+                            <p>{tc(lesson, "description") || t("Your guided weekly Garbh Sanskar class.")}</p>
+                          </div>
+                          <div className="journey-class-actions">
+                            <button onClick={() => onMedia(lesson, "video", "file")}>▷ {t("Watch class")}</button>
+                            <button className="secondary" onClick={() => onVideoComplete(lesson)}>
+                              {t(videoDone(lesson._id) ? "✓ Completed" : "Mark complete")}
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }) : <p>{t("No classes are available yet.")}</p>}
             </div>
           </section>
         )}
@@ -542,11 +576,10 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
         )}
 
         <nav className="journey-bottom-nav" aria-label={t("Journey navigation")}>
-          <button onClick={() => openTab("activities")}><span>▤</span><small>{t("Learn")}</small></button>
-          <button className={tab === "classes" ? "active" : ""} onClick={() => openTab("classes")}><span>▣</span><small>{t("Programme")}</small></button>
-          <button className={tab === "activities" ? "active" : ""} onClick={() => openTab("activities")}><span>♡</span><small>{t("My Journey")}</small></button>
-          <button onClick={() => openTab("classes")}><span>▷</span><small>{t("Classes")}</small></button>
-          <button className={tab === "history" || tab === "support" ? "active" : ""} onClick={() => openTab("history")}><span>⌘</span><small>{t("More")}</small></button>
+          <button className={tab === "activities" ? "active" : ""} aria-current={tab === "activities" ? "page" : undefined} onClick={() => openTab("activities")}><span aria-hidden="true">♡</span><small>{t("Today")}</small></button>
+          <button className={tab === "classes" ? "active" : ""} aria-current={tab === "classes" ? "page" : undefined} onClick={() => openTab("classes")}><span aria-hidden="true">▷</span><small>{t("Classes")}</small></button>
+          <button className={tab === "history" ? "active" : ""} aria-current={tab === "history" ? "page" : undefined} onClick={() => openTab("history")}><span aria-hidden="true">▤</span><small>{t("History")}</small></button>
+          <button className={tab === "support" ? "active" : ""} aria-current={tab === "support" ? "page" : undefined} onClick={() => openTab("support")}><span aria-hidden="true">✆</span><small>{t("Support")}</small></button>
         </nav>
       </main>
 

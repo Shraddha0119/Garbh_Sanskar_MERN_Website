@@ -1,0 +1,171 @@
+/*
+  Mobile and tablet layout fixes, loaded last so they win over the page styles.
+  Breakpoints used across the site: 900px (tablet / admin drawer), 800px (mother
+  dashboard phone layout), 640px (admin phone), 560px and 420px (small phones).
+  Colours here are themed for Night mode automatically, like every other stylesheet.
+*/
+
+/* ---------- Global ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* A safety net: nothing on a phone should make the whole page slide sideways. */
+html, body { overflow-x: clip; }
+@media (max-width: 900px) {
+  img, video, iframe { max-width: 100%; }
+  /* Long words (emails, Hindi/Marathi compounds) wrap instead of pushing the layout wider. */
+  h1, h2, h3, p, strong, small, label { overflow-wrap: break-word; }
+}
+
+/* ---------- Login / Sign up ---------- */
+.back-home-arrow { font-size: 16px; line-height: 1; }
+@media (max-width: 850px) {
+  .auth-visual-inner { padding-right: 150px; }
+  .back-home { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; top: 4px; max-width: 140px; text-align: right; line-height: 1.25; }
+}
+@media (max-width: 420px) {
+  /* Small phones: "Back" becomes a round arrow button so it never runs into the logo. The words stay for screen readers. */
+  .auth-visual-inner { padding-right: 64px; }
+  .back-home { width: 44px; height: 44px; justify-content: center; padding: 0; border: 1px solid rgba(197, 161, 107, .55); border-radius: 50%; background: rgba(255, 255, 255, .7); }
+  .back-home-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .auth-brand span { font-size: 11px; letter-spacing: .12em; }
+}
+
+/* ---------- Landing page ---------- */
+@media (max-width: 560px) {
+  /* Service flower: a little larger so the words inside the petals are readable. */
+  .gs-fpetal h3 { font-size: 13.5px; }
+  .gs-fpetal p { font-size: 11.5px; line-height: 1.35; }
+  /* Footer links and contact consent: comfortable to tap. */
+  .gs-ft-col { gap: 0; }
+  .gs-ft-col > a { padding: 8px 0; }
+  .gs-ft-legal a { display: inline-block; padding: 8px 0; }
+  #contact .contact-consent input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+}
+@media (max-width: 560px) {
+  /* Even rhythm between sections on phones (about 56px), instead of large empty gaps. */
+  .home-hero .home-hero-grid { padding-bottom: 28px; }
+  .doctor-intro.doctor-intro-v2 { padding-top: 8px; padding-bottom: 48px; }
+  .about-profile.about-heart { padding-top: 44px; }
+  .journey-bloom { padding-bottom: 48px; }
+  .gs-offer, .gs-faq { padding-top: 56px; padding-bottom: 52px; }
+  #contact.home-contact { padding-top: 56px; padding-bottom: 56px; }
+  /* Contact: a shorter photo so the form starts sooner, and a full-width button. */
+  .contact-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 22%; }
+  .contact-profile-form .home-button { width: 100%; min-height: 52px; justify-content: center; }
+  .contact-profile-form input, .contact-profile-form select, .contact-profile-form textarea { font-size: 16px; }
+}
+@media (min-width: 375px) and (max-width: 560px) {
+  .gs-offer { --s: 160px; --c: 88px; --core: 80px; }
+}
+
+/* ---------- Mother dashboard ---------- */
+.journey-lang-mini { display: none; }
+@media (max-width: 800px) {
+  /* Header: logo + title on the left, language / theme / menu on the right, always inside the screen. */
+  .journey-app-header { gap: 10px; padding: 12px 14px; }
+  .journey-app-header > div:first-child { min-width: 0; gap: 10px; }
+  .journey-app-header > div:first-child small { display: none; }
+  .journey-app-header > div:first-child strong { margin: 0; white-space: nowrap; }
+  .journey-app-status { gap: 8px; flex: none; }
+  .journey-app-status > .journey-lang-full { display: none; }
+  .journey-app-status > .journey-lang-mini { display: inline-flex; height: 44px; }
+  .journey-app-status > .journey-lang-mini .language-select-current { display: inline; padding: 0; background: none; color: #633b46; font-size: 13px; }
+  .journey-app-status > button { width: 44px; height: 44px; }
+  .journey-theme-slot .hero-theme-toggle { width: 44px; height: 44px; }
+
+  /* One navigation only: the bottom bar (same four sections as the desktop tabs). */
+  .journey-app .journey-primary-tabs { display: none; }
+  .journey-app { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .journey-bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .journey-bottom-nav button { min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; }
+  .journey-bottom-nav span { font-size: 18px; line-height: 1; }
+  .journey-bottom-nav small { margin-top: 2px; font-size: 12px; font-weight: 600; }
+  .journey-bottom-nav button.active { background: #F4E7E9; }
+  .journey-bottom-nav button.active span { width: auto; height: auto; margin: 0; border: 0; background: none; color: var(--journey-red); box-shadow: none; }
+  .journey-bottom-nav button.active small { font-weight: 800; }
+
+  /* Classes: grouped by month; the current month starts open. */
+  .journey-class-list { gap: 10px; }
+  .journey-class-month { border: 1px solid var(--journey-line); border-radius: 18px; background: #fff; overflow: hidden; }
+  .journey-class-month.is-open { border-color: #e2c9b5; }
+  .journey-class-month-toggle { width: 100%; min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: center; gap: 10px; padding: 10px 14px; border: 0; background: transparent; color: var(--journey-ink); text-align: left; }
+  .journey-class-month.is-open .journey-class-month-toggle { background: #FBF1EC; }
+  .journey-class-month-toggle strong { font-size: 15px; color: var(--journey-red); }
+  .journey-class-month-toggle small { font-size: 12px; color: var(--journey-muted); font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+  .journey-class-month-toggle span { font-size: 16px; color: var(--journey-red); transition: transform .25s; }
+  .journey-class-month.is-open .journey-class-month-toggle span { transform: rotate(180deg); }
+  .journey-class-month-list { display: none; gap: 10px; padding: 10px; }
+  .journey-class-month.is-open .journey-class-month-list { display: grid; }
+  .journey-class-list article { grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 10px 12px; padding: 14px; border-radius: 16px; }
+  .journey-class-number { width: 40px; height: 40px; border-radius: 12px; font-size: 17px; }
+  .journey-class-list small { font-size: 11px; }
+  .journey-class-list h2 { font-size: 18px; line-height: 1.25; }
+  .journey-class-list p { font-size: 13.5px; line-height: 1.5; }
+  .journey-class-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .journey-class-actions button { min-height: 44px; padding: 8px 10px; font-size: 13.5px; }
+  .journey-modal-actions button, .journey-modal-actions a { min-height: 48px; font-size: 14px; }
+
+  /* History calendar: bigger squares, swipe sideways, opens at today. */
+  .journey-heatmap-scroll { position: relative; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .journey-heatmap { gap: 4px; }
+  .journey-heatmap-week { scroll-snap-align: start; }
+  .journey-heatmap-days, .journey-heatmap-week { grid-template-rows: 18px repeat(7, 20px); gap: 4px; }
+  .journey-heatmap i { width: 20px; height: 20px; border-radius: 5px; }
+  .journey-heatmap-days span, .journey-heatmap-week small { line-height: 20px; font-size: 11px; }
+  .journey-heatmap-week small { line-height: 18px; }
+  .journey-heatmap-legend { font-size: 12px; }
+}
+@media (min-width: 801px) {
+  /* Desktop keeps one continuous list of classes, exactly as before. */
+  .journey-class-month-toggle { display: none; }
+  .journey-class-month-list { display: grid; gap: 12px; }
+  .journey-class-month + .journey-class-month { margin-top: 12px; }
+}
+
+/* ---------- Admin panel ---------- */
+@media (max-width: 640px) {
+  /* Top bar on two lines: menu, page title and profile on top; language, Night mode and Refresh below. */
+  .admin-shell .admin-top {
+    height: auto;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    grid-template-areas: "menu title title user" "lang lang theme refresh";
+    gap: 8px 10px;
+    padding: 8px 12px 10px;
+  }
+  .admin-shell .admin-top .admin-menu-btn { grid-area: menu; width: 44px; height: 44px; }
+  .admin-shell .admin-top .admin-title { grid-area: title; margin: 0; font-size: 19px; }
+  .admin-shell .admin-top .admin-user { grid-area: user; justify-self: end; }
+  .admin-shell .admin-top .admin-user > span { width: 40px; height: 40px; }
+  .admin-shell .admin-top .admin-language { grid-area: lang; margin: 0; min-width: 0; }
+  .admin-shell .admin-top .admin-language select { width: 100%; height: 44px; }
+  .admin-shell .admin-top .admin-theme { grid-area: theme; }
+  .admin-shell .admin-top .admin-refresh { grid-area: refresh; width: 44px; height: 44px; }
+
+  /* Home: week numbers big enough for a finger. */
+  .admin-shell .admin-week-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .admin-shell .admin-week-cell { min-height: 42px; font-size: 14px; }
+
+  .admin-shell .content-manager { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell .content-manager > * { min-width: 0; }
+
+  /* Course content › Choose a week: months become cards you swipe through, four big week buttons each. */
+  .admin-shell .content-week-picker .admin-week-grid-wrap { margin: 0 -16px; }
+  .admin-shell .content-week-picker .admin-week-grid {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 16px 10px;
+    scrollbar-width: none;
+  }
+  .admin-shell .content-week-picker .admin-week-grid::-webkit-scrollbar { display: none; }
+  .admin-shell .content-week-picker .admin-month { flex: 0 0 min(260px, 78%); scroll-snap-align: start; padding: 12px; }
+  .admin-shell .content-week-picker .admin-month-head strong { font-size: 15px; }
+  .admin-shell .content-week-picker .admin-month-weeks { gap: 8px; }
+  .admin-shell .content-week-picker .admin-month-weeks button { min-height: 48px; font-size: 14px; letter-spacing: 0; padding: 0; }
+  .admin-shell .content-tabs, .admin-shell .admin-tabs { scrollbar-width: none; }
+
+  /* Forms and dialogs fill the width; inputs do not trigger iPhone zoom. */
+  .admin-shell input, .admin-shell select, .admin-shell textarea { font-size: 16px; max-width: 100%; }
+  .admin-shell .admin-modal, .admin-shell [role="dialog"] > * { max-width: calc(100vw - 24px); }
+}
