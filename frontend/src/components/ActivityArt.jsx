@@ -52,17 +52,17 @@ const KINDS = [
 ];
 
 export const TILE_INFO = {
-  samvad: { label: "गर्भसंवाद", verb: "Practice" },
-  art: { label: "प्रवृत्ति", verb: "Create" },
-  story: { label: "जीवन चरित्र", verb: "Begin" },
-  shlok: { label: "श्लोक", verb: "Recite" },
-  video: { label: "वीडियो", verb: "Watch" },
-  brain: { label: "कोडे · Brain", verb: "Solve" },
-  satsang: { label: "गर्भसत्संग", verb: "Listen" },
-  prayer: { label: "प्रार्थना", verb: "Pray" },
-  yoga: { label: "योग-प्राणायाम", verb: "Practice" },
-  food: { label: "आहार", verb: "Follow" },
-  letter: { label: "मार्गदर्शन", verb: "Read" },
+  samvad: { label: "Garbh Samvad", verb: "Practice" },
+  art: { label: "Creative activity", verb: "Create" },
+  story: { label: "Life story", verb: "Begin" },
+  shlok: { label: "Shlok", verb: "Recite" },
+  video: { label: "Video", verb: "Watch" },
+  brain: { label: "Brain puzzle", verb: "Solve" },
+  satsang: { label: "Garbh Satsang", verb: "Listen" },
+  prayer: { label: "Prayer", verb: "Pray" },
+  yoga: { label: "Yoga & Pranayama", verb: "Practice" },
+  food: { label: "Aahar", verb: "Follow" },
+  letter: { label: "Guidance", verb: "Read" },
 };
 
 export const activityKind = (activity) => {

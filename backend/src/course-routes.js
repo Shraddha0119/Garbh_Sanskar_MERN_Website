@@ -15,6 +15,14 @@ const {
   AnnouncementReceipt,
 } = require("./course-models");
 const { User, Notification } = require("./models");
+const {
+  cleanTranslations,
+  mergeTranslations,
+  COURSE_FIELDS,
+  ACTIVITY_FIELDS,
+  CATEGORY_FIELDS,
+  ANNOUNCEMENT_FIELDS,
+} = require("./translations");
 // Course days follow real weekdays: day 1 = Monday, day 7 = Sunday (India time).
 // The journey starts on the Monday of the week the mother enrolled.
 const IST_OFFSET = 330 * 60000;
@@ -39,6 +47,10 @@ const courseInput = (b) => ({
   durationWeeks: b.durationWeeks,
   videoCount: b.videoCount || 0,
   published: b.published === true,
+  // Only replace stored translations when the form sent them.
+  ...(b.translations !== undefined
+    ? { translations: cleanTranslations(b.translations, COURSE_FIELDS) }
+    : {}),
 });
 const validEmail = (v) =>
   typeof v === "string" &&
@@ -369,14 +381,14 @@ module.exports = function ({ auth, admin }) {
     access,
     wrap(async (req, res) => {
       const course = await Course.findById(req.params.courseId).select(
-        "title description durationWeeks videoCount",
+        "title description durationWeeks videoCount translations",
       );
       if (!course) return res.status(404).json({ error: "Course not found." });
       const lessons = await Lesson.find({ course: course._id, published: true })
         .select(
           "-videoFile -video.captionsFile -video.thumbnailFile -resources.file -activities.resource.file",
         )
-        .populate("activities.category", "name")
+        .populate("activities.category", "name translations")
         .sort({ week: 1 })
         .lean();
       const [progress, videoProgress, purchase, announcements, announcementReceipts] =
@@ -690,7 +702,7 @@ module.exports = function ({ auth, admin }) {
           .select(
             "+videoFile +video.captionsFile +video.thumbnailFile +resources.file +activities.resource.file",
           )
-          .populate("activities.category", "name")
+          .populate("activities.category", "name translations")
           .sort({ week: 1 })
           .lean(),
       }),
@@ -717,6 +729,7 @@ module.exports = function ({ auth, admin }) {
         resources = [],
         activities = [],
         published = false,
+        translations,
       } = req.body;
       if (
         (videoFile && !fileKey(videoFile)) ||
@@ -737,9 +750,21 @@ module.exports = function ({ auth, admin }) {
         description,
         videoFile,
         resources,
-        activities,
+        activities: activities.map((a) =>
+          a && a.translations !== undefined
+            ? { ...a, translations: cleanTranslations(a.translations, ACTIVITY_FIELDS) }
+            : a,
+        ),
         published: published === true,
       });
+      if (translations !== undefined) {
+        lesson.translations = mergeTranslations(
+          lesson.translations,
+          cleanTranslations(translations, { title: "text", description: "text" }),
+          ["title", "description"],
+        );
+        lesson.markModified("translations");
+      }
       await lesson.save();
       res.json({ lesson });
     }),
@@ -848,7 +873,7 @@ module.exports = function ({ auth, admin }) {
     auth,
     admin,
     wrap(async (req, res) => {
-      const { name, description = "", enabled = true } = req.body;
+      const { name, description = "", enabled = true, translations } = req.body;
       if (typeof name !== "string" || !name.trim() || name.length > 100)
         return res.status(400).json({ error: "Enter a valid category name." });
       res.status(201).json({
@@ -856,6 +881,7 @@ module.exports = function ({ auth, admin }) {
           name: name.trim(),
           description,
           enabled: enabled === true,
+          translations: cleanTranslations(translations, CATEGORY_FIELDS),
         }),
       });
     }),
@@ -872,6 +898,9 @@ module.exports = function ({ auth, admin }) {
             name: req.body.name,
             description: req.body.description || "",
             enabled: req.body.enabled === true,
+            ...(req.body.translations !== undefined
+              ? { translations: cleanTranslations(req.body.translations, CATEGORY_FIELDS) }
+              : {}),
           },
         },
         { new: true, runValidators: true },
@@ -933,6 +962,7 @@ module.exports = function ({ auth, admin }) {
         reviewStatus = "pending",
         releaseDate,
         published,
+        translations,
       } = req.body;
       if (
         [videoFile, captionsFile, thumbnailFile].some(
@@ -953,6 +983,15 @@ module.exports = function ({ auth, admin }) {
         reviewStatus,
       };
       if (typeof description === "string") lesson.description = description;
+      if (translations !== undefined) {
+        // The lesson title is set in Courses, so this form keeps its translation.
+        lesson.translations = mergeTranslations(
+          lesson.translations,
+          cleanTranslations(translations, { description: "text", videoTitle: "text", objectives: "list" }),
+          ["description", "videoTitle", "objectives"],
+        );
+        lesson.markModified("translations");
+      }
       if (releaseDate) lesson.releaseDate = new Date(releaseDate);
       if (typeof published === "boolean") lesson.published = published;
       await lesson.save();
@@ -990,6 +1029,7 @@ module.exports = function ({ auth, admin }) {
         });
       lesson.activities.push({
         ...a,
+        translations: cleanTranslations(a.translations, ACTIVITY_FIELDS),
         day: Number(a.day),
         title: a.title.trim(),
         order:
@@ -1023,7 +1063,11 @@ module.exports = function ({ auth, admin }) {
         });
       if (req.body.resource?.file && !fileKey(req.body.resource.file))
         return res.status(400).json({ error: "Invalid resource filename." });
-      activity.set(req.body);
+      activity.set(
+        req.body.translations !== undefined
+          ? { ...req.body, translations: cleanTranslations(req.body.translations, ACTIVITY_FIELDS) }
+          : req.body,
+      );
       await lesson.save();
       res.json({ activity });
     }),
@@ -1058,6 +1102,7 @@ module.exports = function ({ auth, admin }) {
         published: req.body.published !== false,
         startsAt: req.body.startsAt || new Date(),
         endsAt: req.body.endsAt || undefined,
+        translations: cleanTranslations(req.body.translations, ANNOUNCEMENT_FIELDS),
       });
       res.status(201).json({ announcement });
     }),

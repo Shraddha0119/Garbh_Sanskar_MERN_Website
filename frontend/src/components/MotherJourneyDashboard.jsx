@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./journey-app.css";
 import ActivityArt, { TILE_INFO, activityKind } from "./ActivityArt.jsx";
+import { useI18n, LanguageSelect } from "../i18n";
 
 const DAY_MS = 86400000;
 const sameDay = (a, b) =>
@@ -9,13 +10,13 @@ const sameDay = (a, b) =>
 // Weekly sequence from the Garbh Sanskar diary: day 1 = Monday ... day 7 = Sunday.
 const WEEKDAY_PLAN = [
   null,
-  { name: "Monday", theme: "गर्भसंवाद · Garbh Samvad" },
-  { name: "Tuesday", theme: "RF · Right-brain activity" },
-  { name: "Wednesday", theme: "जीवन चरित्र · Story" },
-  { name: "Thursday", theme: "श्लोक · Video" },
-  { name: "Friday", theme: "LF · Left-brain activity" },
-  { name: "Saturday", theme: "गर्भसत्संग · Lecture" },
-  { name: "Sunday", theme: "प्रार्थना · Prarthana" },
+  { name: "Monday", short: "Mon", theme: "Garbh Samvad" },
+  { name: "Tuesday", short: "Tue", theme: "Right-brain activity" },
+  { name: "Wednesday", short: "Wed", theme: "Life story" },
+  { name: "Thursday", short: "Thu", theme: "Shlok video" },
+  { name: "Friday", short: "Fri", theme: "Left-brain activity" },
+  { name: "Saturday", short: "Sat", theme: "Garbh Satsang lecture" },
+  { name: "Sunday", short: "Sun", theme: "Prarthana (prayer)" },
 ];
 
 // Daily information from the diary (baby's message, yoga, aahar). Shown every day, not counted as tasks.
@@ -34,6 +35,7 @@ const youtubeLink = (activity) => {
 };
 
 export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVideoComplete, onDismissAnnouncement = () => {}, onReadAnnouncement = () => {}, previewMode = false }) {
+  const { t, tc, formatDate } = useI18n();
   const {
     enrollment,
     currentWeek,
@@ -116,7 +118,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   const due = data.expectedDeliveryDate ? new Date(data.expectedDeliveryDate) : null;
   const pregnancyDays = lmp && !Number.isNaN(lmp.getTime()) ? Math.floor((selectedDate - lmp) / DAY_MS) : null;
   const pregnancyWeek = pregnancyDays !== null && pregnancyDays >= 0 ? Math.floor(pregnancyDays / 7) : null;
-  const trimester = pregnancyWeek === null ? null : pregnancyWeek < 14 ? "1st" : pregnancyWeek < 28 ? "2nd" : "3rd";
+  const trimester = pregnancyWeek === null ? null : pregnancyWeek < 14 ? "1st trimester" : pregnancyWeek < 28 ? "2nd trimester" : "3rd trimester";
   const daysToGo = due && !Number.isNaN(due.getTime()) ? Math.max(0, Math.ceil((due - selectedDate) / DAY_MS)) : null;
 
   // Today's hero always follows the real date, whatever week the mother is browsing.
@@ -159,11 +161,11 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   const completions = [
     ...progress.filter(completed).map((item) => {
       const found = activityById.get(String(item.activity));
-      return { at: new Date(item.completedAt), title: found?.activity?.title || "Activity", kind: found ? (isInfo(found.activity) ? activityKind(found.activity) : tileKind(found.activity)) : "samvad", type: found && isInfo(found.activity) ? "Daily reading" : "Activity" };
+      return { at: new Date(item.completedAt), title: (found && tc(found.activity, "title")) || t("Activity"), kind: found ? (isInfo(found.activity) ? activityKind(found.activity) : tileKind(found.activity)) : "samvad", type: found && isInfo(found.activity) ? "Daily reading" : "Activity" };
     }),
     ...videoProgress.filter(completed).map((item) => ({
       at: new Date(item.completedAt),
-      title: lessonById.get(String(item.lesson))?.title || "Weekly class",
+      title: tc(lessonById.get(String(item.lesson)), "title") || t("Weekly class"),
       kind: "video",
       type: "Class",
     })),
@@ -252,134 +254,135 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
           <div>
             <span className="journey-app-mark">♡</span>
             <div>
-              <small>MY GARBH SANSKAR</small>
-              <strong>My Journey</strong>
+              <small>{t("MY GARBH SANSKAR")}</small>
+              <strong>{t("My Journey")}</strong>
             </div>
           </div>
           <div className="journey-app-status">
-            <button aria-label="Open profile menu" onClick={() => setMenuOpen((open) => !open)}>♡</button>
+            <LanguageSelect compact />
+            <button aria-label={t("Open profile menu")} onClick={() => setMenuOpen((open) => !open)}>♡</button>
             {menuOpen && (
               <div className="journey-profile-menu">
-                <a href="/">Website home</a>
+                <a href="/">{t("Website home")}</a>
                 <button onClick={() => {
                   sessionStorage.removeItem("token");
                   localStorage.removeItem("token");
                   window.location.assign("/");
-                }}>Log out</button>
+                }}>{t("Log out")}</button>
               </div>
             )}
           </div>
         </header>
 
         {announcements.length > 0 && (
-          <aside className={`journey-announcement ${announcements[0].priority || "normal"}`} aria-label="Latest centre announcement">
+          <aside className={`journey-announcement ${announcements[0].priority || "normal"}`} aria-label={t("Latest centre announcement")}>
             <span>✦</span>
             <div>
-              <small>{announcements[0].priority === "urgent" ? "URGENT CARE TEAM UPDATE" : announcements[0].priority === "important" ? "IMPORTANT UPDATE" : "MESSAGE FROM YOUR CARE TEAM"}</small>
-              <strong>{announcements[0].message}</strong>
+              <small>{t(announcements[0].priority === "urgent" ? "URGENT CARE TEAM UPDATE" : announcements[0].priority === "important" ? "IMPORTANT UPDATE" : "MESSAGE FROM YOUR CARE TEAM")}</small>
+              <strong>{tc(announcements[0], "message")}</strong>
             </div>
             {!previewMode && <div className="announcement-actions">
-              {!announcements[0].readAt && <button onClick={() => onReadAnnouncement(announcements[0])}>Mark read</button>}
-              <button aria-label="Dismiss announcement" onClick={() => onDismissAnnouncement(announcements[0])}>×</button>
+              {!announcements[0].readAt && <button onClick={() => onReadAnnouncement(announcements[0])}>{t("Mark read")}</button>}
+              <button aria-label={t("Dismiss announcement")} onClick={() => onDismissAnnouncement(announcements[0])}>×</button>
             </div>}
           </aside>
         )}
 
         <section className="journey-greeting">
           <div>
-            <h1>{greeting} <span aria-hidden="true">🌸</span></h1>
-            <p>{daysToGo !== null ? `${daysToGo} days until you meet your baby` : "One gentle step every day"}</p>
+            <h1>{t(greeting)} <span aria-hidden="true">🌸</span></h1>
+            <p>{daysToGo !== null ? t("{n} days until you meet your baby", { n: daysToGo }) : t("One gentle step every day")}</p>
           </div>
           {pregnancyWeek !== null && pregnancyWeek <= 42 && (
             <div className="journey-preg-chip">
-              <strong>Week {pregnancyWeek}</strong>
-              <small>{trimester} trimester</small>
+              <strong>{t("Week {n}", { n: pregnancyWeek })}</strong>
+              <small>{t(trimester)}</small>
             </div>
           )}
         </section>
 
-        <nav className="journey-primary-tabs" aria-label="Dashboard sections">
+        <nav className="journey-primary-tabs" aria-label={t("Dashboard sections")}>
           <button className={tab === "activities" ? "active" : ""} onClick={() => openTab("activities")}>
-            <strong>Today</strong>
+            <strong>{t("Today")}</strong>
           </button>
           <button className={tab === "classes" ? "active" : ""} onClick={() => openTab("classes")}>
-            <strong>Classes</strong>
+            <strong>{t("Classes")}</strong>
           </button>
           <button className={tab === "history" ? "active" : ""} onClick={() => openTab("history")}>
-            <strong>History</strong>
+            <strong>{t("History")}</strong>
           </button>
           <button className={tab === "support" ? "active" : ""} onClick={() => openTab("support")}>
-            <strong>Support</strong>
+            <strong>{t("Support")}</strong>
           </button>
         </nav>
 
         {tab === "activities" && (
           <section className="journey-content">
-            <section className={`journey-hero${heroDone ? " is-done" : ""}`} aria-label="Today's activity">
+            <section className={`journey-hero${heroDone ? " is-done" : ""}`} aria-label={t("Today's activity")}>
               <div className="journey-hero-art">
                 <ActivityArt kind={heroActivity ? tileKind(heroActivity) : "samvad"} />
               </div>
               <div className="journey-hero-copy">
-                <small>{heroPlan.name.toUpperCase()} · TODAY’S ACTIVITY</small>
-                <h2>{heroActivity ? heroActivity.title : "A gentle day for you"}</h2>
-                <p>{heroDone ? `Completed. Tomorrow: ${WEEKDAY_PLAN[(heroDay % 7) + 1].theme}.` : heroActivity?.description || "Your care team is preparing today’s activity."}</p>
+                <small>{t(heroPlan.name).toUpperCase()} · {t("TODAY’S ACTIVITY")}</small>
+                <h2>{heroActivity ? tc(heroActivity, "title") : t("A gentle day for you")}</h2>
+                <p>{heroDone ? t("Completed. Tomorrow: {theme}.", { theme: t(WEEKDAY_PLAN[(heroDay % 7) + 1].theme) }) : tc(heroActivity, "description") || t("Your care team is preparing today’s activity.")}</p>
                 <div className="journey-hero-meta">
-                  <span>{heroPlan.theme}</span>
-                  {heroActivity && <span>◷ {heroActivity.durationMinutes || 5} min</span>}
+                  <span>{t(heroPlan.theme)}</span>
+                  {heroActivity && <span>◷ {t("{n} min", { n: heroActivity.durationMinutes || 5 })}</span>}
                 </div>
                 {heroActivity && (
                   <button onClick={() => openActivity(heroActivity, heroLesson)}>
-                    {heroDone ? "✓ Completed · View again" : activityInProgress(heroActivity._id) ? "Continue today’s activity →" : "Let’s start today’s activity →"}
+                    {t(heroDone ? "✓ Completed · View again" : activityInProgress(heroActivity._id) ? "Continue today’s activity →" : "Let’s start today’s activity →")}
                   </button>
                 )}
               </div>
               <div className="journey-hero-stats">
                 <div className="today-focus-progress" style={{ "--progress": `${weeklyPercent * 3.6}deg` }}>
-                  <span>{weeklyCompleted}/{lessonActivities.length || 7}</span><small>this week</small>
+                  <span>{weeklyCompleted}/{lessonActivities.length || 7}</span><small>{t("this week")}</small>
                 </div>
-                <p><strong>{journeyDone}</strong> of 252 done<br />{streak ? `${streak}-day streak` : "Start your streak today"}</p>
+                <p>{t("{done} of {total} done", { done: journeyDone, total: 252 })}<br />{streak ? t("{n}-day streak", { n: streak }) : t("Start your streak today")}</p>
               </div>
             </section>
 
             {heroInfo.length > 0 && (
-              <section className="journey-for-today" aria-label="Today's information">
-                <div className="journey-section-title"><h3>For today</h3><small>From your Garbh Sanskar diary</small></div>
+              <section className="journey-for-today" aria-label={t("Today's information")}>
+                <div className="journey-section-title"><h3>{t("For today")}</h3><small>{t("From your Garbh Sanskar diary")}</small></div>
                 <div className="journey-for-today-grid">
                   {babyMessage && (
                     <button className="journey-letter" onClick={() => openActivity(babyMessage, heroLesson)}>
-                      <small>💌 A message from your baby</small>
-                      <p>{(babyMessage.description || babyMessage.title).slice(0, 160)}{(babyMessage.description || "").length > 160 ? "…" : ""}</p>
-                      <span>Read →</span>
+                      <small>💌 {t("A message from your baby")}</small>
+                      <p>{(tc(babyMessage, "description") || tc(babyMessage, "title")).slice(0, 160)}{(tc(babyMessage, "description") || "").length > 160 ? "…" : ""}</p>
+                      <span>{t("Read →")}</span>
                     </button>
                   )}
                   {yogaItems.length > 0 && (
                     <div className="journey-info-card">
-                      <small>🧘 Yoga & breathing · {yogaItems.length}</small>
+                      <small>🧘 {t("Yoga & breathing")} · {yogaItems.length}</small>
                       <ul>
                         {yogaItems.map((item) => (
-                          <li key={item._id}><button onClick={() => openActivity(item, heroLesson)}>{item.title}<span>›</span></button></li>
+                          <li key={item._id}><button onClick={() => openActivity(item, heroLesson)}>{tc(item, "title")}<span>›</span></button></li>
                         ))}
                       </ul>
                     </div>
                   )}
                   {otherInfo.map((item) => (
                     <button key={item._id} className="journey-info-card single" onClick={() => openActivity(item, heroLesson)}>
-                      <small>{item.category?.name === "Aahar Awareness" ? "🥗 Aahar · today’s food" : "✦ " + (item.category?.name || "Guidance")}</small>
-                      <strong>{item.title}</strong>
-                      <span>Read →</span>
+                      <small>{item.category?.name === "Aahar Awareness" ? "🥗 " + t("Aahar · today’s food") : "✦ " + (tc(item.category, "name") || t("Guidance"))}</small>
+                      <strong>{tc(item, "title")}</strong>
+                      <span>{t("Read →")}</span>
                     </button>
                   ))}
                 </div>
               </section>
             )}
 
-            <section className="journey-week" aria-label="Your week">
+            <section className="journey-week" aria-label={t("Your week")}>
               <div className="journey-section-title">
-                <h3>{viewingCurrentWeek ? "Your week" : `Course week ${selectedWeek}`}</h3>
+                <h3>{viewingCurrentWeek ? t("Your week") : t("Course week {n}", { n: selectedWeek })}</h3>
                 <div className="journey-week-nav">
-                  <button aria-label="Previous week" disabled={selectedWeek <= 1} onClick={() => goWeek(-1)}>‹</button>
-                  <small>{weekDates[0].toLocaleDateString(undefined, { day: "numeric", month: "short" })} – {weekDates[6].toLocaleDateString(undefined, { day: "numeric", month: "short" })}</small>
-                  <button aria-label="Next week" disabled={selectedWeek >= 36} onClick={() => goWeek(1)}>›</button>
+                  <button aria-label={t("Previous week")} disabled={selectedWeek <= 1} onClick={() => goWeek(-1)}>‹</button>
+                  <small>{formatDate(weekDates[0], { day: "numeric", month: "short" })} – {formatDate(weekDates[6], { day: "numeric", month: "short" })}</small>
+                  <button aria-label={t("Next week")} disabled={selectedWeek >= 36} onClick={() => goWeek(1)}>›</button>
                 </div>
               </div>
               <div className="journey-activity-feed">
@@ -398,13 +401,13 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
                         key={activity._id}
                         onClick={() => openActivity(activity)}
                       >
-                        {isTodayTile && <span className="journey-tile-ribbon">TODAY</span>}
-                        <p className="journey-tile-day">{WEEKDAY_PLAN[activity.day]?.name.slice(0, 3)} {date?.getDate()}</p>
+                        {isTodayTile && <span className="journey-tile-ribbon">{t("TODAY")}</span>}
+                        <p className="journey-tile-day">{t(WEEKDAY_PLAN[activity.day]?.short || "")} {date?.getDate()}</p>
                         <ActivityArt kind={kind} />
-                        <strong>{info.label}</strong>
-                        <p title={activity.title}>{activity.title}</p>
+                        <strong>{t(info.label)}</strong>
+                        <p title={tc(activity, "title")}>{tc(activity, "title")}</p>
                         <button disabled={locked} onClick={(event) => { event.stopPropagation(); openActivity(activity); }}>
-                          {locked ? "🔒 Opens " + WEEKDAY_PLAN[activity.day]?.name.slice(0, 3) : done ? "✓ Done" : inProgress ? "Continue →" : `${info.verb} →`}
+                          {locked ? "🔒 " + t("Opens {day}", { day: t(WEEKDAY_PLAN[activity.day]?.short || "") }) : done ? t("✓ Done") : inProgress ? t("Continue →") : `${t(info.verb)} →`}
                         </button>
                       </article>
                     );
@@ -412,9 +415,9 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
                 ) : (
                   <div className="journey-empty-state">
                     <span>♡</span>
-                    <h2>Activities for this week will appear here</h2>
-                    <p>Your care team is preparing them. Meanwhile, visit Classes.</p>
-                    <button onClick={() => openTab("classes")}>View classes →</button>
+                    <h2>{t("Activities for this week will appear here")}</h2>
+                    <p>{t("Your care team is preparing them. Meanwhile, visit Classes.")}</p>
+                    <button onClick={() => openTab("classes")}>{t("View classes →")}</button>
                   </div>
                 )}
               </div>
@@ -425,53 +428,53 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
         {tab === "classes" && (
           <section className="journey-content journey-classes-view">
             <div className="journey-section-heading">
-              <div><small>YOUR WEEKLY LEARNING</small><h1>Classes</h1></div>
-              <span>{releasedLessons.length} available</span>
+              <div><small>{t("YOUR WEEKLY LEARNING")}</small><h1>{t("Classes")}</h1></div>
+              <span>{t("{n} available", { n: releasedLessons.length })}</span>
             </div>
             <div className="journey-class-list">
               {releasedLessons.length ? releasedLessons.map((lesson) => (
                 <article className={lesson.week === currentWeek ? "current" : ""} key={lesson._id}>
                   <div className="journey-class-number">{String(lesson.week).padStart(2, "0")}</div>
                   <div>
-                    <small>WEEK {lesson.week}</small>
-                    <h2>{lesson.title}</h2>
-                    <p>{lesson.description || "Your guided weekly Garbh Sanskar class."}</p>
+                    <small>{t("WEEK {n}", { n: lesson.week })}</small>
+                    <h2>{tc(lesson, "title")}</h2>
+                    <p>{tc(lesson, "description") || t("Your guided weekly Garbh Sanskar class.")}</p>
                   </div>
                   <div className="journey-class-actions">
-                    <button onClick={() => onMedia(lesson, "video", "file")}>▷ Watch class</button>
+                    <button onClick={() => onMedia(lesson, "video", "file")}>▷ {t("Watch class")}</button>
                     <button className="secondary" onClick={() => onVideoComplete(lesson)}>
-                      {videoDone(lesson._id) ? "✓ Completed" : "Mark complete"}
+                      {t(videoDone(lesson._id) ? "✓ Completed" : "Mark complete")}
                     </button>
                   </div>
                 </article>
-              )) : <p>No classes are available yet.</p>}
+              )) : <p>{t("No classes are available yet.")}</p>}
             </div>
           </section>
         )}
 
         {tab === "history" && (
-          <section className="journey-content journey-history" aria-label="Your history">
-            <div className="journey-section-title"><h3>Your journey so far</h3><small>Saved with your account</small></div>
+          <section className="journey-content journey-history" aria-label={t("Your history")}>
+            <div className="journey-section-title"><h3>{t("Your journey so far")}</h3><small>{t("Saved with your account")}</small></div>
             <div className="journey-history-stats">
-              <article><strong>{scheduledDone}</strong><span>of 252 activities done</span></article>
-              <article><strong>{completions.filter((item) => item.type === "Class").length}</strong><span>classes watched</span></article>
-              <article><strong>{currentStreak}</strong><span>day current streak</span></article>
-              <article><strong>{longestStreak}</strong><span>day longest streak</span></article>
-              <article><strong>{activeDays}</strong><span>active days</span></article>
-              <article><strong>{missedSoFar}</strong><span>to catch up</span></article>
+              <article><strong>{scheduledDone}</strong><span>{t("of {n} activities done", { n: 252 })}</span></article>
+              <article><strong>{completions.filter((item) => item.type === "Class").length}</strong><span>{t("classes watched")}</span></article>
+              <article><strong>{currentStreak}</strong><span>{t("day current streak")}</span></article>
+              <article><strong>{longestStreak}</strong><span>{t("day longest streak")}</span></article>
+              <article><strong>{activeDays}</strong><span>{t("active days")}</span></article>
+              <article><strong>{missedSoFar}</strong><span>{t("to catch up")}</span></article>
             </div>
 
             <div className="journey-heatmap-card">
               <div className="journey-heatmap-head">
-                <strong>{completions.length} completions in your 36-week journey</strong>
-                <div className="journey-heatmap-legend" aria-hidden="true">Less <i className="l0" /><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /> More</div>
+                <strong>{t("{n} completions in your 36-week journey", { n: completions.length })}</strong>
+                <div className="journey-heatmap-legend" aria-hidden="true">{t("Less")} <i className="l0" /><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /> {t("More")}</div>
               </div>
               <div className="journey-heatmap-scroll">
                 <div className="journey-heatmap">
-                  <div className="journey-heatmap-days" aria-hidden="true"><span>Mon</span><span /><span>Wed</span><span /><span>Fri</span><span /><span>Sun</span></div>
+                  <div className="journey-heatmap-days" aria-hidden="true"><span>{t("Mon")}</span><span /><span>{t("Wed")}</span><span /><span>{t("Fri")}</span><span /><span>{t("Sun")}</span></div>
                   {calendarWeeks.map((week, index) => (
                     <div className="journey-heatmap-week" key={index}>
-                      <small>{week[0].getDate() <= 7 || index === 0 ? week[0].toLocaleDateString(undefined, { month: "short" }) : ""}</small>
+                      <small>{week[0].getDate() <= 7 || index === 0 ? formatDate(week[0], { month: "short" }) : ""}</small>
                       {week.map((date) => {
                         const count = perDay.get(dateKey(date)) || 0;
                         const future = date > todayDate;
@@ -479,7 +482,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
                           <i
                             key={date.toISOString()}
                             className={`l${heatLevel(count)}${future ? " future" : ""}${sameDay(date, todayDate) ? " today" : ""}`}
-                            title={`${date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}: ${count} completed`}
+                            title={`${formatDate(date, { weekday: "short", day: "numeric", month: "short" })}: ${t("{n} completed", { n: count })}`}
                           />
                         );
                       })}
@@ -487,32 +490,32 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
                   ))}
                 </div>
               </div>
-              <p className="journey-heatmap-note">Each square is one day of your course, Monday to Sunday. Darker squares mean more activities completed that day.</p>
+              <p className="journey-heatmap-note">{t("Each square is one day of your course, Monday to Sunday. Darker squares mean more activities completed that day.")}</p>
             </div>
 
             <div className="journey-history-columns">
               <div className="journey-info-card">
-                <small>🕘 RECENT ACTIVITY</small>
+                <small>🕘 {t("RECENT ACTIVITY")}</small>
                 {completions.length ? (
                   <ul className="journey-history-list">
                     {completions.slice(0, 12).map((item, index) => (
                       <li key={index}>
                         <ActivityArt kind={item.kind} />
-                        <span><strong>{item.title}</strong><small>{item.type} · {item.at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</small></span>
+                        <span><strong>{item.title}</strong><small>{t(item.type)} · {formatDate(item.at, { weekday: "short", day: "numeric", month: "short" })}</small></span>
                       </li>
                     ))}
                   </ul>
-                ) : <p className="journey-heatmap-note">Your completed activities will appear here.</p>}
+                ) : <p className="journey-heatmap-note">{t("Your completed activities will appear here.")}</p>}
               </div>
               <div className="journey-info-card">
-                <small>✦ BY TYPE</small>
+                <small>✦ {t("BY TYPE")}</small>
                 {Object.keys(categoryCounts).length ? (
                   <ul className="journey-type-bars">
                     {Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).map(([label, count]) => (
-                      <li key={label}><span>{label}</span><i style={{ "--w": `${Math.min(100, (count / Math.max(...Object.values(categoryCounts))) * 100)}%` }} /><b>{count}</b></li>
+                      <li key={label}><span>{t(label)}</span><i style={{ "--w": `${Math.min(100, (count / Math.max(...Object.values(categoryCounts))) * 100)}%` }} /><b>{count}</b></li>
                     ))}
                   </ul>
-                ) : <p className="journey-heatmap-note">Complete an activity to see your mix of practices.</p>}
+                ) : <p className="journey-heatmap-note">{t("Complete an activity to see your mix of practices.")}</p>}
               </div>
             </div>
           </section>
@@ -522,66 +525,66 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
           <section className="journey-content journey-support-view">
             <div className="journey-support-hero">
               <span>☏</span>
-              <small>CARE TEAM</small>
-              <h1>We are here for you</h1>
-              <p>For course, schedule, account, or general wellness questions, connect with the Garbh Sanskar care team.</p>
-              <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">Chat on WhatsApp →</a>
+              <small>{t("CARE TEAM")}</small>
+              <h1>{t("We are here for you")}</h1>
+              <p>{t("For course, schedule, account, or general wellness questions, connect with the Garbh Sanskar care team.")}</p>
+              <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">{t("Chat on WhatsApp")} →</a>
             </div>
             <div className="journey-support-side">
-              <article><span>✉</span><div><strong>Email support</strong><a href="mailto:garbhsanskarcenter@gmail.com">garbhsanskarcenter@gmail.com</a></div></article>
-              <article><span>◷</span><div><strong>Your course</strong><p>Week {currentWeek} · {totalCompleted} learning items completed</p></div></article>
-              {announcements.length > 0 && <article><span>✦</span><div><strong>Latest update</strong><p>{announcements[0].message}</p></div></article>}
-              <p className="journey-care-note">Educational wellness support only. For medical concerns, contact your healthcare professional.</p>
+              <article><span>✉</span><div><strong>{t("Email support")}</strong><a href="mailto:garbhsanskarcenter@gmail.com">garbhsanskarcenter@gmail.com</a></div></article>
+              <article><span>◷</span><div><strong>{t("Your course")}</strong><p>{t("Week {n}", { n: currentWeek })} · {t("{n} learning items completed", { n: totalCompleted })}</p></div></article>
+              {announcements.length > 0 && <article><span>✦</span><div><strong>{t("Latest update")}</strong><p>{tc(announcements[0], "message")}</p></div></article>}
+              <p className="journey-care-note">{t("Educational wellness support only. For medical concerns, contact your healthcare professional.")}</p>
             </div>
           </section>
         )}
 
-        <nav className="journey-bottom-nav" aria-label="Journey navigation">
-          <button onClick={() => openTab("activities")}><span>▤</span><small>Learn</small></button>
-          <button className={tab === "classes" ? "active" : ""} onClick={() => openTab("classes")}><span>▣</span><small>Programme</small></button>
-          <button className={tab === "activities" ? "active" : ""} onClick={() => openTab("activities")}><span>♡</span><small>My Journey</small></button>
-          <button onClick={() => openTab("classes")}><span>▷</span><small>Classes</small></button>
-          <button className={tab === "history" || tab === "support" ? "active" : ""} onClick={() => openTab("history")}><span>⌘</span><small>More</small></button>
+        <nav className="journey-bottom-nav" aria-label={t("Journey navigation")}>
+          <button onClick={() => openTab("activities")}><span>▤</span><small>{t("Learn")}</small></button>
+          <button className={tab === "classes" ? "active" : ""} onClick={() => openTab("classes")}><span>▣</span><small>{t("Programme")}</small></button>
+          <button className={tab === "activities" ? "active" : ""} onClick={() => openTab("activities")}><span>♡</span><small>{t("My Journey")}</small></button>
+          <button onClick={() => openTab("classes")}><span>▷</span><small>{t("Classes")}</small></button>
+          <button className={tab === "history" || tab === "support" ? "active" : ""} onClick={() => openTab("history")}><span>⌘</span><small>{t("More")}</small></button>
         </nav>
       </main>
 
       {selectedActivity && (
-        <div className="journey-activity-modal" role="dialog" aria-modal="true" aria-label={selectedActivity.title}>
+        <div className="journey-activity-modal" role="dialog" aria-modal="true" aria-label={tc(selectedActivity, "title")}>
           <article>
-            <button className="journey-modal-close" aria-label="Close" onClick={() => setSelectedActivity(null)}>×</button>
+            <button className="journey-modal-close" aria-label={t("Close")} onClick={() => setSelectedActivity(null)}>×</button>
             <div className="journey-modal-art"><ActivityArt kind={tileKind(selectedActivity)} /></div>
-            <p className="home-kicker">{WEEKDAY_PLAN[selectedActivity.day]?.name?.toUpperCase() || "DAY " + selectedActivity.day} · {selectedActivity.category?.name || "DAILY PRACTICE"}</p>
-            {selectedDone && <p className="journey-complete-status">✓ Completed{activityRecord(selectedActivity._id)?.completedAt ? " on " + new Date(activityRecord(selectedActivity._id).completedAt).toLocaleDateString() : ""}</p>}
-            <h2>{selectedActivity.title}</h2>
-            <p>{selectedActivity.description || "A gentle moment for you and your baby."}</p>
-            {selectedActivity.instructions?.length > 0 && (
-              <ol>{selectedActivity.instructions.map((instruction, index) => <li key={index}>{instruction}</li>)}</ol>
+            <p className="home-kicker">{WEEKDAY_PLAN[selectedActivity.day]?.name ? t(WEEKDAY_PLAN[selectedActivity.day].name).toUpperCase() : t("DAY {n}", { n: selectedActivity.day })} · {tc(selectedActivity.category, "name") || t("DAILY PRACTICE")}</p>
+            {selectedDone && <p className="journey-complete-status">{activityRecord(selectedActivity._id)?.completedAt ? t("✓ Completed on {date}", { date: formatDate(activityRecord(selectedActivity._id).completedAt) }) : t("✓ Completed")}</p>}
+            <h2>{tc(selectedActivity, "title")}</h2>
+            <p>{tc(selectedActivity, "description") || t("A gentle moment for you and your baby.")}</p>
+            {tc(selectedActivity, "instructions")?.length > 0 && (
+              <ol>{tc(selectedActivity, "instructions").map((instruction, index) => <li key={index}>{instruction}</li>)}</ol>
             )}
-            {selectedActivity.safetyNote && <p className="journey-safety"><strong>Safety note:</strong> {selectedActivity.safetyNote}</p>}
+            {selectedActivity.safetyNote && <p className="journey-safety"><strong>{t("Safety note:")}</strong> {tc(selectedActivity, "safetyNote")}</p>}
             {justCompleted === String(selectedActivity._id) && selectedDone && (
               <div className="journey-complete-message" role="status">
-                <strong>Wonderful! Activity completed 🌸</strong>
-                <span>{nextAfterSelected ? `Next today: ${nextAfterSelected.title}` : `All of today’s activities are done. Tomorrow: ${tomorrowPlan.theme}.`}</span>
+                <strong>{t("Wonderful! Activity completed")} 🌸</strong>
+                <span>{nextAfterSelected ? t("Next today: {title}", { title: tc(nextAfterSelected, "title") }) : t("All of today’s activities are done. Tomorrow: {theme}.", { theme: t(tomorrowPlan.theme) })}</span>
               </div>
             )}
             <div className="journey-modal-actions">
               {selectedActivity.resource?.kind && selectedActivity.resource.kind !== "none" && (
-                <button className="secondary" onClick={() => onMedia(selectedActivity.lesson, "activity", selectedActivity._id)}>Open {selectedActivity.resource.kind}</button>
+                <button className="secondary" onClick={() => onMedia(selectedActivity.lesson, "activity", selectedActivity._id)}>{t("Open " + selectedActivity.resource.kind)}</button>
               )}
               {selectedVideo && (
-                <a className="journey-video-link" href={selectedVideo} target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>
+                <a className="journey-video-link" href={selectedVideo} target="_blank" rel="noopener noreferrer">▶ {t("Watch on YouTube")}</a>
               )}
               {isInfo(selectedActivity) ? (
-                <button onClick={() => setSelectedActivity(null)}>Close</button>
+                <button onClick={() => setSelectedActivity(null)}>{t("Close")}</button>
               ) : selectedDone ? (
                 nextAfterSelected ? (
-                  <button onClick={() => openActivity(nextAfterSelected)}>Next activity →</button>
+                  <button onClick={() => openActivity(nextAfterSelected)}>{t("Next activity →")}</button>
                 ) : (
-                  <button onClick={() => setSelectedActivity(null)}>Close ✓</button>
+                  <button onClick={() => setSelectedActivity(null)}>{t("Close")} ✓</button>
                 )
               ) : (
                 <button className="journey-complete-button" disabled={saving || previewMode} onClick={completeActivity}>
-                  {saving ? "Saving…" : "Complete Activity ✓"}
+                  {t(saving ? "Saving…" : "Complete Activity ✓")}
                 </button>
               )}
             </div>
@@ -589,17 +592,17 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
         </div>
       )}
       {showOnboarding && (
-        <div className="journey-onboarding" role="dialog" aria-modal="true" aria-label="Welcome to your journey">
+        <div className="journey-onboarding" role="dialog" aria-modal="true" aria-label={t("Welcome to your journey")}>
           <article>
             <span className="onboarding-mark">♡</span>
-            <p className="home-kicker">WELCOME TO YOUR JOURNEY</p>
-            <h2>Everything you need, one gentle step at a time</h2>
+            <p className="home-kicker">{t("WELCOME TO YOUR JOURNEY")}</p>
+            <h2>{t("Everything you need, one gentle step at a time")}</h2>
             <div>
-              <section><span>1</span><strong>See today’s activity</strong><p>Your most relevant practice always appears first.</p></section>
-              <section><span>2</span><strong>Complete at your pace</strong><p>Open the activity, follow the guidance, and mark it complete.</p></section>
-              <section><span>3</span><strong>Watch your progress</strong><p>Your weekly ring and gentle streak update automatically.</p></section>
+              <section><span>1</span><strong>{t("See today’s activity")}</strong><p>{t("Your most relevant practice always appears first.")}</p></section>
+              <section><span>2</span><strong>{t("Complete at your pace")}</strong><p>{t("Open the activity, follow the guidance, and mark it complete.")}</p></section>
+              <section><span>3</span><strong>{t("Watch your progress")}</strong><p>{t("Your weekly ring and gentle streak update automatically.")}</p></section>
             </div>
-            <button onClick={() => { localStorage.setItem(onboardingKey, "1"); setShowOnboarding(false); }}>Begin my journey →</button>
+            <button onClick={() => { localStorage.setItem(onboardingKey, "1"); setShowOnboarding(false); }}>{t("Begin my journey →")}</button>
           </article>
         </div>
       )}

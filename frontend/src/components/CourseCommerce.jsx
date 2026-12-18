@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from "react";
 import DemoPurchaseFlow from "./DemoPurchaseFlow";
 import MotherJourneyDashboard from "./MotherJourneyDashboard";
+import { useI18n } from "../i18n";
+import TranslationFields, { readTranslations } from "./TranslationFields";
+const COURSE_TRANSLATION_FIELDS = [
+  { name: "title", label: "Course title", maxLength: 150 },
+  { name: "description", label: "Description", multiline: true, maxLength: 3000 },
+  { name: "benefits", label: "Benefits, one per line", list: true },
+];
+const LESSON_TRANSLATION_FIELDS = [
+  { name: "title", label: "Lesson title", maxLength: 150 },
+  { name: "description", label: "Description", multiline: true, maxLength: 3000 },
+];
 import "./purchase.css";
 import "./journey-reference.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
@@ -17,6 +28,7 @@ async function api(path, token, options = {}) {
   return data;
 }
 export function CourseCatalogue({ token, onLogin, onDashboard }) {
+  const { t, tc } = useI18n();
   const [courses, setCourses] = useState([]),
     [selected, setSelected] = useState(null),
     [purchasing, setPurchasing] = useState(null),
@@ -49,14 +61,14 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
     <section
       className="course-compact wrap"
       id="courses"
-      aria-label="Garbh Sanskar courses"
+      aria-label={t("Garbh Sanskar courses")}
     >
-      <p className="home-kicker">✦ &nbsp; OUR COURSE</p>
+      <p className="home-kicker">✦ &nbsp; {t("OUR COURSE")}</p>
       {courses.length ? (
         courses.map((c) => (
           <article className="panel course-sale-card" key={c._id}>
-            <h3>{c.title}</h3>
-            <p>{c.description}</p>
+            <h3>{tc(c, "title")}</h3>
+            <p>{tc(c, "description")}</p>
             <p>
               <strong>
                 {new Intl.NumberFormat("en-IN", {
@@ -64,46 +76,45 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
                   currency: c.currency,
                 }).format(c.priceMinor / 100)}
               </strong>{" "}
-              · {c.durationWeeks} weeks · {c.videoCount} videos
+              · {t("{n} weeks", { n: c.durationWeeks })} · {t("{n} videos", { n: c.videoCount })}
             </p>
-            {c.benefits?.length > 0 && (
+            {tc(c, "benefits")?.length > 0 && (
               <ul>
-                {c.benefits.map((b) => (
+                {tc(c, "benefits").map((b) => (
                   <li key={b}>{b}</li>
                 ))}
               </ul>
             )}
             <div className="actions">
               <button className="outline" onClick={() => setSelected(c)}>
-                Course details
+                {t("Course details")}
               </button>
               <button
                 className="home-button"
                 onClick={() => (token ? setPurchasing(c) : onLogin())}
               >
-                Purchase Course →
+                {t("Purchase Course")} →
               </button>
             </div>
           </article>
         ))
       ) : (
         <div className="panel">
-          <h3>Full Garbh Sanskar Course</h3>
-          <p>A planned nine-month program for expecting mothers.</p>
+          <h3>{t("Full Garbh Sanskar Course")}</h3>
+          <p>{t("A planned nine-month program for expecting mothers.")}</p>
           <p>
-            <strong>Planned price: ₹4,999</strong> · 9 months · 36 weeks · 36
-            planned videos · 7 daily activity slots per week
+            <strong>{t("Planned price: ₹4,999")}</strong> · {t("9 months · 36 weeks · 36 planned videos · 7 daily activity slots per week")}
           </p>
-          <p>{error || "The centre has not published this course yet."}</p>
+          <p>{t(error || "The centre has not published this course yet.")}</p>
           <button className="home-button" disabled>
-            Purchase Course
+            {t("Purchase Course")}
           </button>
         </div>
       )}
       {selected && (
         <div className="panel" id="course-details">
-          <h3>{selected.title}</h3>
-          <p>{selected.description}</p>
+          <h3>{tc(selected, "title")}</h3>
+          <p>{tc(selected, "description")}</p>
           <p>
             <strong>
               {new Intl.NumberFormat("en-IN", {
@@ -111,16 +122,16 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
                 currency: selected.currency,
               }).format(selected.priceMinor / 100)}
             </strong>{" "}
-            · 9 months · 36 weekly sessions · 252 daily activity slots
+            · {t("9 months · 36 weekly sessions · 252 daily activity slots")}
           </p>
           <button
             className="home-button"
             onClick={() => (token ? setPurchasing(selected) : onLogin())}
           >
-            Purchase Course →
+            {t("Purchase Course")} →
           </button>
           <p>
-            Pay by UPI QR. Course access begins after payment verification and admin approval.
+            {t("Pay by UPI QR. Course access begins after payment verification and admin approval.")}
           </p>
         </div>
       )}
@@ -128,6 +139,7 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
   );
 }
 export function MyCourses({ token }) {
+  const { t, tc } = useI18n();
   const [items, setItems] = useState([]),
     [incomplete, setIncomplete] = useState(null),
     [course, setCourse] = useState(null),
@@ -239,24 +251,24 @@ export function MyCourses({ token }) {
     <div className="panel my-journey">
       <div className="journey-title">
         <div>
-          <p className="home-kicker">✦ MY PREGNANCY JOURNEY</p>
-          <h3>My Courses</h3>
+          <p className="home-kicker">✦ {t("MY PREGNANCY JOURNEY")}</p>
+          <h3>{t("My Courses")}</h3>
         </div>
         <button className="outline" onClick={refresh}>
-          Refresh status
+          {t("Refresh status")}
         </button>
       </div>
       {error && (
         <p className="purchase-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
       {items.length === 0 ? (
         <div className="incomplete-purchase">
           <p>
-            {incomplete
+            {t(incomplete
               ? "Your purchase details are saved, but payment is not complete."
-              : "No active course yet. Visit Courses to begin."}
+              : "No active course yet. Visit Courses to begin.")}
           </p>
           {incomplete && (
             <button
@@ -267,7 +279,7 @@ export function MyCourses({ token }) {
                 )
               }
             >
-              Continue payment →
+              {t("Continue payment")} →
             </button>
           )}
         </div>
@@ -275,25 +287,25 @@ export function MyCourses({ token }) {
         items.map((p) => (
           <div className="request" key={p._id}>
             <div>
-              <strong>{p.course.title}</strong>
+              <strong>{tc(p.course, "title")}</strong>
               <p>
-                Payment: {p.status === "paid" ? "Successful" : p.status} ·
-                Approval: {p.approvalStatus}
+                {t("Payment")}: {t(p.status === "paid" ? "Successful" : p.status)} ·{" "}
+                {t("Approval")}: {t(p.approvalStatus)}
               </p>
-              <small>Order: {p.providerOrderId}</small>
+              <small>{t("Order")}: {p.providerOrderId}</small>
             </div>
             {p.status === "paid" && p.approvalStatus === "approved" ? (
-              <span className="approval-note approved">Course active</span>
+              <span className="approval-note approved">{t("Course active")}</span>
             ) : (
               <div className={"approval-note " + p.approvalStatus}>
                 <p role="status">
-                  {p.status === "failed"
+                  {t(p.status === "failed"
                     ? "Payment could not be confirmed. You can try again or contact the care team."
                     : p.status !== "paid"
                       ? "Payment not completed."
                       : p.approvalStatus === "rejected"
                         ? "Course request rejected."
-                        : "Payment received — pending admin approval."}
+                        : "Payment received — pending admin approval.")}
                 </p>
                 {p.decisionMessage && <p>{p.decisionMessage}</p>}
               </div>
@@ -302,25 +314,23 @@ export function MyCourses({ token }) {
         ))
       )}
       {!course && items.some((purchase) => purchase.approvalStatus === "pending") && (
-        <section className="pending-journey-welcome" aria-label="Course approval status">
+        <section className="pending-journey-welcome" aria-label={t("Course approval status")}>
           <div className="pending-journey-copy">
             <span className="pending-heart">♡</span>
-            <p className="home-kicker">YOUR PLACE IS RESERVED</p>
-            <h3>We are preparing your personal journey</h3>
+            <p className="home-kicker">{t("YOUR PLACE IS RESERVED")}</p>
+            <h3>{t("We are preparing your personal journey")}</h3>
             <p>
-              Your payment is safe and your registration is complete. The care
-              team is reviewing your course request before your daily activities
-              and classes are opened.
+              {t("Your payment is safe and your registration is complete. The care team is reviewing your course request before your daily activities and classes are opened.")}
             </p>
             <a className="outline" href="https://wa.me/917588801255" target="_blank" rel="noreferrer">
-              Need help? Chat on WhatsApp →
+              {t("Need help? Chat on WhatsApp")} →
             </a>
           </div>
           <div className="pending-journey-steps">
-            <div className="complete"><span>✓</span><strong>Account created</strong><small>Your profile is ready</small></div>
-            <div className="complete"><span>✓</span><strong>Payment received</strong><small>Your place is reserved</small></div>
-            <div className="current"><span>3</span><strong>Approval in progress</strong><small>The centre is reviewing your request</small></div>
-            <div><span>4</span><strong>Journey unlocks</strong><small>Activities, classes and support appear here</small></div>
+            <div className="complete"><span>✓</span><strong>{t("Account created")}</strong><small>{t("Your profile is ready")}</small></div>
+            <div className="complete"><span>✓</span><strong>{t("Payment received")}</strong><small>{t("Your place is reserved")}</small></div>
+            <div className="current"><span>3</span><strong>{t("Approval in progress")}</strong><small>{t("The centre is reviewing your request")}</small></div>
+            <div><span>4</span><strong>{t("Journey unlocks")}</strong><small>{t("Activities, classes and support appear here")}</small></div>
           </div>
         </section>
       )}
@@ -329,6 +339,7 @@ export function MyCourses({ token }) {
   );
 }
 export function AdminCourses({ token }) {
+  const { t, tc } = useI18n();
   const [courses, setCourses] = useState([]),
     [purchases, setPurchases] = useState([]),
     [error, setError] = useState(""),
@@ -366,6 +377,7 @@ export function AdminCourses({ token }) {
       durationWeeks: Number(f.get("weeks")),
       videoCount: Number(f.get("videos")),
       published: f.get("published") === "on",
+      translations: readTranslations(f, COURSE_TRANSLATION_FIELDS),
     };
     try {
       await api("/admin/courses" + (editing ? "/" + editing._id : ""), token, {
@@ -411,6 +423,7 @@ export function AdminCourses({ token }) {
           resources: old?.resources || [],
           activities,
           published: f.get("lessonPublished") === "on",
+          translations: readTranslations(f, LESSON_TRANSLATION_FIELDS),
         }),
       });
       setMessage("Lesson saved.");
@@ -421,23 +434,23 @@ export function AdminCourses({ token }) {
   }
   return (
     <div className="panel">
-      <h3>Manage courses</h3>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      <h3>{t("Manage courses")}</h3>
+      {error && <p role="alert">{t(error)}</p>}
+      {message && <p role="status">{t(message)}</p>}
       {courses.map((c) => (
         <div className="request" key={c._id}>
           <span>
-            {c.title} · ₹{(c.priceMinor / 100).toFixed(2)} ·{" "}
-            {c.published ? "Published" : "Draft"}
+            {tc(c, "title")} · ₹{(c.priceMinor / 100).toFixed(2)} ·{" "}
+            {t(c.published ? "Published" : "Draft")}
           </span>
           <button className="outline" onClick={() => edit(c)}>
-            Edit
+            {t("Edit")}
           </button>
         </div>
       ))}
       <form key={editing ? editing._id : "new"} onSubmit={save}>
         <label>
-          Course title
+          {t("Course title")}
           <input
             name="title"
             required
@@ -445,7 +458,7 @@ export function AdminCourses({ token }) {
           />
         </label>
         <label>
-          Description
+          {t("Description")}
           <textarea
             name="description"
             required
@@ -456,7 +469,7 @@ export function AdminCourses({ token }) {
           />
         </label>
         <label>
-          Benefits, one per line
+          {t("Benefits, one per line")}
           <textarea
             name="benefits"
             defaultValue={editing?.benefits?.join("\n") || ""}
@@ -464,7 +477,7 @@ export function AdminCourses({ token }) {
         </label>
         <div className="form-row">
           <label>
-            Price (INR)
+            {t("Price (INR)")}
             <input
               name="price"
               type="number"
@@ -475,7 +488,7 @@ export function AdminCourses({ token }) {
             />
           </label>
           <label>
-            Weeks
+            {t("Weeks")}
             <input
               name="weeks"
               type="number"
@@ -486,7 +499,7 @@ export function AdminCourses({ token }) {
             />
           </label>
           <label>
-            Video count
+            {t("Video count")}
             <input
               name="videos"
               type="number"
@@ -501,10 +514,11 @@ export function AdminCourses({ token }) {
             name="published"
             defaultChecked={editing?.published}
           />{" "}
-          Publish course details
+          {t("Publish course details")}
         </label>
+        <TranslationFields fields={COURSE_TRANSLATION_FIELDS} values={editing?.translations} />
         <button className="button">
-          {editing ? "Save course" : "Create course"}
+          {t(editing ? "Save course" : "Create course")}
         </button>
         {editing && (
           <button
@@ -515,22 +529,22 @@ export function AdminCourses({ token }) {
               setLessons([]);
             }}
           >
-            New course
+            {t("New course")}
           </button>
         )}
       </form>
       {editing && (
         <>
-          <h3>Manage weekly lessons</h3>
+          <h3>{t("Manage weekly lessons")}</h3>
           <label>
-            Week
+            {t("Week")}
             <select
               value={week}
               onChange={(e) => setWeek(Number(e.target.value))}
             >
               {Array.from({ length: editing.durationWeeks }, (_, i) => (
                 <option value={i + 1} key={i}>
-                  Week {i + 1}
+                  {t("Week {n}", { n: i + 1 })}
                 </option>
               ))}
             </select>
@@ -547,11 +561,10 @@ export function AdminCourses({ token }) {
             onSubmit={saveLesson}
           >
             <p>
-              Files must be placed in the private media directory. Existing
-              resources are preserved.
+              {t("Files must be placed in the private media directory. Existing resources are preserved.")}
             </p>
             <label>
-              Lesson title
+              {t("Lesson title")}
               <input
                 name="lessonTitle"
                 required
@@ -559,7 +572,7 @@ export function AdminCourses({ token }) {
               />
             </label>
             <label>
-              Description
+              {t("Description")}
               <textarea
                 name="lessonDescription"
                 defaultValue={
@@ -568,7 +581,7 @@ export function AdminCourses({ token }) {
               />
             </label>
             <label>
-              Private video filename
+              {t("Private video filename")}
               <input
                 name="videoFile"
                 placeholder="week-01.mp4"
@@ -578,7 +591,7 @@ export function AdminCourses({ token }) {
               />
             </label>
             <label>
-              Activities, up to seven titles, one per line
+              {t("Activities, up to seven titles, one per line")}
               <textarea
                 name="activities"
                 defaultValue={
@@ -595,19 +608,20 @@ export function AdminCourses({ token }) {
                 name="lessonPublished"
                 defaultChecked={lessons.find((x) => x.week === week)?.published}
               />{" "}
-              Publish lesson
+              {t("Publish lesson")}
             </label>
-            <button className="button">Save lesson</button>
+            <TranslationFields fields={LESSON_TRANSLATION_FIELDS} values={lessons.find((x) => x.week === week)?.translations} />
+            <button className="button">{t("Save lesson")}</button>
           </form>
         </>
       )}
-      <h3>Purchases</h3>
+      <h3>{t("Purchases")}</h3>
       {purchases.length === 0 ? (
-        <p>No purchases yet.</p>
+        <p>{t("No purchases yet.")}</p>
       ) : (
         purchases.map((p) => (
           <p key={p._id}>
-            {p.user?.email} · {p.course?.title} · {p.status}
+            {p.user?.email} · {tc(p.course, "title")} · {t(p.status)}
           </p>
         ))
       )}
