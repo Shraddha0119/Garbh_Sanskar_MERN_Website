@@ -212,3 +212,31 @@ html, body { overflow-x: clip; }
   #contact .contact-profile-form input::placeholder, #contact .contact-profile-form textarea::placeholder { color: #7F6E64; }
   #contact .contact-profile-form .home-button { border-radius: 26px; }
 }
+
+/* ---------- Footer: compact on phones ---------- */
+/* Group headings are buttons so phones can fold the link groups; on larger screens they look and act like plain headings. */
+.gs-ft-toggle { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: default; pointer-events: none; }
+.gs-ft-plus { display: none; }
+@media (max-width: 560px) {
+  footer.gs-footer { padding-top: 22px; }
+  .gs-ft-cta > p { display: none; }
+  .gs-ft-cta h2 { margin-top: 10px; }
+  .gs-ft-actions { margin: 12px 0 8px; }
+  .gs-ft-grid { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }
+  .gs-ft-col { gap: 0; padding: 0; border-bottom: 1px solid #6B3E49; }
+  .gs-ft-col strong { width: 100%; margin: 0; line-height: 1; }
+  .gs-ft-toggle { pointer-events: auto; cursor: pointer; width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; }
+  .gs-ft-plus { display: inline; font-size: 20px; line-height: 1; font-weight: 400; letter-spacing: 0; color: #FAF5ED; }
+  .gs-ft-col > a { padding: 8px 0; }
+  .gs-ft-col.is-open { padding-bottom: 8px; }
+  .gs-ft-col:not(.is-open) > a, .gs-ft-col:not(.is-open) > .gs-ft-muted { display: none; }
+  /* Social icons stay visible under the Contact row. */
+  .gs-ft-col:last-child { border-bottom: 0; }
+  .gs-ft-col:last-child .gs-ft-muted { display: none; }
+  .gs-ft-social { margin: 8px 0 0; gap: 10px; }
+  .gs-ft-care { margin-top: 14px; font-size: 10.5px; }
+  .gs-ft-bar { flex-direction: row; justify-content: flex-start; align-items: center; row-gap: 0; column-gap: 18px; padding: 4px 0 6px; }
+  .gs-ft-bar > :first-child { flex-basis: 100%; padding-top: 6px; }
+  .gs-ft-legal { align-items: center; column-gap: 18px; }
+  .gs-ft-wordmark { font-size: 28px; padding-top: 2px; }
+}

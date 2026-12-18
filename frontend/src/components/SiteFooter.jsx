@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 // Footer: deep plum "statement wordmark" layout, compact spacing.
 // Final CTA + brand on the left, three link columns, a legal bar, then a
@@ -12,6 +12,15 @@ const INSTAGRAM = 'https://www.instagram.com/reel/CoE4fnLg181/';
 
 export default function SiteFooter({ tr, go }) {
   const home = (hash) => ({ href: `/${hash}`, onClick: () => go('home') });
+  // On phones each link group folds into a tap-to-open row; on larger screens the groups are always open.
+  const [open, setOpen] = useState({});
+  const head = (key, label) => (
+    <strong className="gs-ft-head">
+      <button type="button" className="gs-ft-toggle" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>
+        {label}<span className="gs-ft-plus" aria-hidden="true">{open[key] ? '−' : '+'}</span>
+      </button>
+    </strong>
+  );
   const to = (view, path) => ({ href: path, onClick: (e) => { e.preventDefault(); go(view); } });
 
   return (
@@ -34,8 +43,8 @@ export default function SiteFooter({ tr, go }) {
             </div>
           </div>
 
-          <nav className="gs-ft-col" aria-label={tr('Footer navigation')}>
-            <strong>{tr('EXPLORE')}</strong>
+          <nav className={'gs-ft-col' + (open.explore ? ' is-open' : '')} aria-label={tr('Footer navigation')}>
+            {head('explore', tr('EXPLORE'))}
             <a {...home('')}>{tr('Home')}</a>
             <a {...home('#about')}>{tr('About Us')}</a>
             <a {...home('#journey')}>{tr('Our Journey')}</a>
@@ -43,16 +52,16 @@ export default function SiteFooter({ tr, go }) {
             <a {...home('#contact')}>{tr('Contact')}</a>
           </nav>
 
-          <nav className="gs-ft-col" aria-label={tr('Program')}>
-            <strong>{tr('PROGRAM')}</strong>
+          <nav className={'gs-ft-col' + (open.program ? ' is-open' : '')} aria-label={tr('Program')}>
+            {head('program', tr('PROGRAM'))}
             <a {...home('#offerings')}>{tr('9-Month Journey')}</a>
             <a {...home('#offerings')}>{tr('Weekly Learning Videos')}</a>
             <a {...home('#offerings')}>{tr('Daily Activities')}</a>
             <a {...to('courses', '/courses')}>{tr('Full Garbh Sanskar Course')}</a>
           </nav>
 
-          <div className="gs-ft-col">
-            <strong>{tr('CONTACT')}</strong>
+          <div className={'gs-ft-col' + (open.contact ? ' is-open' : '')}>
+            {head('contact', tr('CONTACT'))}
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             <a href={`tel:${PHONE}`}>{PHONE_LABEL}</a>
             <span className="gs-ft-muted">{tr('Course and centre enquiries')}</span>
