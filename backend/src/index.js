@@ -363,6 +363,23 @@ app.post(
 app.get("/api/users/me", auth, (req, res) =>
   res.json({ user: safe(req.user) }),
 );
+// Saves the website language a signed-in person chose, so it follows her to every device.
+app.patch(
+  "/api/users/me/language",
+  auth,
+  asyncRoute(async (req, res) => {
+    const { language } = req.body || {};
+    if (!["en", "hi", "mr"].includes(language))
+      return res.status(400).json({ error: "Choose English, Hindi or Marathi." });
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { language } },
+      { new: true, runValidators: true },
+    );
+    if (!user) return res.status(404).json({ error: "Please sign in again." });
+    res.json({ user: safe(user) });
+  }),
+);
 app.post(
   "/api/course-requests",
   auth,

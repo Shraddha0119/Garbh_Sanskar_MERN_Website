@@ -129,7 +129,7 @@ export default function OfferingsBloom({ tr, go }) {
             {PETALS.map((p, i) => <li key={p.title} className={visible.includes(i) ? 'is-on' : ''} />)}
           </ol>
           <p className="gs-sr" aria-live="polite">
-            {tr('Showing offerings')} {first}–{last} {tr('of')} 10
+            {tr('Showing offerings {first}–{last} of {total}', { first, last, total: 10 })}
           </p>
 
           <div className="gs-offer-foot">

@@ -1,0 +1,25 @@
+/* Language selector shared by every header. */
+.language-select{position:relative;display:inline-flex;align-items:center;flex:0 0 auto}
+.language-select-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);display:flex;color:#8a5a64;pointer-events:none;z-index:1}
+.language-select select{appearance:none;-webkit-appearance:none;min-height:36px;padding:7px 30px 7px 33px;border:1px solid rgba(197,161,107,.55);border-radius:999px;background:rgba(255,255,255,.75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23633B46' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:#633b46;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.language-select select:hover{border-color:#c5a16b;background-color:#fff}
+.language-select select:focus-visible{outline:2px solid #c5a16b;outline-offset:3px}
+.site-header nav .language-select{margin-left:auto}
+.site-header nav .language-select select{padding-left:33px}
+.auth-language{display:flex;justify-content:flex-end;align-items:center;gap:14px;flex-wrap:wrap}
+@media (max-width:900px){.site-header .nav nav .language-select{margin-left:0;width:100%}.site-header .nav nav .language-select select{width:100%;margin-top:6px}}
+/* Hindi / Marathi versions of admin content */
+.translation-fields{margin:14px 0;border:1px solid #ead9c6;border-radius:12px;background:#fffaf3;padding:0 14px}
+.translation-fields summary{cursor:pointer;padding:12px 0;font-weight:700;color:#633b46;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.translation-fields summary small{font-weight:400;color:#8c7768}
+.translation-fields-hint{margin:0 0 10px;font-size:13px;color:#7d6a5d}
+.translation-fields-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding-bottom:14px}
+.translation-fields fieldset{border:1px solid #ecdfd0;border-radius:10px;padding:10px 12px;margin:0;background:#fff}
+.translation-fields legend{padding:0 6px;font-weight:700;color:#7a263a}
+.translation-fields label{display:block;margin:6px 0}
+.translation-fields input,.translation-fields textarea{width:100%}
+.admin-language{margin-left:4px}
+/* Mother dashboard header: keep the selector clear of the header's pill styles */
+.journey-app-status .language-select-icon{display:flex;padding:0;border-radius:0;background:none;color:#8a5a64}
+.journey-app-status .language-select select{background-color:#fff;border-color:#c5a16b;box-shadow:0 2px 8px rgba(99,59,70,.08)}
+.dashboard-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

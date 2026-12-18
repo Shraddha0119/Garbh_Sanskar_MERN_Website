@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./purchase.css";
 import "./journey-reference.css";
 import "./purchase-checkout.css";
+import { useI18n, LANGUAGES } from "../i18n";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const res = await fetch(API + path, {
@@ -26,6 +27,7 @@ export default function DemoPurchaseFlow({
   onClose,
   onDashboard = () => window.location.assign("/dashboard"),
 }) {
+  const { t, tc, lang, formatDate } = useI18n();
   const [step, setStep] = useState("details"),
     [me, setMe] = useState(null),
     [purchase, setPurchase] = useState(null),
@@ -170,58 +172,58 @@ export default function DemoPurchaseFlow({
         <div className="payment-success">
           <div className="success-celebration">
             <span className="success-icon">✓</span>
-            <p className="home-kicker">PAYMENT DETAILS SUBMITTED</p>
-            <span className="ck-wait-pill" role="status">Waiting for admin approval</span>
-            <h2>Thank you — we’re reviewing your payment</h2>
-            <p>Your UPI transaction ID has been submitted. Our care team will verify the payment before approving your course access.</p>
+            <p className="home-kicker">{t("PAYMENT DETAILS SUBMITTED")}</p>
+            <span className="ck-wait-pill" role="status">{t("Waiting for admin approval")}</span>
+            <h2>{t("Thank you — we’re reviewing your payment")}</h2>
+            <p>{t("Your UPI transaction ID has been submitted. Our care team will verify the payment before approving your course access.")}</p>
             <div className="approval-pending-message" role="status">
-              <strong>Verification and approval pending</strong>
-              <span>We’ll notify you when your activities are unlocked. You can safely return to your dashboard while you wait.</span>
+              <strong>{t("Verification and approval pending")}</strong>
+              <span>{t("We’ll notify you when your activities are unlocked. You can safely return to your dashboard while you wait.")}</span>
             </div>
           </div>
           <div className="success-next-steps">
-            <div className="done"><span>1</span><strong>Registration</strong><small>Details saved</small></div>
-            <div className="done"><span>2</span><strong>Payment details</strong><small>Submitted for verification</small></div>
-            <div><span>3</span><strong>Admin approval</strong><small>Access unlocks after review</small></div>
-            <div><span>4</span><strong>Journey begins</strong><small>Daily activities unlock</small></div>
+            <div className="done"><span>1</span><strong>{t("Registration")}</strong><small>{t("Details saved")}</small></div>
+            <div className="done"><span>2</span><strong>{t("Payment details")}</strong><small>{t("Submitted for verification")}</small></div>
+            <div><span>3</span><strong>{t("Admin approval")}</strong><small>{t("Access unlocks after review")}</small></div>
+            <div><span>4</span><strong>{t("Journey begins")}</strong><small>{t("Daily activities unlock")}</small></div>
           </div>
           <dl>
             <div>
-              <dt>Transaction ID</dt>
+              <dt>{t("Transaction ID")}</dt>
               <dd>{purchase.providerPaymentId}</dd>
             </div>
             <div>
-              <dt>Order ID</dt>
+              <dt>{t("Order ID")}</dt>
               <dd>{purchase.providerOrderId}</dd>
             </div>
             <div>
-              <dt>Course</dt>
-              <dd>{course.title}</dd>
+              <dt>{t("Course")}</dt>
+              <dd>{tc(course, "title")}</dd>
             </div>
             <div>
-              <dt>Amount submitted</dt>
+              <dt>{t("Amount submitted")}</dt>
               <dd>{money(purchase.amountMinor, purchase.currency)}</dd>
             </div>
             <div>
-              <dt>Submission date</dt>
-              <dd>{new Date(purchase.paidAt).toLocaleString()}</dd>
+              <dt>{t("Submission date")}</dt>
+              <dd>{formatDate(purchase.paidAt, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</dd>
             </div>
             <div>
-              <dt>Payment Status</dt>
-              <dd>Awaiting verification</dd>
+              <dt>{t("Payment Status")}</dt>
+              <dd>{t("Awaiting verification")}</dd>
             </div>
             <div>
-              <dt>Course Approval</dt>
-              <dd>Waiting for Admin Approval</dd>
+              <dt>{t("Course Approval")}</dt>
+              <dd>{t("Waiting for Admin Approval")}</dd>
             </div>
           </dl>
-          {error && <p className="purchase-error" role="alert">{error}</p>}
+          {error && <p className="purchase-error" role="alert">{t(error)}</p>}
           <div className="receipt-actions">
             <button className="home-button" onClick={onDashboard}>
-              Go to My Dashboard →
+              {t("Go to My Dashboard")} →
             </button>
           </div>
-          <p className="success-help">Need help? WhatsApp our care team at <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">+91 75888 01255</a>.</p>
+          <p className="success-help">{t("Need help? WhatsApp our care team at")} <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">+91 75888 01255</a>.</p>
         </div>
       </section>
     );
@@ -230,64 +232,64 @@ export default function DemoPurchaseFlow({
       <section className="purchase-screen ck-screen wrap">
         <div className="ck-top">
           <button className="purchase-back" onClick={() => setStep("details")}>
-            ← Purchase details
+            ← {t("Purchase details")}
           </button>
           <CheckoutSteps current={2} />
         </div>
         <div className="ck-pay">
           <div className="ck-pay-info">
-            <p className="home-kicker">GARBH SANSKAR CENTRE</p>
-            <h2>Pay securely with UPI</h2>
+            <p className="home-kicker">{t("GARBH SANSKAR CENTRE")}</p>
+            <h2>{t("Pay securely with UPI")}</h2>
             <p className="ck-pay-lead">
-              Scan the QR and pay {money(purchase.amountMinor, purchase.currency)}.
+              {t("Scan the QR and pay {amount}.", { amount: money(purchase.amountMinor, purchase.currency) })}
             </p>
             <dl className="ck-order">
-              <div><dt>Course</dt><dd>{course.title}</dd></div>
-              <div><dt>Duration</dt><dd>9 Months</dd></div>
-              <div><dt>Order ID</dt><dd><strong>{purchase.providerOrderId}</strong></dd></div>
+              <div><dt>{t("Course")}</dt><dd>{tc(course, "title")}</dd></div>
+              <div><dt>{t("Duration")}</dt><dd>{t("9 Months")}</dd></div>
+              <div><dt>{t("Order ID")}</dt><dd><strong>{purchase.providerOrderId}</strong></dd></div>
               <div className="ck-order-total">
-                <dt>Total</dt>
+                <dt>{t("Total")}</dt>
                 <dd>{money(purchase.amountMinor, purchase.currency)}</dd>
               </div>
             </dl>
             <ol className="ck-howto">
-              <li><span>1</span>Scan this QR with PhonePe, GPay or your UPI app.</li>
-              <li><span>2</span>Complete the payment and copy the UPI transaction ID.</li>
-              <li><span>3</span>Submit the transaction ID below for admin verification.</li>
+              <li><span>1</span>{t("Scan this QR with PhonePe, GPay or your UPI app.")}</li>
+              <li><span>2</span>{t("Complete the payment and copy the UPI transaction ID.")}</li>
+              <li><span>3</span>{t("Submit the transaction ID below for admin verification.")}</li>
             </ol>
           </div>
           <div className="ck-pay-qr">
             <div className="ck-qr-frame">
               <img
                 src="/payment-qr.png"
-                alt="Garbh Sanskar UPI payment QR code"
+                alt={t("Garbh Sanskar UPI payment QR code")}
               />
             </div>
-            <small>SCAN TO PAY WITH UPI</small>
+            <small>{t("SCAN TO PAY WITH UPI")}</small>
             <span
               className={"ck-state " + (failed ? "failed" : "pending")}
             >
-              {failed ? "Previous payment was not submitted" : "Waiting for payment confirmation"}
+              {t(failed ? "Previous payment was not submitted" : "Waiting for payment confirmation")}
             </span>
-            {failed && <p className="ck-failed-note">Please complete your UPI payment and submit the transaction ID below.</p>}
+            {failed && <p className="ck-failed-note">{t("Please complete your UPI payment and submit the transaction ID below.")}</p>}
             <form className="ck-tx-form" onSubmit={submitQrPayment}>
-              <label htmlFor="upi-transaction-id">UPI transaction ID</label>
+              <label htmlFor="upi-transaction-id">{t("UPI transaction ID")}</label>
               <input
                 id="upi-transaction-id"
                 value={transactionId}
                 onChange={(e) => setTransactionId(e.target.value)}
-                placeholder="e.g. 423456789012"
+                placeholder={t("e.g. {example}", { example: "423456789012" })}
                 minLength={4}
                 maxLength={120}
                 required
               />
               <button className="ck-gold-button" disabled={busy}>
-                {busy ? "Submitting…" : "I’ve completed payment →"}
+                {t(busy ? "Submitting…" : "I’ve completed payment →")}
               </button>
             </form>
             {error && (
               <p className="purchase-error" role="alert">
-                {error}
+                {t(error)}
               </p>
             )}
           </div>
@@ -299,19 +301,19 @@ export default function DemoPurchaseFlow({
       <div className="ck-head">
         <div>
           <button className="purchase-back" onClick={onClose}>
-            ← Courses
+            ← {t("Courses")}
           </button>
-          <h2>Begin your nine-month journey</h2>
+          <h2>{t("Begin your nine-month journey")}</h2>
         </div>
         <CheckoutSteps current={1} />
       </div>
       <div className="ck-grid">
         <form className="ck-form" onSubmit={proceed}>
           <fieldset className="ck-fieldset">
-            <legend>About you</legend>
+            <legend>{t("About you")}</legend>
             <div className="ck-row ck-row-3">
               <label>
-                Full Name
+                {t("Full Name")}
                 <input
                   name="fullName"
                   required
@@ -321,7 +323,7 @@ export default function DemoPurchaseFlow({
                 />
               </label>
               <label>
-                Email Address
+                {t("Email Address")}
                 <input
                   name="email"
                   type="email"
@@ -332,7 +334,7 @@ export default function DemoPurchaseFlow({
                 />
               </label>
               <label>
-                Mobile Number
+                {t("Mobile Number")}
                 <input
                   name="mobile"
                   type="tel"
@@ -345,67 +347,65 @@ export default function DemoPurchaseFlow({
             </div>
             <div className="ck-row ck-row-3">
               <label>
-                Preferred Language
-                <select name="language" defaultValue={me?.language || "en"}>
-                  <option value="en">English</option>
-                  <option value="hi">Hindi</option>
-                  <option value="mr">Marathi</option>
+                {t("Preferred Language")}
+                <select name="language" key={lang} defaultValue={lang}>
+                  {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.native}</option>)}
                 </select>
               </label>
               <label className="ck-span-2">
-                Full Address
+                {t("Full Address")}
                 <textarea name="address" required maxLength="500" rows="1" autoComplete="street-address" />
               </label>
             </div>
           </fieldset>
           <fieldset className="ck-fieldset ck-dates">
             <legend>
-              Pregnancy dates <small>optional · helps us place you on the right week</small>
+              {t("Pregnancy dates")} <small>{t("optional · helps us place you on the right week")}</small>
             </legend>
             <div className="ck-row">
               <label>
-                Expected Delivery Date
+                {t("Expected Delivery Date")}
                 <input name="expectedDeliveryDate" type="date" />
               </label>
               <label>
-                Pregnancy Start Date / LMP
+                {t("Pregnancy Start Date / LMP")}
                 <input name="lmpDate" type="date" />
               </label>
             </div>
           </fieldset>
           {error && (
             <p className="purchase-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
           <div className="ck-form-foot">
             <div className="ck-consent">
               <label className="check">
                 <input type="checkbox" name="termsAccepted" required />
-                <span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</a>.</span>
+                <span>{t("@accept-prefix")} <a href="/terms" target="_blank" rel="noreferrer">{t("Terms & Conditions")}</a>{t("@accept-suffix-plural")}</span>
               </label>
               <label className="check">
                 <input type="checkbox" name="privacyAccepted" required />
-                <span>I accept the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</span>
+                <span>{t("@accept-prefix")} <a href="/privacy" target="_blank" rel="noreferrer">{t("Privacy Policy")}</a>{t("@accept-suffix-single")}</span>
               </label>
             </div>
             <button className="ck-button" disabled={busy}>
-              {busy ? "Creating order…" : "Continue to secure payment →"}
+              {t(busy ? "Creating order…" : "Continue to secure payment →")}
             </button>
           </div>
         </form>
-        <aside className="ck-summary" aria-label="Your order">
-          <p className="ck-summary-kicker">YOUR ORDER</p>
-          <h3>{course.title}</h3>
-          <p className="ck-summary-meta">9 Months · 36 weekly sessions · 252 daily activity slots</p>
+        <aside className="ck-summary" aria-label={t("Your order")}>
+          <p className="ck-summary-kicker">{t("YOUR ORDER")}</p>
+          <h3>{tc(course, "title")}</h3>
+          <p className="ck-summary-meta">{t("9 Months · 36 weekly sessions · 252 daily activity slots")}</p>
           <div className="ck-summary-total">
-            <span>Total</span>
+            <span>{t("Total")}</span>
             <strong>{money(course.priceMinor, course.currency)}</strong>
           </div>
-          <p className="ck-summary-fine">The price is fixed securely from the published course record.</p>
-          <p className="ck-summary-next">Next you’ll scan a UPI QR, then submit your transaction ID. Access begins after verification and admin approval.</p>
+          <p className="ck-summary-fine">{t("The price is fixed securely from the published course record.")}</p>
+          <p className="ck-summary-next">{t("Next you’ll scan a UPI QR, then submit your transaction ID. Access begins after verification and admin approval.")}</p>
           <p className="ck-summary-help">
-            Need help? <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">WhatsApp +91 75888 01255</a>
+            {t("Need help?")} <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">WhatsApp +91 75888 01255</a>
           </p>
         </aside>
       </div>
@@ -414,9 +414,10 @@ export default function DemoPurchaseFlow({
 }
 
 function CheckoutSteps({ current }) {
+  const { t } = useI18n();
   const steps = ["Your details", "UPI payment", "Admin approval"];
   return (
-    <ol className="ck-steps" aria-label="Checkout progress">
+    <ol className="ck-steps" aria-label={t("Checkout progress")}>
       {steps.map((label, i) => {
         const n = i + 1,
           state = n < current ? "done" : n === current ? "active" : "todo";
@@ -427,7 +428,7 @@ function CheckoutSteps({ current }) {
             aria-current={state === "active" ? "step" : undefined}
           >
             <span aria-hidden="true">{state === "done" ? "✓" : n}</span>
-            {label}
+            {t(label)}
           </li>
         );
       })}
