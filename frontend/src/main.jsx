@@ -68,8 +68,8 @@ return <><header className={"site-header"+(navScrolled?" is-scrolled":"")}><div 
 <FaqChips tr={tr}/>
 <section id="contact" className="home-contact contact-profile wrap">
 <div className="contact-portrait"><img src="/contact-care-illustration.png" alt={tr("Garbh Sanskar care professional")}/></div>
-<div className="contact-content"><p className="home-kicker">✦ &nbsp; {tr("SPEAK WITH OUR CARE TEAM")}</p>
-<form className="contact-profile-form" onSubmit={sendContact}>
+<div className="contact-content"><div className="contact-head"><p className="home-kicker">✦ &nbsp; {tr("SPEAK WITH OUR CARE TEAM")}</p><div className="contact-phone-intro"><h2>{tr("Have a question?")} <em>{tr("We're here for you.")}</em></h2><p className="contact-phone-team"><img src="/contact-care-illustration.png" alt="" /><span><strong>{tr("Garbh Sanskar care team")}</strong>{tr("Write to us and we will get back to you soon.")}</span></p></div></div>
+<form className="contact-profile-form" onSubmit={sendContact}><p className="contact-form-title">{tr("Send us a message")}</p>
 <div className="form-row"><label>{tr("Full name")}<input name="name" required maxLength="100" autoComplete="name" placeholder={tr("Your name")}/></label><label>{tr("Mobile number (optional)")}<input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength="20" pattern="[0-9+() -]{7,20}" placeholder="+91 98765 43210"/></label></div>
 <label>{tr("Email address (optional if mobile is provided)")}<input name="email" type="email" maxLength="254" autoComplete="email" placeholder="you@example.com"/></label>
 <label>{tr("Reason for contact")}<select name="contactReason" required defaultValue=""><option value="" disabled>{tr("Select one")}</option><option value="course">{tr("Course enquiry")}</option><option value="appointment">{tr("Appointment request")}</option><option value="wellness">{tr("Pregnancy wellness question")}</option><option value="support">{tr("Payment or account support")}</option><option value="other">{tr("Other")}</option></select></label>

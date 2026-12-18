@@ -169,3 +169,46 @@ html, body { overflow-x: clip; }
   .admin-shell input, .admin-shell select, .admin-shell textarea { font-size: 16px; max-width: 100%; }
   .admin-shell .admin-modal, .admin-shell [role="dialog"] > * { max-width: calc(100vw - 24px); }
 }
+
+/* ---------- Landing contact: phone "floating card" ---------- */
+/* Desktop and tablet keep the photo layout; these phone-only parts stay hidden there. */
+.contact-phone-intro, .contact-form-title { display: none; }
+@media (max-width: 560px) {
+  #contact.contact-profile { display: block; max-width: none; padding: 0 0 56px; }
+  #contact .contact-portrait { display: none; }
+  #contact .contact-head {
+    position: relative; overflow: hidden;
+    padding: 44px 22px 92px; background: #3E2229;
+  }
+  #contact .contact-head::before, #contact .contact-head::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    border: 1px solid #C5A16B55;
+  }
+  #contact .contact-head::before { right: -48px; top: -48px; width: 190px; height: 190px; }
+  #contact .contact-head::after { right: -14px; top: -14px; width: 122px; height: 122px; border-color: #C5A16B40; }
+  /* Header stacks: doctor photo in a gold arch, then kicker, heading and team line, all centred. */
+  #contact .contact-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #contact .contact-phone-intro, #contact p.contact-phone-team { display: contents; }
+  #contact .contact-phone-team img {
+    order: -1; position: relative; width: 176px; height: 220px; margin: 0 0 22px;
+    object-fit: cover; object-position: 50% 12%;
+    border-radius: 999px 999px 22px 22px; border: 2px solid #D9B77E;
+    box-shadow: 0 0 0 7px #D9B77E1F, 0 22px 40px #1A0D1166;
+  }
+  #contact .contact-head .home-kicker { position: relative; margin: 0 0 12px; color: #D9B77E; }
+  #contact .contact-phone-intro h2 { position: relative; margin: 0 0 14px; font-size: 31px; line-height: 1.14; color: #F6E9D8; }
+  #contact .contact-phone-intro h2 em { display: block; color: #E2C08A; font-style: italic; }
+  #contact .contact-phone-team span { position: relative; font-size: 13px; line-height: 1.55; color: #E6D3C2; }
+  #contact .contact-phone-team strong { display: block; color: #F6E9D8; font-weight: 700; }
+  #contact .contact-profile-form {
+    position: relative; margin: -64px 14px 0; padding: 22px 18px 20px;
+    background: #FFFCF7; border-top: 3px solid #C5A16B; border-radius: 22px;
+    box-shadow: 0 20px 44px #3E222929;
+  }
+  #contact .contact-form-title { display: block; margin: 0 0 16px; font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1.2; color: #4A2A33; }
+  #contact .contact-profile-form .form-row { display: block; }
+  #contact .contact-profile-form label { margin-bottom: 16px; }
+  #contact .contact-profile-form input:not([type="checkbox"]), #contact .contact-profile-form select, #contact .contact-profile-form textarea { border-color: #E1D1BC; border-radius: 12px; }
+  #contact .contact-profile-form input::placeholder, #contact .contact-profile-form textarea::placeholder { color: #7F6E64; }
+  #contact .contact-profile-form .home-button { border-radius: 26px; }
+}
