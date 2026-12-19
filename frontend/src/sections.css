@@ -344,6 +344,78 @@
 .gs-faq-panel p { margin: 0; padding: 0 76px 24px 28px; font-size: 15px; line-height: 1.75; color: var(--gs-muted); }
 .gs-faq-more { margin-top: 32px; }
 
+/* Rich FAQ answers: short article card with heading, illustration and Read more */
+.gs-faq-rich { padding: 0 28px 26px; }
+.gs-faq-panel .gs-faq-rich p { padding: 0; }
+.gs-faq-rich p + p { margin-top: 12px; }
+.gs-faq-article {
+  margin-top: 18px;
+  padding: 20px 20px 18px;
+  border: 1px solid #F0E2D8;
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(99, 59, 70, .06);
+}
+.gs-faq-article h4 {
+  margin: 0 0 14px;
+  font: 700 18px 'DM Sans', 'Noto Sans Devanagari', sans-serif;
+  color: var(--gs-plum-deep);
+}
+.gs-faq-figure {
+  margin: 0 0 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(99, 59, 70, .14);
+}
+.gs-faq-art { display: block; width: 100%; height: auto; }
+.gs-faq-article p { color: #4f4440; }
+.gs-faq-extra {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .45s var(--gs-ease);
+}
+.gs-faq-extra > div { overflow: hidden; }
+.gs-faq-extra.is-open { grid-template-rows: 1fr; }
+.gs-faq-extra ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.gs-faq-extra li {
+  position: relative;
+  padding: 12px 14px 12px 34px;
+  border-radius: 16px;
+  background: #FBF3EE;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #4f4440;
+}
+.gs-faq-extra li::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 21px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C5A16B;
+}
+.gs-faq-extra li strong { color: var(--gs-plum-deep); font-weight: 700; }
+.gs-faq-panel .gs-faq-rich .gs-faq-note { margin-top: 12px; font-size: 14px; font-style: italic; color: var(--gs-muted); }
+.gs-faq-item .gs-faq-readmore {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 20px;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #EBC9BD;
+  border-radius: 999px;
+  background: #FBEDE8;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gs-plum);
+  transition: background .25s, border-color .25s;
+}
+.gs-faq-item .gs-faq-readmore:hover { background: #F6E0D8; border-color: var(--gs-plum); }
+.gs-faq-item .gs-faq-readmore > span:first-child { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .gs-faq-extra { transition: none; } }
+
 /* --------------------------------------------------------------------------
    3. Testimonials — compact gliding ribbons
    Sized so Reviews + Footer share one desktop screen (1366x768 / 1440x900).
@@ -592,6 +664,9 @@ footer.gs-footer {
   .gs-faq-mark { font-size: 260px; top: -30px; }
   .gs-faq-item button { font-size: 16px; padding: 16px 16px 16px 22px; }
   .gs-faq-panel p { padding: 0 22px 20px; }
+  .gs-faq-rich { padding: 0 16px 18px; }
+  .gs-faq-article { padding: 14px 14px 14px; border-radius: 22px; }
+  .gs-faq-rich > p { padding: 0 6px; }
   .gs-rv-card { width: 290px; }
   footer.gs-footer { padding-top: 26px; }
 }

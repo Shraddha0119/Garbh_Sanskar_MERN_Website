@@ -64,6 +64,32 @@ Object.assign(translations, {
 'Does this replace medical advice?':['क्या यह चिकित्सीय सलाह का विकल्प है?','हे वैद्यकीय सल्ल्याचा पर्याय आहे का?'],
 'No. The platform is for education and general wellness. Always follow your own healthcare professional’s advice.':['नहीं। यह प्लेटफ़ॉर्म शिक्षा और सामान्य स्वास्थ्य जागरूकता के लिए है। हमेशा अपने स्वास्थ्य विशेषज्ञ की सलाह मानें।','नाही. हे व्यासपीठ शिक्षण आणि सामान्य आरोग्य जागरूकतेसाठी आहे. नेहमी आपल्या आरोग्य तज्ज्ञांचा सल्ला पाळा.']
 });
+Object.assign(translations, {
+// FAQ rich answers (who is it for / what science says)
+"Who will find it helpful":["यह किसके लिए उपयोगी है", "हा कोणासाठी उपयुक्त आहे"],
+"Whether this is your first baby or not, the course gives your pregnancy a calm daily rhythm of learning, music, reading and gentle activities. Fathers and family members are welcome to join in too.":["चाहे यह आपका पहला बच्चा हो या नहीं, यह कोर्स आपकी गर्भावस्था को सीखने, संगीत, पढ़ने और सौम्य गतिविधियों की एक शांत दैनिक लय देता है। पिता और परिवार के सदस्य भी इसमें शामिल हो सकते हैं।", "हे तुमचे पहिले बाळ असो वा नसो, हा कोर्स तुमच्या गर्भावस्थेला शिकणे, संगीत, वाचन आणि सौम्य उपक्रमांची एक शांत दैनंदिन लय देतो. बाबा आणि कुटुंबातील सदस्यही यात सहभागी होऊ शकतात."],
+"First-time mothers":["पहली बार माँ बनने वाली", "पहिल्यांदा आई होणाऱ्या"],
+"Simple daily steps and weekly learning help you feel prepared and less anxious.":["आसान दैनिक कदम और साप्ताहिक सीख आपको तैयार और कम चिंतित महसूस कराते हैं।", "सोप्या दैनंदिन पायऱ्या आणि साप्ताहिक शिक्षणामुळे तुम्हाला तयार आणि कमी चिंताग्रस्त वाटते."],
+"Mothers who have done this before":["जो पहले भी माँ बन चुकी हैं", "ज्या आधीही आई झाल्या आहेत"],
+"A quiet routine that gives this pregnancy its own special time.":["एक शांत दिनचर्या, जो इस गर्भावस्था को उसका अपना खास समय देती है।", "एक शांत दिनचर्या, जी या गर्भावस्थेला तिचा स्वतःचा खास वेळ देते."],
+"Working mothers":["कामकाजी माताएँ", "नोकरी करणाऱ्या माता"],
+"Short activities that fit into a busy day, on your phone, at your own pace.":["छोटी गतिविधियाँ जो व्यस्त दिन में भी फ़ोन पर, अपनी गति से की जा सकती हैं।", "छोटे उपक्रम जे व्यस्त दिवसातही फोनवर, आपल्या गतीने करता येतात."],
+"Fathers and family":["पिता और परिवार", "बाबा आणि कुटुंब"],
+"Talking to the baby, music and reading together make everyone part of the journey.":["शिशु से बात करना, साथ में संगीत सुनना और पढ़ना सबको इस यात्रा का हिस्सा बनाता है।", "बाळाशी बोलणे, एकत्र संगीत ऐकणे आणि वाचन यामुळे सर्वजण या प्रवासाचा भाग होतात."],
+"If your pregnancy needs special medical care, check with your doctor before starting any yoga or exercise.":["यदि आपकी गर्भावस्था में विशेष चिकित्सा देखभाल की ज़रूरत है, तो कोई भी योग या व्यायाम शुरू करने से पहले अपने डॉक्टर से पूछें।", "तुमच्या गर्भावस्थेत विशेष वैद्यकीय काळजी आवश्यक असल्यास, कोणताही योग किंवा व्यायाम सुरू करण्यापूर्वी आपल्या डॉक्टरांचा सल्ला घ्या."],
+"What science says":["विज्ञान क्या कहता है", "विज्ञान काय सांगते"],
+"A baby’s brain and body begin forming in the very first weeks of pregnancy and keep growing every single day. That is why a mother’s physical health, emotional wellbeing, nutrition and daily lifestyle matter so much during these nine months.":["शिशु का मस्तिष्क और शरीर गर्भावस्था के शुरुआती हफ़्तों से ही बनना शुरू हो जाता है और हर दिन विकसित होता रहता है। इसलिए इन नौ महीनों में माँ का शारीरिक स्वास्थ्य, भावनात्मक संतुलन, पोषण और दिनचर्या बहुत महत्वपूर्ण होते हैं।", "बाळाचा मेंदू आणि शरीर गर्भावस्थेच्या पहिल्या आठवड्यांपासूनच घडायला सुरुवात होते आणि दररोज वाढत राहते. म्हणूनच या नऊ महिन्यांत आईचे शारीरिक आरोग्य, भावनिक स्वास्थ्य, पोषण आणि दिनचर्या खूप महत्त्वाची असते."],
+"The aim of Garbh Sanskar is not to create a “perfect baby”. It is to help the mother feel calmer and more positive, deepen the bond between mother and baby, and bring nourishing food, gentle yoga, good reading, music and creative activities into everyday life.":["गर्भ संस्कार का उद्देश्य कोई “परफ़ेक्ट बच्चा” बनाना नहीं है। इसका उद्देश्य है माँ को अधिक शांत और सकारात्मक रहने में मदद करना, माँ और शिशु का जुड़ाव गहरा करना, और पौष्टिक आहार, सौम्य योग, अच्छा पढ़ना, संगीत और रचनात्मक गतिविधियों को रोज़ के जीवन का हिस्सा बनाना।", "गर्भ संस्काराचा उद्देश “परफेक्ट बाळ” घडवणे हा नाही. आईला अधिक शांत आणि सकारात्मक राहण्यास मदत करणे, आई आणि बाळामधील नाते अधिक घट्ट करणे, आणि पौष्टिक आहार, सौम्य योग, चांगले वाचन, संगीत व सर्जनशील उपक्रम रोजच्या जीवनाचा भाग बनवणे, हा त्याचा उद्देश आहे."],
+"Your baby can hear":["शिशु सुन सकता है", "बाळ ऐकू शकते"],
+"From around the middle of pregnancy, babies begin to respond to sounds, and newborns often recognise their mother’s voice. Talking, singing and reading aloud are simple ways to connect.":["गर्भावस्था के लगभग मध्य से शिशु आवाज़ों पर प्रतिक्रिया देने लगता है, और नवजात शिशु अक्सर माँ की आवाज़ पहचानते हैं। बात करना, गाना और पढ़कर सुनाना जुड़ने के आसान तरीके हैं।", "साधारण गर्भावस्थेच्या मध्यापासून बाळ आवाजांना प्रतिसाद देऊ लागते, आणि नवजात बाळ अनेकदा आईचा आवाज ओळखते. बोलणे, गाणे आणि मोठ्याने वाचून दाखवणे हे नाते जोडण्याचे सोपे मार्ग आहेत."],
+"Calm matters":["शांति ज़रूरी है", "शांतता महत्त्वाची"],
+"Long-term stress is not good for mother or baby. Breathing practice, prayer, music and rest are gentle ways to feel more settled.":["लंबे समय का तनाव माँ और शिशु दोनों के लिए अच्छा नहीं है। श्वास अभ्यास, प्रार्थना, संगीत और आराम मन को स्थिर करने के सौम्य तरीके हैं।", "दीर्घकाळचा ताण आई आणि बाळ दोघांसाठीही चांगला नसतो. श्वसनाचा सराव, प्रार्थना, संगीत आणि विश्रांती मन स्थिर करण्याचे सौम्य मार्ग आहेत."],
+"Food and movement":["आहार और गतिविधि", "आहार आणि हालचाल"],
+"A balanced diet and doctor-approved activity support healthy growth.":["संतुलित आहार और डॉक्टर द्वारा स्वीकृत व्यायाम स्वस्थ विकास में मदद करते हैं।", "संतुलित आहार आणि डॉक्टरांनी मान्य केलेला व्यायाम निरोगी वाढीस मदत करतात."],
+"Garbh Sanskar works alongside your regular check-ups, never in place of them. Always follow your doctor’s advice.":["गर्भ संस्कार आपकी नियमित जाँचों के साथ चलता है, उनकी जगह कभी नहीं लेता। हमेशा अपने डॉक्टर की सलाह मानें।", "गर्भ संस्कार तुमच्या नियमित तपासण्यांसोबत चालतो, त्यांची जागा कधीच घेत नाही. नेहमी आपल्या डॉक्टरांचा सल्ला पाळा."],
+"Read more":["और पढ़ें", "अधिक वाचा"],
+"Show less":["कम दिखाएँ", "कमी दाखवा"],
+});
 Object.assign(translations, {'Courses':['कोर्स','कोर्स']});
 Object.assign(translations, {'Full Garbh Sanskar Course':['पूरा गर्भ संस्कार कोर्स','संपूर्ण गर्भ संस्कार कोर्स']});
 Object.assign(translations, {
