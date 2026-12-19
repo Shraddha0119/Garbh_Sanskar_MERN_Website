@@ -58,6 +58,25 @@ const validEmail = (v) =>
   v.length <= 254;
 const validPhone = (v) =>
   typeof v === "string" && /^\+?[\d\s()-]{7,20}$/.test(v);
+// One file per kind for a day's activity: PDF, audio, video, image.
+const MEDIA_KINDS = ["pdf", "audio", "video", "image"];
+const MEDIA_SELECT = MEDIA_KINDS.map((k) => "+activities.media." + k).join(" ");
+const mediaInvalid = (b) =>
+  (b.media !== undefined &&
+    (typeof b.media !== "object" ||
+      !b.media ||
+      MEDIA_KINDS.some((k) => b.media[k] && !fileKey(b.media[k])))) ||
+  (b.mediaNames !== undefined && (typeof b.mediaNames !== "object" || !b.mediaNames));
+const cleanMedia = (b) => {
+  const out = {};
+  if (b.media !== undefined)
+    out.media = Object.fromEntries(MEDIA_KINDS.map((k) => [k, b.media[k] || ""]));
+  if (b.mediaNames !== undefined)
+    out.mediaNames = Object.fromEntries(
+      MEDIA_KINDS.map((k) => [k, String(b.mediaNames[k] || "").slice(0, 200)]),
+    );
+  return out;
+};
 const cleanDate = (v) => (v ? new Date(v) : undefined);
 const dateValid = (v) => !v || !Number.isNaN(new Date(v).getTime());
 const orderId = () =>
@@ -134,6 +153,27 @@ module.exports = function ({ auth, admin }) {
           mimeType: req.file.mimetype,
           size: req.file.size,
         });
+    },
+  );
+  // Lets the admin preview a file they uploaded (PDF, audio, video, image).
+  r.get(
+    "/admin/media/:file",
+    auth,
+    admin,
+    (req, res) => {
+      if (!fileKey(req.params.file))
+        return res.status(400).json({ error: "Invalid file." });
+      let root, resolved;
+      try {
+        root = fs.realpathSync(mediaRoot);
+        resolved = fs.realpathSync(path.join(root, req.params.file));
+      } catch {
+        return res.status(404).json({ error: "File not found." });
+      }
+      if (path.dirname(resolved) !== root)
+        return res.status(403).json({ error: "Invalid media location." });
+      res.set("Cache-Control", "private, no-store");
+      res.sendFile(resolved);
     },
   );
   r.get(
@@ -386,7 +426,7 @@ module.exports = function ({ auth, admin }) {
       if (!course) return res.status(404).json({ error: "Course not found." });
       const lessons = await Lesson.find({ course: course._id, published: true })
         .select(
-          "-videoFile -video.captionsFile -video.thumbnailFile -resources.file -activities.resource.file",
+          "-videoFile -video.captionsFile -video.thumbnailFile -resources.file -activities.resource.file -activities.media",
         )
         .populate("activities.category", "name translations")
         .sort({ week: 1 })
@@ -625,7 +665,7 @@ module.exports = function ({ auth, admin }) {
         _id: req.params.lessonId,
         course: req.params.courseId,
         published: true,
-      }).select("+videoFile +resources.file +activities.resource.file");
+      }).select("+videoFile +resources.file +activities.resource.file " + MEDIA_SELECT);
       if (!lesson) return res.status(404).json({ error: "Lesson not found." });
       const currentWeek =
         Math.floor(
@@ -643,7 +683,10 @@ module.exports = function ({ auth, admin }) {
             ? lesson.resources.id(req.params.resourceId)?.file
             : req.params.kind === "activity"
               ? lesson.activities.id(req.params.resourceId)?.resource?.file
-              : null;
+              : req.params.kind.startsWith("activity-") &&
+                  MEDIA_KINDS.includes(req.params.kind.slice(9))
+                ? lesson.activities.id(req.params.resourceId)?.media?.[req.params.kind.slice(9)]
+                : null;
       if (!fileKey(key))
         return res.status(404).json({
           error:
@@ -700,7 +743,7 @@ module.exports = function ({ auth, admin }) {
       res.json({
         lessons: await Lesson.find({ course: req.params.courseId })
           .select(
-            "+videoFile +video.captionsFile +video.thumbnailFile +resources.file +activities.resource.file",
+            "+videoFile +video.captionsFile +video.thumbnailFile +resources.file +activities.resource.file " + MEDIA_SELECT,
           )
           .populate("activities.category", "name translations")
           .sort({ week: 1 })
@@ -1006,7 +1049,7 @@ module.exports = function ({ auth, admin }) {
       const lesson = await Lesson.findOne({
         course: req.params.courseId,
         week: Number(req.params.week),
-      }).select("+activities.resource.file");
+      }).select("+activities.resource.file " + MEDIA_SELECT);
       if (!lesson)
         return res
           .status(404)
@@ -1020,7 +1063,8 @@ module.exports = function ({ auth, admin }) {
         !a.title.trim() ||
         !["draft", "published", "scheduled"].includes(a.status || "draft") ||
         !["pending", "reviewed"].includes(a.reviewStatus || "pending") ||
-        (a.resource?.file && !fileKey(a.resource.file))
+        (a.resource?.file && !fileKey(a.resource.file)) ||
+        mediaInvalid(a)
       )
         return res.status(400).json({ error: "Invalid activity details." });
       if (a.status === "published" && a.reviewStatus !== "reviewed")
@@ -1030,6 +1074,7 @@ module.exports = function ({ auth, admin }) {
       lesson.activities.push({
         ...a,
         translations: cleanTranslations(a.translations, ACTIVITY_FIELDS),
+        ...cleanMedia(a),
         day: Number(a.day),
         title: a.title.trim(),
         order:
@@ -1050,7 +1095,7 @@ module.exports = function ({ auth, admin }) {
       const lesson = await Lesson.findOne({
         course: req.params.courseId,
         week: Number(req.params.week),
-      }).select("+activities.resource.file");
+      }).select("+activities.resource.file " + MEDIA_SELECT);
       const activity = lesson?.activities.id(req.params.activityId);
       if (!activity)
         return res.status(404).json({ error: "Activity not found." });
@@ -1063,11 +1108,17 @@ module.exports = function ({ auth, admin }) {
         });
       if (req.body.resource?.file && !fileKey(req.body.resource.file))
         return res.status(400).json({ error: "Invalid resource filename." });
+      if (mediaInvalid(req.body))
+        return res.status(400).json({ error: "Invalid media file." });
+      const { media, mediaNames, ...rest } = req.body;
       activity.set(
         req.body.translations !== undefined
-          ? { ...req.body, translations: cleanTranslations(req.body.translations, ACTIVITY_FIELDS) }
-          : req.body,
+          ? { ...rest, translations: cleanTranslations(req.body.translations, ACTIVITY_FIELDS) }
+          : rest,
       );
+      const m = cleanMedia(req.body);
+      if (m.media) for (const k of MEDIA_KINDS) activity.set("media." + k, m.media[k]);
+      if (m.mediaNames) for (const k of MEDIA_KINDS) activity.set("mediaNames." + k, m.mediaNames[k]);
       await lesson.save();
       res.json({ activity });
     }),

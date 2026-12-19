@@ -230,6 +230,15 @@ export function MyCourses({ token }) {
       setError(e.message);
     }
   }
+  /* Fetches a protected activity file and returns a temporary link for the players. */
+  async function mediaUrl(lesson, kind, id) {
+    const response = await fetch(
+      `${API}/my-courses/${course.course._id}/lessons/${lesson._id}/media/${kind}/${id}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!response.ok) throw Error("This material is not available.");
+    return URL.createObjectURL(await response.blob());
+  }
   async function media(lesson, kind, id) {
     try {
       const response = await fetch(
@@ -334,7 +343,7 @@ export function MyCourses({ token }) {
           </div>
         </section>
       )}
-      {course && <MotherJourneyDashboard data={course} onToggle={toggle} onMedia={media} onVideoComplete={completeVideo} onDismissAnnouncement={dismissAnnouncement} onReadAnnouncement={readAnnouncement} />}
+      {course && <MotherJourneyDashboard data={course} onToggle={toggle} onMedia={media} loadMedia={mediaUrl} onVideoComplete={completeVideo} onDismissAnnouncement={dismissAnnouncement} onReadAnnouncement={readAnnouncement} />}
     </div>
   );
 }

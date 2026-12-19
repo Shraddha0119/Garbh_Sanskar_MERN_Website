@@ -36,7 +36,44 @@ const youtubeLink = (activity) => {
   return query ? `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}` : "";
 };
 
-export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVideoComplete, onDismissAnnouncement = () => {}, onReadAnnouncement = () => {}, previewMode = false }) {
+/* Files the admin added to an activity, shown right inside the activity. */
+const MEDIA_ORDER = ["video", "audio", "pdf", "image"];
+function ActivityMedia({ activity, loadMedia }) {
+  const { t } = useI18n();
+  const kinds = MEDIA_ORDER.filter((k) => activity.mediaNames?.[k]);
+  const [urls, setUrls] = useState({});
+  const [failed, setFailed] = useState({});
+  useEffect(() => {
+    let live = true;
+    const made = [];
+    setUrls({});
+    setFailed({});
+    kinds.forEach((k) =>
+      loadMedia(activity.lesson, "activity-" + k, activity._id)
+        .then((u) => { made.push(u); if (live) setUrls((x) => ({ ...x, [k]: u })); })
+        .catch(() => live && setFailed((x) => ({ ...x, [k]: true }))),
+    );
+    return () => { live = false; made.forEach((u) => URL.revokeObjectURL(u)); };
+  }, [activity._id]);
+  if (!kinds.length) return null;
+  return (
+    <div className="mj-media">
+      {kinds.map((k) => (
+        <section key={k} className={"mj-media-item " + k}>
+          <small>{t({ video: "WATCH", audio: "LISTEN", pdf: "READ", image: "LOOK" }[k])}</small>
+          {failed[k] ? <p className="mj-media-wait">{t("This file could not be opened. Please try again later.")}</p>
+            : !urls[k] ? <p className="mj-media-wait">{t("Loading…")}</p>
+            : k === "video" ? <video src={urls[k]} controls playsInline controlsList="nodownload" />
+            : k === "audio" ? <audio src={urls[k]} controls controlsList="nodownload" />
+            : k === "pdf" ? <><iframe src={urls[k]} title={t("PDF")} /><a href={urls[k]} target="_blank" rel="noopener noreferrer">{t("Open PDF full screen")} ↗</a></>
+            : <img src={urls[k]} alt="" />}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMedia, onVideoComplete, onDismissAnnouncement = () => {}, onReadAnnouncement = () => {}, previewMode = false }) {
   const { t, tc, formatDate } = useI18n();
   const {
     enrollment,
@@ -831,6 +868,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
             {tc(selectedActivity, "instructions")?.length > 0 && (
               <ol>{tc(selectedActivity, "instructions").map((instruction, index) => <li key={index}>{instruction}</li>)}</ol>
             )}
+            {loadMedia && <ActivityMedia activity={selectedActivity} loadMedia={loadMedia} />}
             {selectedActivity.safetyNote && <p className="journey-safety"><strong>{t("Safety note:")}</strong> {tc(selectedActivity, "safetyNote")}</p>}
             {selectedSiblings.length > 1 && (
               <div className="mj-switch" aria-label={t("This day's activities")}>

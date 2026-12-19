@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./admin-content-builder.css";
 import MotherJourneyDashboard from "./MotherJourneyDashboard";
 import { WeekGrid } from "./AdminCourseGrid";
+import AdminWeeklyActivities from "./AdminWeeklyActivities";
 import TranslationFields, { readTranslations } from "./TranslationFields";
 import { useI18n } from "../i18n";
 const ACTIVITY_TRANSLATION_FIELDS = [
@@ -55,7 +56,7 @@ const ACTIVITY_TEMPLATES = [
   { name: "Prarthana", icon: "ॐ", duration: "7", title: "Morning Prarthana", description: "Begin the day with a short prayer and a peaceful intention for you and your baby.", instructions: "Sit in a comfortable place.\nRead or listen to your chosen prayer.\nClose with one positive intention.", safetyNote: "Choose a comfortable position and avoid strain." },
   { name: "Story Time", icon: "▤", duration: "12", title: "A Gentle Story for Baby", description: "Read a warm, uplifting story aloud and enjoy a quiet bonding moment.", instructions: "Choose a short positive story.\nRead slowly and clearly.\nPause and share one loving thought with your baby.", safetyNote: "Select calm, age-appropriate and culturally comfortable content." },
 ];
-const TABS = [["video", "Weekly video"], ["activities", "Daily activities"], ["announcements", "Announcements"], ["categories", "Categories"]];
+const TABS = [["video", "Weekly video"], ["activities", "Weekly activities"], ["announcements", "Announcements"], ["categories", "Categories"]];
 export default function AdminContentManagement({ token, initialWeek = 1, tab = "video", onTab = () => {} }) {
   const { t, tc } = useI18n();
   const [editingActivity, setEditingActivity] = useState(null);
@@ -74,7 +75,8 @@ export default function AdminContentManagement({ token, initialWeek = 1, tab = "
     [announcementDraft, setAnnouncementDraft] = useState(""),
     [showMemberPreview, setShowMemberPreview] = useState(false),
     [message, setMessage] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [advanced, setAdvanced] = useState(false);
   const lesson = lessons.find((x) => x.week === week);
   useEffect(() => { setWeek(initialWeek); }, [initialWeek]);
   useEffect(() => {
@@ -298,7 +300,21 @@ export default function AdminContentManagement({ token, initialWeek = 1, tab = "
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => onTab(id)}>{t(label)}</button>
         ))}
       </div>
-      <div className="admin-box content-week-picker" hidden={tab !== "video" && tab !== "activities"}>
+      {tab === "activities" && course && (
+        <AdminWeeklyActivities
+          token={token}
+          courseId={course}
+          weeks={Math.min(52, courses.find((c) => c._id === course)?.durationWeeks || 36)}
+          week={week}
+          onWeek={setWeek}
+          lessons={lessons}
+          categories={categories}
+          onChanged={async () => { const d = await api(`/admin/courses/${course}/lessons`, token); setLessons(d.lessons); }}
+          advanced={advanced}
+          onAdvanced={setAdvanced}
+        />
+      )}
+      <div className="admin-box content-week-picker" hidden={tab !== "video" && !(tab === "activities" && advanced)}>
         <div className="admin-box-head">
           <div>
             <h2>{t("Choose a week")}</h2>
@@ -322,7 +338,7 @@ export default function AdminContentManagement({ token, initialWeek = 1, tab = "
       </div>
       {error && <p className="admin-alert" role="alert">{t(error)}</p>}
       {message && <p className="admin-success" role="status">{t(message)}</p>}
-      <div className="admin-box content-upload" hidden={tab !== "video" && tab !== "activities"}>
+      <div className="admin-box content-upload" hidden={tab !== "video" && !(tab === "activities" && advanced)}>
         <label>
           {t("Upload file")} <small>{t("Image, audio, MP4, PDF or VTT · max 100 MB")}</small>
           <input type="file" accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/mp4,video/mp4,application/pdf,text/vtt" onChange={uploadMedia} />
@@ -450,7 +466,7 @@ export default function AdminContentManagement({ token, initialWeek = 1, tab = "
           </form>
         )}
       </div>
-      <div className="admin-box" hidden={tab !== "activities"}>
+      <div className="admin-box" hidden={tab !== "activities" || !advanced}>
         <div className="admin-box-head">
           <div>
             <h2>{t("Ideas")}</h2>
@@ -467,7 +483,7 @@ export default function AdminContentManagement({ token, initialWeek = 1, tab = "
           </p>
         ))}
       </div>
-      <div className="admin-box" hidden={tab !== "activities"}>
+      <div className="admin-box" hidden={tab !== "activities" || !advanced}>
         <div className="admin-box-head builder-heading">
           <div>
             <h2>{t("Add daily activity")}</h2>
