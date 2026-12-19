@@ -231,7 +231,7 @@ export default function AdminWeeklyActivities({ token, courseId, weeks = 36, wee
                 <span className="wa-day-top"><strong>{t(DAYS[d].name)}</strong><span className={"wa-status " + (on ? "ok" : a ? "draft" : "no")}>{on ? "✓ " + t("Added") : a ? t("Hidden") : t("Not added")}</span></span>
                 <span className="wa-theme">{t(DAYS[d].theme)}</span>
                 <span className="wa-title">{a ? a.title : t("No activity yet")}</span>
-                <span className="wa-icons">{files.length ? files.map((k) => <i key={k.id} className={"wa-kind " + k.id} title={t(k.label)}><KindIcon kind={k.id} size={15} /></i>) : <small>{t("No files")}</small>}</span>
+                <span className="wa-icons">{KINDS.map((k) => { const has = files.includes(k); return <i key={k.id} className={"wa-kind " + k.id + (has ? "" : " off")} title={t(k.label) + " · " + t(has ? "Uploaded" : "Not added")}><KindIcon kind={k.id} size={15} /><b>{t(k.label)}</b></i>; })}</span>
                 <span className="wa-edit">{a ? t("Edit") : "+ " + t("Add")}</span>
               </button>
             );
