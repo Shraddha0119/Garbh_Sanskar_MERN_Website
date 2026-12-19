@@ -90,6 +90,34 @@ Object.assign(translations, {
 "Read more":["और पढ़ें", "अधिक वाचा"],
 "Show less":["कम दिखाएँ", "कमी दाखवा"],
 });
+Object.assign(translations, {
+// FAQ rich answers (course length / enrolment / fees)
+"What the nine months look like":["नौ महीने कैसे बीतेंगे", "नऊ महिने कसे असतील"],
+"The course walks with your pregnancy week by week. Each week brings one learning video, and each day has a few small activities such as music, reading, prayer, gentle yoga and talking to your baby.":["यह कोर्स हफ़्ते-दर-हफ़्ते आपकी गर्भावस्था के साथ चलता है। हर हफ़्ते एक सीखने वाला वीडियो आता है, और हर दिन संगीत, पढ़ना, प्रार्थना, सौम्य योग और शिशु से बात करने जैसी कुछ छोटी गतिविधियाँ होती हैं।", "हा कोर्स आठवड्यागणिक तुमच्या गर्भावस्थेसोबत चालतो. दर आठवड्याला एक शिकवणारा व्हिडिओ येतो, आणि दररोज संगीत, वाचन, प्रार्थना, सौम्य योग आणि बाळाशी गप्पा असे काही छोटे उपक्रम असतात."],
+"A new learning video for every week of pregnancy.":["गर्भावस्था के हर हफ़्ते के लिए एक नया वीडियो।", "गर्भावस्थेच्या प्रत्येक आठवड्यासाठी एक नवा व्हिडिओ."],
+"Short activities for mind, body and heart that take only a few minutes.":["मन, शरीर और हृदय के लिए छोटी गतिविधियाँ, जिनमें बस कुछ ही मिनट लगते हैं।", "मन, शरीर आणि हृदयासाठी छोटे उपक्रम, ज्यांना फक्त काही मिनिटे लागतात."],
+"At your own pace":["अपनी गति से", "आपल्या गतीने"],
+"Do the activities at a time that suits your day, from your phone or computer.":["अपने फ़ोन या कंप्यूटर से, दिन में जब सुविधा हो तब गतिविधियाँ करें।", "आपल्या फोन किंवा कॉम्प्युटरवरून, दिवसात सोयीच्या वेळी उपक्रम करा."],
+"Four simple steps":["चार आसान कदम", "चार सोप्या पायऱ्या"],
+"Joining takes only a few minutes from your phone. After you pay, our care team checks the payment and opens your course.":["फ़ोन से जुड़ने में बस कुछ मिनट लगते हैं। भुगतान के बाद हमारी केयर टीम भुगतान जाँचती है और आपका कोर्स शुरू कर देती है।", "फोनवरून प्रवेश घ्यायला फक्त काही मिनिटे लागतात. पेमेंटनंतर आमची केअर टीम पेमेंट तपासते आणि तुमचा कोर्स सुरू करते."],
+"1. Create your account":["1. अपना खाता बनाएँ", "1. आपले खाते तयार करा"],
+"Sign up with your email or with Google.":["अपने ईमेल या Google से साइन अप करें।", "आपल्या ईमेलने किंवा Google ने साइन अप करा."],
+"2. Choose the course":["2. कोर्स चुनें", "2. कोर्स निवडा"],
+"Open the course and fill in a few details.":["कोर्स खोलें और कुछ जानकारी भरें।", "कोर्स उघडा आणि काही माहिती भरा."],
+"3. Pay by UPI QR":["3. UPI QR से भुगतान करें", "3. UPI QR ने पेमेंट करा"],
+"Scan the QR with any UPI app and enter the transaction ID.":["किसी भी UPI ऐप से QR स्कैन करें और ट्रांज़ैक्शन ID डालें।", "कोणत्याही UPI ॲपने QR स्कॅन करा आणि ट्रान्झॅक्शन ID भरा."],
+"4. Get access":["4. प्रवेश पाएँ", "4. प्रवेश मिळवा"],
+"The care team verifies the payment and approves your course access.":["केयर टीम भुगतान की पुष्टि करके आपका कोर्स प्रवेश मंज़ूर करती है।", "केअर टीम पेमेंटची खात्री करून तुमचा कोर्स प्रवेश मंजूर करते."],
+"Need help at any step? Use the contact form and our team will guide you.":["किसी भी कदम पर मदद चाहिए? संपर्क फ़ॉर्म भरें, हमारी टीम आपका मार्गदर्शन करेगी।", "कोणत्याही टप्प्यावर मदत हवी आहे? संपर्क फॉर्म भरा, आमची टीम तुम्हाला मार्गदर्शन करेल."],
+"What your fee includes":["आपकी फ़ीस में क्या शामिल है", "तुमच्या फीमध्ये काय समाविष्ट आहे"],
+"You see the exact price on the checkout page before you pay. Payment is made by UPI QR, and the course opens once the care team has verified it.":["भुगतान से पहले चेकआउट पेज पर आपको सही कीमत दिखती है। भुगतान UPI QR से होता है, और केयर टीम की पुष्टि के बाद कोर्स शुरू हो जाता है।", "पेमेंट करण्यापूर्वी चेकआउट पेजवर तुम्हाला नेमकी किंमत दिसते. पेमेंट UPI QR ने होते, आणि केअर टीमने खात्री केल्यावर कोर्स सुरू होतो."],
+"The full nine-month journey":["पूरी नौ महीने की यात्रा", "संपूर्ण नऊ महिन्यांचा प्रवास"],
+"Weekly learning videos and daily activities for every week of pregnancy.":["गर्भावस्था के हर हफ़्ते के लिए साप्ताहिक वीडियो और दैनिक गतिविधियाँ।", "गर्भावस्थेच्या प्रत्येक आठवड्यासाठी साप्ताहिक व्हिडिओ आणि दैनंदिन उपक्रम."],
+"Your own dashboard":["आपका अपना डैशबोर्ड", "तुमचा स्वतःचा डॅशबोर्ड"],
+"See your week, today’s activities and your progress in one place.":["अपना हफ़्ता, आज की गतिविधियाँ और अपनी प्रगति एक ही जगह देखें।", "तुमचा आठवडा, आजचे उपक्रम आणि तुमची प्रगती एकाच ठिकाणी पहा."],
+"Care team support":["केयर टीम की मदद", "केअर टीमची मदत"],
+"Reach the team through the contact form whenever you have a question.":["कोई भी सवाल हो तो संपर्क फ़ॉर्म से टीम तक पहुँचें।", "कोणताही प्रश्न असल्यास संपर्क फॉर्मद्वारे टीमशी संपर्क साधा."],
+});
 Object.assign(translations, {'Courses':['कोर्स','कोर्स']});
 Object.assign(translations, {'Full Garbh Sanskar Course':['पूरा गर्भ संस्कार कोर्स','संपूर्ण गर्भ संस्कार कोर्स']});
 Object.assign(translations, {

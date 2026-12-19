@@ -31,9 +31,53 @@ const FAQS = [
       note: 'If your pregnancy needs special medical care, check with your doctor before starting any yoga or exercise.',
     },
   },
-  { topic: 'course', q: 'How long is the course?', a: 'The planned course covers nine months and 36 weeks, with one planned video per week and daily activity slots.' },
-  { topic: 'enrol', q: 'How can I enroll?', a: 'Create an account, choose the course, complete the details, and pay securely through the UPI QR. Course access starts after centre approval.' },
-  { topic: 'enrol', q: 'How much does the course cost?', a: 'The current course price is shown securely at checkout. Contact the care team if you need help before paying.' },
+  {
+    topic: 'course',
+    q: 'How long is the course?',
+    a: 'The planned course covers nine months and 36 weeks, with one planned video per week and daily activity slots.',
+    rich: {
+      heading: 'What the nine months look like',
+      art: 'journey',
+      body: 'The course walks with your pregnancy week by week. Each week brings one learning video, and each day has a few small activities such as music, reading, prayer, gentle yoga and talking to your baby.',
+      more: [
+        { title: 'Weekly video', text: 'A new learning video for every week of pregnancy.' },
+        { title: 'Daily activities', text: 'Short activities for mind, body and heart that take only a few minutes.' },
+        { title: 'At your own pace', text: 'Do the activities at a time that suits your day, from your phone or computer.' },
+      ],
+    },
+  },
+  {
+    topic: 'enrol',
+    q: 'How can I enroll?',
+    a: 'Create an account, choose the course, complete the details, and pay securely through the UPI QR. Course access starts after centre approval.',
+    rich: {
+      heading: 'Four simple steps',
+      art: 'enrol',
+      body: 'Joining takes only a few minutes from your phone. After you pay, our care team checks the payment and opens your course.',
+      more: [
+        { title: '1. Create your account', text: 'Sign up with your email or with Google.' },
+        { title: '2. Choose the course', text: 'Open the course and fill in a few details.' },
+        { title: '3. Pay by UPI QR', text: 'Scan the QR with any UPI app and enter the transaction ID.' },
+        { title: '4. Get access', text: 'The care team verifies the payment and approves your course access.' },
+      ],
+      note: 'Need help at any step? Use the contact form and our team will guide you.',
+    },
+  },
+  {
+    topic: 'enrol',
+    q: 'How much does the course cost?',
+    a: 'The current course price is shown securely at checkout. Contact the care team if you need help before paying.',
+    rich: {
+      heading: 'What your fee includes',
+      art: 'fees',
+      body: 'You see the exact price on the checkout page before you pay. Payment is made by UPI QR, and the course opens once the care team has verified it.',
+      more: [
+        { title: 'The full nine-month journey', text: 'Weekly learning videos and daily activities for every week of pregnancy.' },
+        { title: 'Your own dashboard', text: 'See your week, today’s activities and your progress in one place.' },
+        { title: 'Care team support', text: 'Reach the team through the contact form whenever you have a question.' },
+      ],
+    },
+  },
   {
     topic: 'care',
     q: 'Does this replace medical advice?',
@@ -295,7 +339,126 @@ function FamilyArt() {
   );
 }
 
-const ART = { science: ScienceArt, family: FamilyArt };
+function JourneyArt() {
+  const stops = [[70, 282], [128, 250], [186, 262], [244, 226], [300, 196], [352, 210], [404, 170], [456, 140], [512, 104]];
+  return (
+    <svg className="gs-faq-art" viewBox="0 0 600 360" aria-hidden="true" focusable="false">
+      <ArtDefs />
+      <rect width="600" height="360" fill="url(#gsArtWarm)" />
+      <circle cx="520" cy="70" r="180" fill="url(#gsArtSun)" />
+      <Bokeh dots={[[60, 60, 18, '#FFF8EC', 0.8], [300, 40, 14, '#FFFFFF', 0.7], [200, 110, 22, '#FFFFFF', 0.45], [560, 300, 26, '#F6C9B6', 0.55]]} />
+      <path d="M0 250 C120 210 220 260 340 226 S520 170 600 190 V360 H0Z" fill="#DCE3D2" />
+      <path d="M0 300 C140 270 260 316 400 286 S560 260 600 272 V360 H0Z" fill="#B9C8AE" />
+      <path d="M0 336 C160 318 300 350 460 326 S580 316 600 320 V360 H0Z" fill="#94A68B" />
+      {/* the path through nine months */}
+      <path d="M40 300 C100 270 120 246 186 262 S260 220 300 196 S380 216 404 170 S480 120 540 92" fill="none" stroke="#FFF6EA" strokeWidth="16" strokeLinecap="round" opacity=".9" />
+      <path d="M40 300 C100 270 120 246 186 262 S260 220 300 196 S380 216 404 170 S480 120 540 92" fill="none" stroke="#E9BDAF" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
+      {stops.map(([x, y], i) => (
+        <g key={x} filter="url(#gsArtShadow)">
+          <circle cx={x} cy={y} r={i === 8 ? 22 : 16} fill={i === 8 ? 'url(#gsArtOrbPlum)' : 'url(#gsArtOrbGold)'} />
+          <text x={x} y={y + 5} textAnchor="middle" fontSize={i === 8 ? 16 : 13} fontWeight="700" fill={i === 8 ? '#FFF6EA' : '#633B46'} className="gs-faq-art-num">{i + 1}</text>
+        </g>
+      ))}
+      <path d="M540 50 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24Z" fill="#C5A16B" filter="url(#gsArtGlow)" />
+      <Leaves x="-14" y="200" />
+      <Leaves x="470" y="230" flip />
+    </svg>
+  );
+}
+
+function EnrolArt() {
+  const qr = [];
+  for (let r = 0; r < 7; r += 1) for (let c = 0; c < 7; c += 1) if ((r * 3 + c * 5 + r * c) % 3 !== 0) qr.push([c, r]);
+  return (
+    <svg className="gs-faq-art" viewBox="0 0 600 360" aria-hidden="true" focusable="false">
+      <ArtDefs />
+      <rect width="600" height="360" fill="url(#gsArtWarm)" />
+      <circle cx="300" cy="170" r="190" fill="url(#gsArtSun)" />
+      <Bokeh dots={[[70, 70, 20, '#FFF8EC', 0.8], [540, 60, 22, '#FFFFFF', 0.6], [520, 310, 26, '#F6C9B6', 0.55], [90, 310, 22, '#FFFFFF', 0.5]]} />
+      <path d="M0 300 C140 270 260 316 400 286 S560 260 600 272 V360 H0Z" fill="#CFD8C6" />
+      {/* dotted arc linking the four steps */}
+      <path d="M120 250 C140 120 220 70 300 64 C380 70 460 120 480 250" fill="none" stroke="#C5A16B" strokeWidth="2.5" strokeDasharray="3 9" strokeLinecap="round" />
+      {/* phone */}
+      <g filter="url(#gsArtShadow)">
+        <rect x="236" y="86" width="128" height="232" rx="24" fill="url(#gsArtMother)" />
+        <rect x="246" y="100" width="108" height="204" rx="16" fill="#FFFBF6" />
+      </g>
+      <rect x="282" y="92" width="36" height="5" rx="2.5" fill="#B5788A" />
+      <rect x="258" y="114" width="84" height="84" rx="10" fill="#FFFFFF" stroke="#E9BDAF" strokeWidth="2" />
+      <g fill="#633B46">
+        {qr.map(([c, r]) => <rect key={`${c}-${r}`} x={266 + c * 10} y={122 + r * 10} width="8" height="8" rx="1.5" />)}
+      </g>
+      <rect x="258" y="212" width="84" height="12" rx="6" fill="#F3E3D3" />
+      <rect x="258" y="232" width="60" height="12" rx="6" fill="#F3E3D3" />
+      <rect x="258" y="260" width="84" height="28" rx="14" fill="#C5A16B" />
+      <path d="M290 274 l6 6 l12 -12" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      {/* four step bubbles */}
+      {[[120, 250, 'url(#gsArtOrbSage)'], [170, 120, 'url(#gsArtOrbGold)'], [430, 120, 'url(#gsArtOrbGold)'], [480, 250, 'url(#gsArtOrbPlum)']].map(([x, y, f], i) => (
+        <g key={x} filter="url(#gsArtShadow)">
+          <circle cx={x} cy={y} r="30" fill={f} />
+          <text x={x} y={y + 7} textAnchor="middle" fontSize="20" fontWeight="700" fill={i === 3 ? '#FFF6EA' : '#4E2B36'} className="gs-faq-art-num">{i + 1}</text>
+        </g>
+      ))}
+      <circle cx="502" cy="228" r="12" fill="#A2B09A" stroke="#FFFFFF" strokeWidth="3" />
+      <path d="M496 228 l4 4 l8 -8" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <Leaves x="-10" y="226" />
+      <Leaves x="470" y="236" flip />
+    </svg>
+  );
+}
+
+function FeesArt() {
+  return (
+    <svg className="gs-faq-art" viewBox="0 0 600 360" aria-hidden="true" focusable="false">
+      <ArtDefs />
+      <rect width="600" height="360" fill="url(#gsArtWarm)" />
+      <circle cx="300" cy="170" r="200" fill="url(#gsArtSun)" />
+      <Bokeh dots={[[60, 60, 18, '#FFF8EC', 0.8], [540, 50, 22, '#FFFFFF', 0.6], [520, 310, 26, '#F6C9B6', 0.55], [90, 320, 22, '#FFFFFF', 0.5]]} />
+      <path d="M0 300 C140 270 260 316 400 286 S560 260 600 272 V360 H0Z" fill="#CFD8C6" />
+      {/* glowing lotus at the centre */}
+      <ellipse cx="300" cy="200" rx="120" ry="90" fill="#FFE7D2" opacity=".7" filter="url(#gsArtBlur)" />
+      <svg x="220" y="120" width="160" height="140" viewBox="0 0 100 80" overflow="visible">
+        <ellipse cx="50" cy="70" rx="46" ry="7" fill="#A2B09A" opacity=".7" />
+        <path d="M50 64 C36 44 40 18 50 4 C60 18 64 44 50 64Z" fill="#E9A08B" />
+        <path d="M50 64 C28 58 12 38 12 20 C32 22 48 42 50 64Z" fill="#F2B7A3" />
+        <path d="M50 64 C72 58 88 38 88 20 C68 22 52 42 50 64Z" fill="#F2B7A3" />
+        <path d="M50 64 C32 62 14 54 2 42 C22 40 42 50 50 64Z" fill="#F7D0C2" />
+        <path d="M50 64 C68 62 86 54 98 42 C78 40 58 50 50 64Z" fill="#F7D0C2" />
+        <circle cx="50" cy="40" r="4" fill="#FFF3D6" />
+      </svg>
+      <g fill="none" strokeLinecap="round" filter="url(#gsArtGlow)">
+        <path d="M250 160 C210 130 180 110 150 104" stroke="url(#gsArtRibbon)" strokeWidth="3" />
+        <path d="M350 160 C390 130 420 110 450 104" stroke="url(#gsArtRibbon)" strokeWidth="3" />
+        <path d="M300 250 C300 270 300 280 300 290" stroke="url(#gsArtRibbon)" strokeWidth="3" />
+      </g>
+      {/* video */}
+      <g filter="url(#gsArtShadow)">
+        <rect x="70" y="62" width="110" height="78" rx="16" fill="#FFFDF9" />
+        <circle cx="125" cy="101" r="22" fill="url(#gsArtOrbPlum)" />
+      </g>
+      <path d="M119 90 L135 101 L119 112Z" fill="#FFF6EA" />
+      {/* calendar */}
+      <g filter="url(#gsArtShadow)">
+        <rect x="420" y="56" width="104" height="88" rx="16" fill="#FFFDF9" />
+        <rect x="420" y="56" width="104" height="24" rx="12" fill="#E9BDAF" />
+      </g>
+      <g fill="#A2B09A">
+        <circle cx="442" cy="98" r="6" /><circle cx="462" cy="98" r="6" /><circle cx="482" cy="98" r="6" /><circle cx="502" cy="98" r="6" />
+        <circle cx="442" cy="122" r="6" /><circle cx="462" cy="122" r="6" /><circle cx="482" cy="122" r="6" />
+      </g>
+      <circle cx="502" cy="122" r="7" fill="#633B46" />
+      {/* care team chat */}
+      <g filter="url(#gsArtShadow)">
+        <path d="M262 274 h76 a16 16 0 0 1 16 16 v20 a16 16 0 0 1 -16 16 h-44 l-14 12 v-12 h-18 a16 16 0 0 1 -16 -16 v-20 a16 16 0 0 1 16 -16Z" fill="#FFFDF9" />
+      </g>
+      <path d="M288 296 c0 -7 10 -8 11 -1 c1 -7 11 -6 11 1 c0 8 -11 13 -11 13 s-11 -5 -11 -13Z" fill="#E9A08B" />
+      <Leaves x="-14" y="230" />
+      <Leaves x="474" y="226" flip />
+    </svg>
+  );
+}
+
+const ART = { science: ScienceArt, family: FamilyArt, journey: JourneyArt, enrol: EnrolArt, fees: FeesArt };
 
 function RichAnswer({ tr, answer, rich }) {
   const [more, setMore] = useState(false);
@@ -315,7 +478,7 @@ function RichAnswer({ tr, answer, rich }) {
               <li key={m.title}><strong>{tr(m.title)}</strong> {tr(m.text)}</li>
             ))}
           </ul>
-          <p className="gs-faq-note">{tr(rich.note)}</p>
+          {rich.note && <p className="gs-faq-note">{tr(rich.note)}</p>}
         </div>
       </div>
       <button type="button" className="gs-faq-readmore" aria-expanded={more} onClick={() => setMore(!more)}>

@@ -41,3 +41,4 @@
   .hero-theme-toggle.hero-theme-toggle:not(.is-night) .hero-theme-night,.hero-theme-toggle.hero-theme-toggle.is-night .hero-theme-day{display:none}
 }
 :root[data-theme="dark"] .gs-faq-figure{filter:brightness(.88) saturate(.95);box-shadow:none}
+:root[data-theme="dark"] .gs-faq-extra li{background:rgba(255,255,255,.05)}

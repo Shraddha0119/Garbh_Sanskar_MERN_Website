@@ -368,6 +368,7 @@
   box-shadow: 0 12px 28px rgba(99, 59, 70, .14);
 }
 .gs-faq-art { display: block; width: 100%; height: auto; }
+.gs-faq-art-num { font-family: 'DM Sans', sans-serif; }
 .gs-faq-article p { color: #4f4440; }
 .gs-faq-extra {
   display: grid;
