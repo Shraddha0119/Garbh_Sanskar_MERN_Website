@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./journey-app.css";
+import "./mother-shell.css";
 import ActivityArt, { TILE_INFO, activityKind } from "./ActivityArt.jsx";
 import { useI18n, LanguageSelect } from "../i18n";
 import { ThemeToggle } from "../theme";
@@ -47,7 +48,12 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   } = data;
   const onboardingKey = `journeyOnboardingDone:${enrollment?._id || "member"}`;
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [tab, setTab] = useState("activities");
+  const [tab, setTab] = useState("journey");
+  const [dayOffset, setDayOffset] = useState(0);
+  const [dayFilter, setDayFilter] = useState("all");
+  const [classMode, setClassMode] = useState("recorded");
+  const [classQuery, setClassQuery] = useState("");
+  const [classFilter, setClassFilter] = useState("all");
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [locallyStarted, setLocallyStarted] = useState(() => new Set());
   const [justCompleted, setJustCompleted] = useState(null);
@@ -119,10 +125,10 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
   // Real pregnancy progress from the LMP date the mother gave at purchase.
   const lmp = data.lmpDate ? new Date(data.lmpDate) : null;
   const due = data.expectedDeliveryDate ? new Date(data.expectedDeliveryDate) : null;
-  const pregnancyDays = lmp && !Number.isNaN(lmp.getTime()) ? Math.floor((selectedDate - lmp) / DAY_MS) : null;
+  const pregnancyDays = lmp && !Number.isNaN(lmp.getTime()) ? Math.floor((todayDate - lmp) / DAY_MS) : null;
   const pregnancyWeek = pregnancyDays !== null && pregnancyDays >= 0 ? Math.floor(pregnancyDays / 7) : null;
   const trimester = pregnancyWeek === null ? null : pregnancyWeek < 14 ? "1st trimester" : pregnancyWeek < 28 ? "2nd trimester" : "3rd trimester";
-  const daysToGo = due && !Number.isNaN(due.getTime()) ? Math.max(0, Math.ceil((due - selectedDate) / DAY_MS)) : null;
+  const daysToGo = due && !Number.isNaN(due.getTime()) ? Math.max(0, Math.ceil((due - todayDate) / DAY_MS)) : null;
 
   // Today's hero always follows the real date, whatever week the mother is browsing.
   const heroWeek = Math.min(36, Math.floor(todayIndex / 7) + 1);
@@ -218,18 +224,66 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
     categoryCounts[label] = (categoryCounts[label] || 0) + 1;
   });
 
+
+  // ----- My Journey: every item of one day (yesterday, today or tomorrow) -----
+  const dayIndex = Math.max(0, todayIndex + dayOffset);
+  const dayWeek = Math.min(36, Math.floor(dayIndex / 7) + 1);
+  const dayNumber = (dayIndex % 7) + 1;
+  const dayLesson = lessons.find((lesson) => lesson.week === dayWeek);
+  const itemsOfDay = (lesson, day) =>
+    [...(lesson?.activities || [])]
+      .filter((activity) => (activity.day || 1) === day)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  const dayItems = itemsOfDay(dayLesson, dayNumber);
+  const dayBabyMessage = dayItems.find((item) => item.category?.name === "Pratham Maas / Month-wise Guidance");
+  const dayCards = dayItems.filter((item) => item !== dayBabyMessage);
+  const dayDone = dayItems.filter((item) => activityDone(item._id)).length;
+  const dayPercent = dayItems.length ? Math.round((dayDone / dayItems.length) * 100) : 0;
+  const shownCards = dayCards.filter((item) =>
+    dayFilter === "done" ? activityDone(item._id) : dayFilter === "todo" ? !activityDone(item._id) : true,
+  );
+  const cardKind = (activity) => activityKind(activity);
+  const FOCUS = [
+    ["Mind", ["brain", "story", "shlok", "video"]],
+    ["Body", ["yoga", "food"]],
+    ["Soul", ["prayer", "satsang"]],
+    ["Heart", ["samvad", "letter", "art"]],
+  ];
+  const focusRows = FOCUS.map(([label, kinds]) => {
+    const items = dayItems.filter((item) => kinds.includes(cardKind(item)));
+    return { label, total: items.length, done: items.filter((item) => activityDone(item._id)).length };
+  });
+  const dayLabel = dayOffset < 0 ? "Yesterday" : dayOffset > 0 ? "Tomorrow" : "Today";
+  const dayDate = new Date(start);
+  dayDate.setDate(start.getDate() + dayIndex);
+
+  // ----- Classes: recorded weekly videos, search and filters -----
+  const query = classQuery.trim().toLowerCase();
+  const classMatches = (lesson) =>
+    (!query || `${tc(lesson, "title")} ${tc(lesson, "description")} ${lesson.week}`.toLowerCase().includes(query)) &&
+    (classFilter === "all" ||
+      (classFilter === "week" && lesson.week === currentWeek) ||
+      (classFilter === "todo" && !videoDone(lesson._id)) ||
+      (classFilter === "watched" && videoDone(lesson._id)));
+  const filteredLessons = releasedLessons.filter(classMatches);
+  const thisWeekClass = releasedLessons.find((lesson) => lesson.week === currentWeek) || releasedLessons[releasedLessons.length - 1];
+  const watchedCount = releasedLessons.filter((lesson) => videoDone(lesson._id)).length;
+  const recentLessons = [...releasedLessons].sort((a, b) => b.week - a.week).slice(0, 4);
+  const isNewClass = (lesson) => lesson.releaseDate && Date.now() - new Date(lesson.releaseDate).getTime() < 7 * DAY_MS;
+  const classesFiltered = Boolean(query) || classFilter !== "all";
+
+  const navSection = tab === "history" || tab === "support" ? "more" : tab;
   const openTab = (nextTab) => {
     setTab(nextTab);
-    window.requestAnimationFrame(() =>
-      document.querySelector(".journey-app")?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
+    setMenuOpen(false);
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   };
 
   const openActivity = (activity, lesson = selectedLesson) => {
     if (isLocked(activity, lesson)) return;
     setJustCompleted(null);
     setSelectedActivity({ ...activity, lesson });
-    if (!previewMode && !isInfo(activity) && !activityRecord(activity._id)) {
+    if (!previewMode && !activityRecord(activity._id)) {
       setLocallyStarted((current) => new Set(current).add(String(activity._id)));
       onToggle(lesson, activity, false, true);
     }
@@ -246,7 +300,10 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
     }
   };
   const selectedDone = selectedActivity && activityDone(selectedActivity._id);
-  const nextAfterSelected = selectedActivity && nextOpenToday(selectedActivity._id);
+  // All items of the open activity's day, for the quick switch circles in the popup.
+  const selectedSiblings = selectedActivity ? itemsOfDay(selectedActivity.lesson, selectedActivity.day || 1) : [];
+  const nextAfterSelected = selectedActivity &&
+    selectedSiblings.find((item) => String(item._id) !== String(selectedActivity._id) && !activityDone(item._id) && !isLocked(item, selectedActivity.lesson));
   const tomorrowPlan = WEEKDAY_PLAN[((selectedActivity?.day || selectedDay) % 7) + 1];
   const selectedVideo = selectedActivity && youtubeLink(selectedActivity);
 
@@ -258,7 +315,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
     if (today && box && box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, today.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft - box.clientWidth / 2);
   }, [tab]);
 
-  const classMonths = releasedLessons.reduce((months, lesson) => {
+  const classMonths = filteredLessons.reduce((months, lesson) => {
     const month = Math.ceil(lesson.week / 4);
     const group = months.find((item) => item.month === month);
     if (group) group.lessons.push(lesson);
@@ -266,22 +323,59 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
     return months;
   }, []);
 
+  const NAV = [
+    ["learn", "Learn"],
+    ["programs", "Programs"],
+    ["journey", "My Journey"],
+    ["classes", "Classes"],
+    ["more", "More"],
+  ];
+  const navButton = ([key, label], className) => (
+    <button
+      key={key}
+      type="button"
+      className={`${className}${navSection === key ? " active" : ""}${key === "journey" ? " is-centre" : ""}`}
+      aria-current={navSection === key ? "page" : undefined}
+      onClick={() => openTab(key)}
+    >
+      <span className="mj-nav-icon"><NavIcon name={key} /></span>
+      <small>{t(label)}</small>
+    </button>
+  );
+  const pregnancyChip = pregnancyWeek !== null && pregnancyWeek <= 42
+    ? t("Week {n} · Day {d}", { n: pregnancyWeek, d: pregnancyDays })
+    : t("Course week {n}", { n: currentWeek || heroWeek });
+
   return (
-    <div className="journey-app-shell">
-      <main className="journey-app">
-        <header className="journey-app-header">
-          <div>
-            <span className="journey-app-mark">♡</span>
-            <div>
-              <small>{t("MY GARBH SANSKAR")}</small>
-              <strong>{t("My Journey")}</strong>
+    <div className="journey-app-shell mj-shell">
+      <aside className="mj-side" aria-label={t("Dashboard sections")}>
+        <div className="mj-brand">
+          <span className="mj-brand-mark" aria-hidden="true">♡</span>
+          <div><small>{t("MY GARBH SANSKAR")}</small><strong>{t("Mother dashboard")}</strong></div>
+        </div>
+        <nav className="mj-side-nav">{NAV.map((item) => navButton(item, "mj-side-link"))}</nav>
+        <div className="mj-care-card">
+          <small>{t("CARE TEAM")}</small>
+          <strong>{t("We are here for you")}</strong>
+          <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">{t("Chat on WhatsApp")} →</a>
+        </div>
+      </aside>
+
+      <main className="mj-main">
+        <header className="mj-top">
+          <div className="mj-top-left">
+            <span className="mj-brand-mark mj-phone-only" aria-hidden="true">♡</span>
+            <div className="mj-preg-chip">
+              <small>{t("Pregnant")}</small>
+              <strong>{pregnancyChip}</strong>
             </div>
+            {daysToGo !== null && <p className="mj-countdown">{t("{n} days until you meet your baby", { n: daysToGo })}</p>}
           </div>
-          <div className="journey-app-status">
+          <div className="mj-top-actions journey-app-status">
             <LanguageSelect compact className="journey-lang-full" />
             <LanguageSelect mini className="journey-lang-mini" />
             <div className="journey-theme-slot"><ThemeToggle /></div>
-            <button aria-label={t("Open profile menu")} onClick={() => setMenuOpen((open) => !open)}>♡</button>
+            <button className="mj-avatar" aria-label={t("Open profile menu")} onClick={() => setMenuOpen((open) => !open)}>♡</button>
             {menuOpen && (
               <div className="journey-profile-menu">
                 <a href="/">{t("Website home")}</a>
@@ -295,299 +389,441 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
           </div>
         </header>
 
-        {announcements.length > 0 && (
-          <aside className={`journey-announcement ${announcements[0].priority || "normal"}`} aria-label={t("Latest centre announcement")}>
-            <span>✦</span>
-            <div>
-              <small>{t(announcements[0].priority === "urgent" ? "URGENT CARE TEAM UPDATE" : announcements[0].priority === "important" ? "IMPORTANT UPDATE" : "MESSAGE FROM YOUR CARE TEAM")}</small>
-              <strong>{tc(announcements[0], "message")}</strong>
-            </div>
-            {!previewMode && <div className="announcement-actions">
-              {!announcements[0].readAt && <button onClick={() => onReadAnnouncement(announcements[0])}>{t("Mark read")}</button>}
-              <button aria-label={t("Dismiss announcement")} onClick={() => onDismissAnnouncement(announcements[0])}>×</button>
-            </div>}
-          </aside>
-        )}
-
-        <section className="journey-greeting">
-          <div>
-            <h1>{t(greeting)} <span aria-hidden="true">🌸</span></h1>
-            <p>{daysToGo !== null ? t("{n} days until you meet your baby", { n: daysToGo }) : t("One gentle step every day")}</p>
-          </div>
-          {pregnancyWeek !== null && pregnancyWeek <= 42 && (
-            <div className="journey-preg-chip">
-              <strong>{t("Week {n}", { n: pregnancyWeek })}</strong>
-              <small>{t(trimester)}</small>
-            </div>
+        <div className="mj-content">
+          {announcements.length > 0 && (
+            <aside className={`journey-announcement mj-announcement ${announcements[0].priority || "normal"}`} aria-label={t("Latest centre announcement")}>
+              <span>✦</span>
+              <div>
+                <small>{t(announcements[0].priority === "urgent" ? "URGENT CARE TEAM UPDATE" : announcements[0].priority === "important" ? "IMPORTANT UPDATE" : "MESSAGE FROM YOUR CARE TEAM")}</small>
+                <strong>{tc(announcements[0], "message")}</strong>
+              </div>
+              {!previewMode && <div className="announcement-actions">
+                {!announcements[0].readAt && <button onClick={() => onReadAnnouncement(announcements[0])}>{t("Mark read")}</button>}
+                <button aria-label={t("Dismiss announcement")} onClick={() => onDismissAnnouncement(announcements[0])}>×</button>
+              </div>}
+            </aside>
           )}
-        </section>
 
-        <nav className="journey-primary-tabs" aria-label={t("Dashboard sections")}>
-          <button className={tab === "activities" ? "active" : ""} onClick={() => openTab("activities")}>
-            <strong>{t("Today")}</strong>
-          </button>
-          <button className={tab === "classes" ? "active" : ""} onClick={() => openTab("classes")}>
-            <strong>{t("Classes")}</strong>
-          </button>
-          <button className={tab === "history" ? "active" : ""} onClick={() => openTab("history")}>
-            <strong>{t("History")}</strong>
-          </button>
-          <button className={tab === "support" ? "active" : ""} onClick={() => openTab("support")}>
-            <strong>{t("Support")}</strong>
-          </button>
-        </nav>
+          {tab === "journey" && (
+            <section className="mj-section mj-journey" aria-label={t("My Journey")}>
+              <div className="mj-hello">
+                <h1>{t(greeting)} <span aria-hidden="true">🌸</span></h1>
+                <p>✦ {t("Any hour works · baby feels your love, not the clock")} ✦</p>
+              </div>
 
-        {tab === "activities" && (
-          <section className="journey-content">
-            <section className={`journey-hero${heroDone ? " is-done" : ""}`} aria-label={t("Today's activity")}>
-              <div className="journey-hero-art">
-                <ActivityArt kind={heroActivity ? tileKind(heroActivity) : "samvad"} />
-              </div>
-              <div className="journey-hero-copy">
-                <small>{t(heroPlan.name).toUpperCase()} · {t("TODAY’S ACTIVITY")}</small>
-                <h2>{heroActivity ? tc(heroActivity, "title") : t("A gentle day for you")}</h2>
-                <p>{heroDone ? t("Completed. Tomorrow: {theme}.", { theme: t(WEEKDAY_PLAN[(heroDay % 7) + 1].theme) }) : tc(heroActivity, "description") || t("Your care team is preparing today’s activity.")}</p>
-                <div className="journey-hero-meta">
-                  <span>{t(heroPlan.theme)}</span>
-                  {heroActivity && <span>◷ {t("{n} min", { n: heroActivity.durationMinutes || 5 })}</span>}
-                </div>
-                {heroActivity && (
-                  <button onClick={() => openActivity(heroActivity, heroLesson)}>
-                    {t(heroDone ? "✓ Completed · View again" : activityInProgress(heroActivity._id) ? "Continue today’s activity →" : "Let’s start today’s activity →")}
-                  </button>
-                )}
-              </div>
-              <div className="journey-hero-stats">
-                <div className="today-focus-progress" style={{ "--progress": `${weeklyPercent * 3.6}deg` }}>
-                  <span>{weeklyCompleted}/{lessonActivities.length || 7}</span><small>{t("this week")}</small>
-                </div>
-                <p>{t("{done} of {total} done", { done: journeyDone, total: 252 })}<br />{streak ? t("{n}-day streak", { n: streak }) : t("Start your streak today")}</p>
-              </div>
-            </section>
-
-            {heroInfo.length > 0 && (
-              <section className="journey-for-today" aria-label={t("Today's information")}>
-                <div className="journey-section-title"><h3>{t("For today")}</h3><small>{t("From your Garbh Sanskar diary")}</small></div>
-                <div className="journey-for-today-grid">
-                  {babyMessage && (
-                    <button className="journey-letter" onClick={() => openActivity(babyMessage, heroLesson)}>
-                      <small>💌 {t("A message from your baby")}</small>
-                      <p>{(tc(babyMessage, "description") || tc(babyMessage, "title")).slice(0, 160)}{(tc(babyMessage, "description") || "").length > 160 ? "…" : ""}</p>
-                      <span>{t("Read →")}</span>
+              <div className="mj-day-strip" role="tablist" aria-label={t("Choose a day")}>
+                {[-1, 0, 1].map((offset) => {
+                  const date = new Date(start);
+                  date.setDate(start.getDate() + Math.max(0, todayIndex + offset));
+                  const blocked = offset < 0 && todayIndex === 0;
+                  return (
+                    <button
+                      key={offset}
+                      type="button"
+                      role="tab"
+                      aria-selected={dayOffset === offset}
+                      disabled={blocked}
+                      className={dayOffset === offset ? "active" : ""}
+                      onClick={() => setDayOffset(offset)}
+                    >
+                      <small>{t(offset < 0 ? "Yesterday" : offset > 0 ? "Tomorrow" : "Today")}{offset > 0 ? " 🔒" : ""}</small>
+                      <strong>{t("Day {n}", { n: (pregnancyDays !== null && pregnancyDays >= 0 ? pregnancyDays : todayIndex + 1) + offset })}</strong>
+                      <span>{formatDate(date, { day: "numeric", month: "short" })}</span>
                     </button>
-                  )}
-                  {yogaItems.length > 0 && (
-                    <div className="journey-info-card">
-                      <small>🧘 {t("Yoga & breathing")} · {yogaItems.length}</small>
-                      <ul>
-                        {yogaItems.map((item) => (
-                          <li key={item._id}><button onClick={() => openActivity(item, heroLesson)}>{tc(item, "title")}<span>›</span></button></li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {otherInfo.map((item) => (
-                    <button key={item._id} className="journey-info-card single" onClick={() => openActivity(item, heroLesson)}>
-                      <small>{item.category?.name === "Aahar Awareness" ? "🥗 " + t("Aahar · today’s food") : "✦ " + (tc(item.category, "name") || t("Guidance"))}</small>
-                      <strong>{tc(item, "title")}</strong>
-                      <span>{t("Read →")}</span>
-                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mj-journey-top">
+                <button
+                  type="button"
+                  className="mj-baby-card"
+                  disabled={!dayBabyMessage || isLocked(dayBabyMessage, dayLesson)}
+                  onClick={() => dayBabyMessage && openActivity(dayBabyMessage, dayLesson)}
+                >
+                  <span className="mj-baby-heart" aria-hidden="true">♥</span>
+                  <span className="mj-chip">◷ {t("{n} min", { n: dayBabyMessage?.durationMinutes || 1 })}</span>
+                  <MotherArt />
+                  <span className="mj-baby-copy">
+                    <small>{t("TODAY'S MESSAGE FROM BABY")}</small>
+                    <strong>{dayBabyMessage ? tc(dayBabyMessage, "title") : t("Dear Aai")}</strong>
+                    <em>{dayBabyMessage
+                      ? `${(tc(dayBabyMessage, "description") || "").slice(0, 110)}${(tc(dayBabyMessage, "description") || "").length > 110 ? "…" : ""}`
+                      : t("Your baby's message for this day will appear here.")}</em>
+                    {dayBabyMessage && <span className="mj-pill">{activityDone(dayBabyMessage._id) ? t("✓ Done") : t("Open message →")}</span>}
+                  </span>
+                </button>
+
+                <div className="mj-progress-card" aria-label={t("Today's progress")}>
+                  <div className="mj-ring" style={{ "--p": `${dayPercent * 3.6}deg` }}>
+                    <strong>{dayDone}/{dayItems.length || 0}</strong>
+                    <small>{t("done")}</small>
+                  </div>
+                  <div className="mj-focus">
+                    <small>{t(dayLabel === "Today" ? "TODAY'S PROGRESS" : "DAY PROGRESS")}</small>
+                    {focusRows.map((row) => (
+                      <div className="mj-focus-row" key={row.label}>
+                        <span>{t(row.label)}</span>
+                        <i><b style={{ width: `${row.total ? (row.done / row.total) * 100 : 0}%` }} /></i>
+                        <em>{row.done}/{row.total}</em>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mj-list-head">
+                <h2>{t(dayLabel === "Today" ? "TODAY'S ACTIVITIES" : dayLabel === "Yesterday" ? "YESTERDAY'S ACTIVITIES" : "TOMORROW'S ACTIVITIES")} · {dayCards.length}</h2>
+                <div className="mj-chips">
+                  {[["all", "All"], ["todo", "To do"], ["done", "Done"]].map(([key, label]) => (
+                    <button key={key} type="button" className={dayFilter === key ? "active" : ""} onClick={() => setDayFilter(key)}>{t(label)}</button>
                   ))}
                 </div>
-              </section>
-            )}
-
-            <section className="journey-week" aria-label={t("Your week")}>
-              <div className="journey-section-title">
-                <h3>{viewingCurrentWeek ? t("Your week") : t("Course week {n}", { n: selectedWeek })}</h3>
-                <div className="journey-week-nav">
-                  <button aria-label={t("Previous week")} disabled={selectedWeek <= 1} onClick={() => goWeek(-1)}>‹</button>
-                  <small>{formatDate(weekDates[0], { day: "numeric", month: "short" })} – {formatDate(weekDates[6], { day: "numeric", month: "short" })}</small>
-                  <button aria-label={t("Next week")} disabled={selectedWeek >= 36} onClick={() => goWeek(1)}>›</button>
-                </div>
               </div>
-              <div className="journey-activity-feed">
-                {lessonActivities.length ? (
-                  lessonActivities.map((activity) => {
-                    const done = activityDone(activity._id);
-                    const inProgress = !done && activityInProgress(activity._id);
-                    const kind = tileKind(activity);
-                    const info = TILE_INFO[kind];
-                    const locked = isLocked(activity);
-                    const isTodayTile = viewingCurrentWeek && activity.day === heroDay;
-                    const date = weekDates[(activity.day || 1) - 1];
-                    return (
-                      <article
-                        className={`journey-tile${isTodayTile && !done ? " today" : ""}${done ? " done" : ""}${inProgress ? " in-progress" : ""}${locked ? " locked" : ""}`}
-                        key={activity._id}
-                        onClick={() => openActivity(activity)}
-                      >
-                        {isTodayTile && <span className="journey-tile-ribbon">{t("TODAY")}</span>}
-                        <p className="journey-tile-day">{t(WEEKDAY_PLAN[activity.day]?.short || "")} {date?.getDate()}</p>
-                        <ActivityArt kind={kind} />
-                        <strong>{t(info.label)}</strong>
-                        <p title={tc(activity, "title")}>{tc(activity, "title")}</p>
-                        <button disabled={locked} onClick={(event) => { event.stopPropagation(); openActivity(activity); }}>
-                          {locked ? "🔒 " + t("Opens {day}", { day: t(WEEKDAY_PLAN[activity.day]?.short || "") }) : done ? t("✓ Done") : inProgress ? t("Continue →") : `${t(info.verb)} →`}
-                        </button>
-                      </article>
-                    );
-                  })
-                ) : (
+
+              <div className="journey-activity-feed mj-grid">
+                {shownCards.length ? shownCards.map((activity) => {
+                  const done = activityDone(activity._id);
+                  const inProgress = !done && activityInProgress(activity._id);
+                  const kind = cardKind(activity);
+                  const info = TILE_INFO[kind];
+                  const locked = isLocked(activity, dayLesson);
+                  return (
+                    <article
+                      className={`journey-tile mj-tile kind-${kind}${done ? " done" : ""}${inProgress ? " in-progress" : ""}${locked ? " locked" : ""}`}
+                      key={activity._id}
+                      onClick={() => openActivity(activity, dayLesson)}
+                    >
+                      <span className="journey-tile-dot" aria-hidden="true" />
+                      <span className="journey-tile-time">◷ {t("{n} min", { n: activity.durationMinutes || 5 })}</span>
+                      <ActivityArt kind={kind} />
+                      <strong title={tc(activity, "title")}>{tc(activity, "title")}</strong>
+                      <p>{tc(activity.category, "name") || t(info.label)}</p>
+                      <button disabled={locked} onClick={(event) => { event.stopPropagation(); openActivity(activity, dayLesson); }}>
+                        {locked ? "🔒 " + t("Opens tomorrow") : done ? t("✓ Done") : inProgress ? t("Continue →") : t(info.verb)}
+                      </button>
+                    </article>
+                  );
+                }) : (
                   <div className="journey-empty-state">
                     <span>♡</span>
-                    <h2>{t("Activities for this week will appear here")}</h2>
+                    <h2>{t(dayItems.length ? "Nothing in this list" : "Activities for this day will appear here")}</h2>
                     <p>{t("Your care team is preparing them. Meanwhile, visit Classes.")}</p>
                     <button onClick={() => openTab("classes")}>{t("View classes →")}</button>
                   </div>
                 )}
               </div>
             </section>
-          </section>
-        )}
+          )}
 
-        {tab === "classes" && (
-          <section className="journey-content journey-classes-view">
-            <div className="journey-section-heading">
-              <div><small>{t("YOUR WEEKLY LEARNING")}</small><h1>{t("Classes")}</h1></div>
-              <span>{t("{n} available", { n: releasedLessons.length })}</span>
-            </div>
-            <div className="journey-class-list">
-              {releasedLessons.length ? classMonths.map(({ month, lessons }) => {
-                const open = openClassMonths.has(month);
-                const watched = lessons.filter((lesson) => videoDone(lesson._id)).length;
-                return (
-                  <section className={"journey-class-month" + (open ? " is-open" : "")} key={month}>
-                    <button type="button" className="journey-class-month-toggle" aria-expanded={open} onClick={() => toggleClassMonth(month)}>
-                      <strong>{t("Month {n}", { n: month })} · {t("Weeks {from}–{to}", { from: lessons[0].week, to: lessons[lessons.length - 1].week })}</strong>
-                      <small>{t("{done} of {total} watched", { done: watched, total: lessons.length })}</small>
-                      <span aria-hidden="true">⌄</span>
-                    </button>
-                    <div className="journey-class-month-list">
-                      {lessons.map((lesson) => (
-                        <article className={lesson.week === currentWeek ? "current" : ""} key={lesson._id}>
-                          <div className="journey-class-number">{String(lesson.week).padStart(2, "0")}</div>
-                          <div>
-                            <small>{t("WEEK {n}", { n: lesson.week })}</small>
-                            <h2>{tc(lesson, "title")}</h2>
-                            <p>{tc(lesson, "description") || t("Your guided weekly Garbh Sanskar class.")}</p>
-                          </div>
-                          <div className="journey-class-actions">
-                            <button onClick={() => onMedia(lesson, "video", "file")}>▷ {t("Watch class")}</button>
-                            <button className="secondary" onClick={() => onVideoComplete(lesson)}>
-                              {t(videoDone(lesson._id) ? "✓ Completed" : "Mark complete")}
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                );
-              }) : <p>{t("No classes are available yet.")}</p>}
-            </div>
-          </section>
-        )}
-
-        {tab === "history" && (
-          <section className="journey-content journey-history" aria-label={t("Your history")}>
-            <div className="journey-section-title"><h3>{t("Your journey so far")}</h3><small>{t("Saved with your account")}</small></div>
-            <div className="journey-history-stats">
-              <article><strong>{scheduledDone}</strong><span>{t("of {n} activities done", { n: 252 })}</span></article>
-              <article><strong>{completions.filter((item) => item.type === "Class").length}</strong><span>{t("classes watched")}</span></article>
-              <article><strong>{currentStreak}</strong><span>{t("day current streak")}</span></article>
-              <article><strong>{longestStreak}</strong><span>{t("day longest streak")}</span></article>
-              <article><strong>{activeDays}</strong><span>{t("active days")}</span></article>
-              <article><strong>{missedSoFar}</strong><span>{t("to catch up")}</span></article>
-            </div>
-
-            <div className="journey-heatmap-card">
-              <div className="journey-heatmap-head">
-                <strong>{t("{n} completions in your 36-week journey", { n: completions.length })}</strong>
-                <div className="journey-heatmap-legend" aria-hidden="true">{t("Less")} <i className="l0" /><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /> {t("More")}</div>
+          {tab === "programs" && (
+            <section className="mj-section mj-programs" aria-label={t("Your 36-week program")}>
+              <div className="mj-page-head">
+                <small>{t("YOUR PROGRAM")}</small>
+                <h1>{t("Your 36-week program")}</h1>
+                <p>{t("{done} of {total} done", { done: journeyDone, total: 252 })} · {streak ? t("{n}-day streak", { n: streak }) : t("Start your streak today")}</p>
+                <div className="mj-bar"><b style={{ width: `${Math.min(100, (journeyDone / 252) * 100)}%` }} /></div>
               </div>
-              <div className="journey-heatmap-scroll">
-                <div className="journey-heatmap">
-                  <div className="journey-heatmap-days" aria-hidden="true"><span>{t("Mon")}</span><span /><span>{t("Wed")}</span><span /><span>{t("Fri")}</span><span /><span>{t("Sun")}</span></div>
-                  {calendarWeeks.map((week, index) => (
-                    <div className="journey-heatmap-week" key={index}>
-                      <small>{week[0].getDate() <= 7 || index === 0 ? formatDate(week[0], { month: "short" }) : ""}</small>
-                      {week.map((date) => {
-                        const count = perDay.get(dateKey(date)) || 0;
-                        const future = date > todayDate;
-                        return (
-                          <i
-                            key={date.toISOString()}
-                            className={`l${heatLevel(count)}${future ? " future" : ""}${sameDay(date, todayDate) ? " today" : ""}`}
-                            title={`${formatDate(date, { weekday: "short", day: "numeric", month: "short" })}: ${t("{n} completed", { n: count })}`}
-                          />
-                        );
-                      })}
+              <section className="journey-week" aria-label={t("Your week")}>
+                <div className="journey-section-title">
+                  <h3>{viewingCurrentWeek ? t("Your week") : t("Course week {n}", { n: selectedWeek })}</h3>
+                  <div className="journey-week-nav">
+                    <button aria-label={t("Previous week")} disabled={selectedWeek <= 1} onClick={() => goWeek(-1)}>‹</button>
+                    <small>{formatDate(weekDates[0], { day: "numeric", month: "short" })} – {formatDate(weekDates[6], { day: "numeric", month: "short" })}</small>
+                    <button aria-label={t("Next week")} disabled={selectedWeek >= 36} onClick={() => goWeek(1)}>›</button>
+                  </div>
+                </div>
+                <div className="journey-activity-feed">
+                  {lessonActivities.length ? (
+                    lessonActivities.map((activity) => {
+                      const done = activityDone(activity._id);
+                      const inProgress = !done && activityInProgress(activity._id);
+                      const kind = tileKind(activity);
+                      const info = TILE_INFO[kind];
+                      const locked = isLocked(activity);
+                      const isTodayTile = viewingCurrentWeek && activity.day === heroDay;
+                      const date = weekDates[(activity.day || 1) - 1];
+                      return (
+                        <article
+                          className={`journey-tile${isTodayTile && !done ? " today" : ""}${done ? " done" : ""}${inProgress ? " in-progress" : ""}${locked ? " locked" : ""}`}
+                          key={activity._id}
+                          onClick={() => openActivity(activity)}
+                        >
+                          {isTodayTile && <span className="journey-tile-ribbon">{t("TODAY")}</span>}
+                          <p className="journey-tile-day">{t(WEEKDAY_PLAN[activity.day]?.short || "")} {date?.getDate()}</p>
+                          <ActivityArt kind={kind} />
+                          <strong>{t(info.label)}</strong>
+                          <p title={tc(activity, "title")}>{tc(activity, "title")}</p>
+                          <button disabled={locked} onClick={(event) => { event.stopPropagation(); openActivity(activity); }}>
+                            {locked ? "🔒 " + t("Opens {day}", { day: t(WEEKDAY_PLAN[activity.day]?.short || "") }) : done ? t("✓ Done") : inProgress ? t("Continue →") : `${t(info.verb)} →`}
+                          </button>
+                        </article>
+                      );
+                    })
+                  ) : (
+                    <div className="journey-empty-state">
+                      <span>♡</span>
+                      <h2>{t("Activities for this week will appear here")}</h2>
+                      <p>{t("Your care team is preparing them. Meanwhile, visit Classes.")}</p>
+                      <button onClick={() => openTab("classes")}>{t("View classes →")}</button>
                     </div>
-                  ))}
+                  )}
+                </div>
+              </section>
+            </section>
+          )}
+
+          {tab === "classes" && (
+            <section className="mj-section mj-classes" aria-label={t("Classes")}>
+              <div className="mj-segment" role="tablist">
+                {[["live", "Live"], ["recorded", "Recorded"]].map(([key, label]) => (
+                  <button key={key} type="button" role="tab" aria-selected={classMode === key} className={classMode === key ? "active" : ""} onClick={() => setClassMode(key)}>{t(label)}</button>
+                ))}
+              </div>
+
+              {classMode === "live" ? (
+                <div className="mj-soon">
+                  <span aria-hidden="true">◉</span>
+                  <h2>{t("Live classes are coming soon")}</h2>
+                  <p>{t("Your care team will announce live sessions here. Until then, all recorded classes are ready for you.")}</p>
+                  <button type="button" onClick={() => setClassMode("recorded")}>{t("See recorded classes →")}</button>
+                </div>
+              ) : (
+                <>
+                  <label className="mj-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" value={classQuery} onChange={(event) => setClassQuery(event.target.value)} placeholder={t("Search classes")} aria-label={t("Search classes")} />
+                  </label>
+                  <div className="mj-chips">
+                    {[["all", "All"], ["week", "This week"], ["todo", "Not watched"], ["watched", "Watched"]].map(([key, label]) => (
+                      <button key={key} type="button" className={classFilter === key ? "active" : ""} onClick={() => setClassFilter(key)}>{t(label)}</button>
+                    ))}
+                  </div>
+
+                  {thisWeekClass && !classesFiltered && (
+                    <article className="mj-week-class">
+                      <div>
+                        <small>{t("THIS WEEK'S CLASS · WEEK {n}", { n: thisWeekClass.week })}</small>
+                        <h2>{tc(thisWeekClass, "title")}</h2>
+                        <p>{t("{done} of {total} classes watched", { done: watchedCount, total: releasedLessons.length })}</p>
+                        <div className="mj-bar light"><b style={{ width: `${releasedLessons.length ? (watchedCount / releasedLessons.length) * 100 : 0}%` }} /></div>
+                        <div className="mj-week-actions">
+                          <button type="button" onClick={() => onMedia(thisWeekClass, "video", "file")}>▷ {t("Watch class")}</button>
+                          <button type="button" className="ghost" onClick={() => onVideoComplete(thisWeekClass)}>{t(videoDone(thisWeekClass._id) ? "✓ Completed" : "Mark complete")}</button>
+                        </div>
+                      </div>
+                      <ClassThumb week={thisWeekClass.week} large />
+                    </article>
+                  )}
+
+                  {recentLessons.length > 0 && !classesFiltered && (
+                    <>
+                      <div className="mj-list-head"><h2>{t("RECENTLY ADDED")}</h2></div>
+                      <div className="mj-rail">
+                        {recentLessons.map((lesson) => (
+                          <button type="button" className="mj-rail-card" key={lesson._id} onClick={() => onMedia(lesson, "video", "file")}>
+                            <ClassThumb week={lesson.week} isNew={isNewClass(lesson)} />
+                            <strong>{tc(lesson, "title")}</strong>
+                            <small>{t("Week {n}", { n: lesson.week })}{lesson.video?.durationMinutes ? ` · ${t("{n} min", { n: lesson.video.durationMinutes })}` : ""}{videoDone(lesson._id) ? ` · ${t("✓ Watched")}` : ""}</small>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="mj-list-head">
+                    <h2>{t("GARBH SANSKAR CLASSES")} · {t("{n} classes", { n: filteredLessons.length })}</h2>
+                  </div>
+                  <div className="journey-class-list">
+                    {filteredLessons.length ? classMonths.map(({ month, lessons }) => {
+                      const open = classesFiltered || openClassMonths.has(month);
+                      const watched = lessons.filter((lesson) => videoDone(lesson._id)).length;
+                      return (
+                        <section className={"journey-class-month" + (open ? " is-open" : "")} key={month}>
+                          <button type="button" className="journey-class-month-toggle" aria-expanded={open} onClick={() => toggleClassMonth(month)}>
+                            <strong>{t("Month {n}", { n: month })} · {t("Weeks {from}–{to}", { from: lessons[0].week, to: lessons[lessons.length - 1].week })}</strong>
+                            <small>{t("{done} of {total} watched", { done: watched, total: lessons.length })}</small>
+                            <span aria-hidden="true">⌄</span>
+                          </button>
+                          <div className="journey-class-month-list">
+                            {lessons.map((lesson) => (
+                              <article className={`mj-class-row${lesson.week === currentWeek ? " current" : ""}`} key={lesson._id}>
+                                <ClassThumb week={lesson.week} />
+                                <div>
+                                  <small>{t("WEEK {n}", { n: lesson.week })}{lesson.video?.durationMinutes ? ` · ${t("{n} min", { n: lesson.video.durationMinutes })}` : ""}</small>
+                                  <h2>{tc(lesson, "title")}</h2>
+                                  <p>{tc(lesson, "description") || t("Your guided weekly Garbh Sanskar class.")}</p>
+                                </div>
+                                <div className="journey-class-actions">
+                                  <button onClick={() => onMedia(lesson, "video", "file")}>▷ {t("Watch class")}</button>
+                                  <button className="secondary" onClick={() => onVideoComplete(lesson)}>
+                                    {t(videoDone(lesson._id) ? "✓ Completed" : "Mark complete")}
+                                  </button>
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        </section>
+                      );
+                    }) : <p className="mj-empty-line">{t(releasedLessons.length ? "No classes match your search." : "No classes are available yet.")}</p>}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {tab === "learn" && (
+            <section className="mj-section mj-learn" aria-label={t("Learn")}>
+              <div className="mj-page-head">
+                <small>{t("A COMPLETE GUIDE")}</small>
+                <h1>{t("Learn Garbh Sanskar, step by step")}</h1>
+              </div>
+              <div className="mj-soon">
+                <span aria-hidden="true">❦</span>
+                <h2>{t("Chapters are coming soon")}</h2>
+                <p>{t("Easy chapters to read or watch, in English, Hindi and Marathi. Until then, your weekly classes are ready.")}</p>
+                <button type="button" onClick={() => openTab("classes")}>{t("Go to classes →")}</button>
+              </div>
+            </section>
+          )}
+
+          {tab === "more" && (
+            <section className="mj-section mj-more" aria-label={t("More")}>
+              <div className="mj-page-head">
+                <small>{t("EXPLORE OUR SMART TOOLS")}</small>
+                <h1>{t("More for you")}</h1>
+              </div>
+              <div className="mj-tools">
+                {[
+                  ["history", "My history", "Your calendar, streaks and completed activities", () => openTab("history")],
+                  ["support", "Care team", "WhatsApp, email and help", () => openTab("support")],
+                  ["programs", "Week tracker", "Browse every week of your program", () => openTab("programs")],
+                  ["classes", "Classes", "All weekly class videos", () => openTab("classes")],
+                  ["baby", "Baby size", null],
+                  ["water", "Water reminder", null],
+                  ["kick", "Kick counter", null],
+                  ["breath", "Breathing timer", null],
+                ].map(([key, label, note, action]) => (
+                  <button type="button" key={key} className={`mj-tool${action ? "" : " soon"}`} disabled={!action} onClick={action}>
+                    <span className="mj-tool-icon"><NavIcon name={key} /></span>
+                    <strong>{t(label)}</strong>
+                    <small>{note ? t(note) : t("Coming soon")}</small>
+                  </button>
+                ))}
+              </div>
+              <div className="mj-more-links">
+                <a href="/">{t("Website home")} →</a>
+                <button type="button" onClick={() => {
+                  sessionStorage.removeItem("token");
+                  localStorage.removeItem("token");
+                  window.location.assign("/");
+                }}>{t("Log out")}</button>
+              </div>
+              <p className="journey-care-note">{t("Educational wellness support only. For medical concerns, contact your healthcare professional.")}</p>
+            </section>
+          )}
+
+          {tab === "history" && (
+            <section className="mj-section journey-history" aria-label={t("Your history")}>
+              <button type="button" className="mj-back" onClick={() => openTab("more")}>‹ {t("More")}</button>
+              <div className="journey-section-title"><h3>{t("Your journey so far")}</h3><small>{t("Saved with your account")}</small></div>
+              <div className="journey-history-stats">
+                <article><strong>{scheduledDone}</strong><span>{t("of {n} activities done", { n: 252 })}</span></article>
+                <article><strong>{completions.filter((item) => item.type === "Class").length}</strong><span>{t("classes watched")}</span></article>
+                <article><strong>{currentStreak}</strong><span>{t("day current streak")}</span></article>
+                <article><strong>{longestStreak}</strong><span>{t("day longest streak")}</span></article>
+                <article><strong>{activeDays}</strong><span>{t("active days")}</span></article>
+                <article><strong>{missedSoFar}</strong><span>{t("to catch up")}</span></article>
+              </div>
+
+              <div className="journey-heatmap-card">
+                <div className="journey-heatmap-head">
+                  <strong>{t("{n} completions in your 36-week journey", { n: completions.length })}</strong>
+                  <div className="journey-heatmap-legend" aria-hidden="true">{t("Less")} <i className="l0" /><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /> {t("More")}</div>
+                </div>
+                <div className="journey-heatmap-scroll">
+                  <div className="journey-heatmap">
+                    <div className="journey-heatmap-days" aria-hidden="true"><span>{t("Mon")}</span><span /><span>{t("Wed")}</span><span /><span>{t("Fri")}</span><span /><span>{t("Sun")}</span></div>
+                    {calendarWeeks.map((week, index) => (
+                      <div className="journey-heatmap-week" key={index}>
+                        <small>{week[0].getDate() <= 7 || index === 0 ? formatDate(week[0], { month: "short" }) : ""}</small>
+                        {week.map((date) => {
+                          const count = perDay.get(dateKey(date)) || 0;
+                          const future = date > todayDate;
+                          return (
+                            <i
+                              key={date.toISOString()}
+                              className={`l${heatLevel(count)}${future ? " future" : ""}${sameDay(date, todayDate) ? " today" : ""}`}
+                              title={`${formatDate(date, { weekday: "short", day: "numeric", month: "short" })}: ${t("{n} completed", { n: count })}`}
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <p className="journey-heatmap-note">{t("Each square is one day of your course, Monday to Sunday. Darker squares mean more activities completed that day.")}</p>
+              </div>
+
+              <div className="journey-history-columns">
+                <div className="journey-info-card">
+                  <small>🕘 {t("RECENT ACTIVITY")}</small>
+                  {completions.length ? (
+                    <ul className="journey-history-list">
+                      {completions.slice(0, 12).map((item, index) => (
+                        <li key={index}>
+                          <ActivityArt kind={item.kind} />
+                          <span><strong>{item.title}</strong><small>{t(item.type)} · {formatDate(item.at, { weekday: "short", day: "numeric", month: "short" })}</small></span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="journey-heatmap-note">{t("Your completed activities will appear here.")}</p>}
+                </div>
+                <div className="journey-info-card">
+                  <small>✦ {t("BY TYPE")}</small>
+                  {Object.keys(categoryCounts).length ? (
+                    <ul className="journey-type-bars">
+                      {Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).map(([label, count]) => (
+                        <li key={label}><span>{t(label)}</span><i style={{ "--w": `${Math.min(100, (count / Math.max(...Object.values(categoryCounts))) * 100)}%` }} /><b>{count}</b></li>
+                      ))}
+                    </ul>
+                  ) : <p className="journey-heatmap-note">{t("Complete an activity to see your mix of practices.")}</p>}
                 </div>
               </div>
-              <p className="journey-heatmap-note">{t("Each square is one day of your course, Monday to Sunday. Darker squares mean more activities completed that day.")}</p>
-            </div>
+            </section>
+          )}
 
-            <div className="journey-history-columns">
-              <div className="journey-info-card">
-                <small>🕘 {t("RECENT ACTIVITY")}</small>
-                {completions.length ? (
-                  <ul className="journey-history-list">
-                    {completions.slice(0, 12).map((item, index) => (
-                      <li key={index}>
-                        <ActivityArt kind={item.kind} />
-                        <span><strong>{item.title}</strong><small>{t(item.type)} · {formatDate(item.at, { weekday: "short", day: "numeric", month: "short" })}</small></span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : <p className="journey-heatmap-note">{t("Your completed activities will appear here.")}</p>}
+          {tab === "support" && (
+            <section className="mj-section">
+              <button type="button" className="mj-back" onClick={() => openTab("more")}>‹ {t("More")}</button>
+              <div className="journey-support-view">
+                <div className="journey-support-hero">
+                  <span>☏</span>
+                  <small>{t("CARE TEAM")}</small>
+                  <h1>{t("We are here for you")}</h1>
+                  <p>{t("For course, schedule, account, or general wellness questions, connect with the Garbh Sanskar care team.")}</p>
+                  <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">{t("Chat on WhatsApp")} →</a>
+                </div>
+                <div className="journey-support-side">
+                  <article><span>✉</span><div><strong>{t("Email support")}</strong><a href="mailto:garbhsanskarcenter@gmail.com">garbhsanskarcenter@gmail.com</a></div></article>
+                  <article><span>◷</span><div><strong>{t("Your course")}</strong><p>{t("Week {n}", { n: currentWeek })} · {t("{n} learning items completed", { n: totalCompleted })}</p></div></article>
+                  {announcements.length > 0 && <article><span>✦</span><div><strong>{t("Latest update")}</strong><p>{tc(announcements[0], "message")}</p></div></article>}
+                  <p className="journey-care-note">{t("Educational wellness support only. For medical concerns, contact your healthcare professional.")}</p>
+                </div>
               </div>
-              <div className="journey-info-card">
-                <small>✦ {t("BY TYPE")}</small>
-                {Object.keys(categoryCounts).length ? (
-                  <ul className="journey-type-bars">
-                    {Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).map(([label, count]) => (
-                      <li key={label}><span>{t(label)}</span><i style={{ "--w": `${Math.min(100, (count / Math.max(...Object.values(categoryCounts))) * 100)}%` }} /><b>{count}</b></li>
-                    ))}
-                  </ul>
-                ) : <p className="journey-heatmap-note">{t("Complete an activity to see your mix of practices.")}</p>}
-              </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )}
+        </div>
 
-        {tab === "support" && (
-          <section className="journey-content journey-support-view">
-            <div className="journey-support-hero">
-              <span>☏</span>
-              <small>{t("CARE TEAM")}</small>
-              <h1>{t("We are here for you")}</h1>
-              <p>{t("For course, schedule, account, or general wellness questions, connect with the Garbh Sanskar care team.")}</p>
-              <a href="https://wa.me/917588801255" target="_blank" rel="noreferrer">{t("Chat on WhatsApp")} →</a>
-            </div>
-            <div className="journey-support-side">
-              <article><span>✉</span><div><strong>{t("Email support")}</strong><a href="mailto:garbhsanskarcenter@gmail.com">garbhsanskarcenter@gmail.com</a></div></article>
-              <article><span>◷</span><div><strong>{t("Your course")}</strong><p>{t("Week {n}", { n: currentWeek })} · {t("{n} learning items completed", { n: totalCompleted })}</p></div></article>
-              {announcements.length > 0 && <article><span>✦</span><div><strong>{t("Latest update")}</strong><p>{tc(announcements[0], "message")}</p></div></article>}
-              <p className="journey-care-note">{t("Educational wellness support only. For medical concerns, contact your healthcare professional.")}</p>
-            </div>
-          </section>
-        )}
-
-        <nav className="journey-bottom-nav" aria-label={t("Journey navigation")}>
-          <button className={tab === "activities" ? "active" : ""} aria-current={tab === "activities" ? "page" : undefined} onClick={() => openTab("activities")}><span aria-hidden="true">♡</span><small>{t("Today")}</small></button>
-          <button className={tab === "classes" ? "active" : ""} aria-current={tab === "classes" ? "page" : undefined} onClick={() => openTab("classes")}><span aria-hidden="true">▷</span><small>{t("Classes")}</small></button>
-          <button className={tab === "history" ? "active" : ""} aria-current={tab === "history" ? "page" : undefined} onClick={() => openTab("history")}><span aria-hidden="true">▤</span><small>{t("History")}</small></button>
-          <button className={tab === "support" ? "active" : ""} aria-current={tab === "support" ? "page" : undefined} onClick={() => openTab("support")}><span aria-hidden="true">✆</span><small>{t("Support")}</small></button>
+        <nav className="mj-bottom-nav" aria-label={t("Journey navigation")}>
+          {NAV.map((item) => navButton(item, "mj-bottom-link"))}
         </nav>
       </main>
-
       {selectedActivity && (
         <div className="journey-activity-modal" role="dialog" aria-modal="true" aria-label={tc(selectedActivity, "title")}>
           <article>
             <button className="journey-modal-close" aria-label={t("Close")} onClick={() => setSelectedActivity(null)}>×</button>
-            <div className="journey-modal-art"><ActivityArt kind={tileKind(selectedActivity)} /></div>
+            <div className="journey-modal-art"><ActivityArt kind={activityKind(selectedActivity)} /></div>
             <p className="home-kicker">{WEEKDAY_PLAN[selectedActivity.day]?.name ? t(WEEKDAY_PLAN[selectedActivity.day].name).toUpperCase() : t("DAY {n}", { n: selectedActivity.day })} · {tc(selectedActivity.category, "name") || t("DAILY PRACTICE")}</p>
             {selectedDone && <p className="journey-complete-status">{activityRecord(selectedActivity._id)?.completedAt ? t("✓ Completed on {date}", { date: formatDate(activityRecord(selectedActivity._id).completedAt) }) : t("✓ Completed")}</p>}
             <h2>{tc(selectedActivity, "title")}</h2>
@@ -596,6 +832,34 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
               <ol>{tc(selectedActivity, "instructions").map((instruction, index) => <li key={index}>{instruction}</li>)}</ol>
             )}
             {selectedActivity.safetyNote && <p className="journey-safety"><strong>{t("Safety note:")}</strong> {tc(selectedActivity, "safetyNote")}</p>}
+            {selectedSiblings.length > 1 && (
+              <div className="mj-switch" aria-label={t("This day's activities")}>
+                <small>{t("THIS DAY'S ACTIVITIES")} · {selectedSiblings.filter((item) => activityDone(item._id)).length}/{selectedSiblings.length}</small>
+                <div className="mj-switch-grid">
+                  {selectedSiblings.map((item) => {
+                    const current = String(item._id) === String(selectedActivity._id);
+                    const done = activityDone(item._id);
+                    const isNext = !current && nextAfterSelected && String(item._id) === String(nextAfterSelected._id);
+                    const locked = isLocked(item, selectedActivity.lesson);
+                    const kind = cardKind(item);
+                    return (
+                      <button
+                        type="button"
+                        key={item._id}
+                        disabled={locked}
+                        aria-current={current ? "true" : undefined}
+                        className={`mj-switch-item${current ? " current" : ""}${done ? " done" : ""}${isNext ? " next" : ""}`}
+                        onClick={() => !current && openActivity(item, selectedActivity.lesson)}
+                      >
+                        <span className="mj-switch-circle"><ActivityArt kind={kind} />{done && <i aria-hidden="true">✓</i>}</span>
+                        {isNext && <b>{t("NEXT")}</b>}
+                        <small>{item.category?.name === "Pratham Maas / Month-wise Guidance" ? t("Baby message") : tc(item.category, "name") || t(TILE_INFO[kind].label)}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {justCompleted === String(selectedActivity._id) && selectedDone && (
               <div className="journey-complete-message" role="status">
                 <strong>{t("Wonderful! Activity completed")} 🌸</strong>
@@ -609,11 +873,9 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
               {selectedVideo && (
                 <a className="journey-video-link" href={selectedVideo} target="_blank" rel="noopener noreferrer">▶ {t("Watch on YouTube")}</a>
               )}
-              {isInfo(selectedActivity) ? (
-                <button onClick={() => setSelectedActivity(null)}>{t("Close")}</button>
-              ) : selectedDone ? (
+              {selectedDone ? (
                 nextAfterSelected ? (
-                  <button onClick={() => openActivity(nextAfterSelected)}>{t("Next activity →")}</button>
+                  <button onClick={() => openActivity(nextAfterSelected, selectedActivity.lesson)}>{t("Next activity →")}</button>
                 ) : (
                   <button onClick={() => setSelectedActivity(null)}>{t("Close")} ✓</button>
                 )
@@ -642,5 +904,64 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, onVide
         </div>
       )}
     </div>
+  );
+}
+
+// Simple line icons for the dashboard menu and tools (our own drawings).
+const ICONS = {
+  learn: <><path d="M4 6.5C7 5 10 5 12 7c2-2 5-2 8-.5V19c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5z" /><path d="M12 7v12.5" /></>,
+  programs: <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M8 14h3M13 14h3M8 17h3" /></>,
+  journey: <><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></>,
+  classes: <><rect x="3" y="5" width="18" height="13" rx="3" /><path d="M10 9l5 2.5-5 2.5z" /></>,
+  more: <><circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" /></>,
+  history: <><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" /><path d="M4 4v4.5h4.5M12 8v4l3 2" /></>,
+  support: <><path d="M5 13v-1a7 7 0 0 1 14 0v1" /><rect x="3" y="13" width="4" height="6" rx="2" /><rect x="17" y="13" width="4" height="6" rx="2" /></>,
+  baby: <><circle cx="12" cy="10" r="5" /><path d="M7 20c1-3 3-4.5 5-4.5s4 1.5 5 4.5M10.5 10h.01M13.5 10h.01" /></>,
+  water: <><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" /></>,
+  kick: <><path d="M9 4c3 0 4 3 4 6s1 4 4 5 2 5-2 5-8-1-9-5 0-11 3-11z" /></>,
+  breath: <><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6" /></>,
+};
+function NavIcon({ name }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {ICONS[name] || ICONS.more}
+    </svg>
+  );
+}
+
+// Mother with baby bump, drawn in the website palette.
+function MotherArt() {
+  return (
+    <svg className="mj-mother-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle cx="60" cy="62" r="52" fill="#F6E1D9" />
+      <circle cx="88" cy="30" r="9" fill="#F3D9A4" opacity=".9" />
+      <path d="M50 30c4-10 20-10 23 1 2 8-3 14-11 14s-14-6-12-15z" fill="#463B37" />
+      <circle cx="61" cy="37" r="9" fill="#E9C2A6" />
+      <path d="M44 112c-1-26 2-46 12-58 8-2 14 2 16 10 10 4 16 14 14 26-2 12-10 20-24 22z" fill="#633B46" />
+      <ellipse cx="78" cy="86" rx="14" ry="15" fill="#8A5A64" />
+      <path d="M71 86c3-4 9-4 11 0-2 4-5.5 6.5-5.5 6.5S73 90 71 86z" fill="#E9BDAF" />
+      <path d="M58 60c-6 8-8 18-4 26 6 2 14 0 20-6" stroke="#E9C2A6" strokeWidth="5" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
+// Class thumbnail: soft tinted field, sun, hills and a play button.
+const THUMB_TINTS = ["#F6E1D9", "#E3E9DC", "#F5EAD2", "#EFE3EA"];
+function ClassThumb({ week, isNew = false, large = false }) {
+  const { t } = useI18n();
+  const tint = THUMB_TINTS[(week || 0) % THUMB_TINTS.length];
+  return (
+    <span className={`mj-thumb${large ? " large" : ""}`} aria-hidden="true">
+      <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
+        <rect width="160" height="100" fill={tint} />
+        <circle cx="122" cy="28" r="12" fill="#F3D9A4" />
+        <path d="M0 74c30-18 58-18 86-4s52 12 74 0v30H0z" fill="#A2B09A" opacity=".55" />
+        <path d="M0 86c34-12 70-10 100 0s44 6 60 0v14H0z" fill="#C5A16B" opacity=".35" />
+        <circle cx="80" cy="50" r="17" fill="#633B46" opacity=".92" />
+        <path d="M75 42l13 8-13 8z" fill="#FFFFFF" />
+      </svg>
+      <em>{String(week).padStart(2, "0")}</em>
+      {isNew && <b>{t("New")}</b>}
+    </span>
   );
 }
