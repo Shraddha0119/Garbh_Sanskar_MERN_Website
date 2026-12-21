@@ -221,3 +221,14 @@
 }
 .gsp-body{padding-top:20px}
 .gsp-hero .gsp-lead{max-width:780px}
+
+/* Smaller product cards: more products per row. */
+.gsp-page .gsp-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.gsp-page .gsp-grid > .gsp-card{max-width:240px}
+.gsp-page .gsp-card-media{aspect-ratio:4/3}
+.gsp-page .gsp-card-body{padding:10px 12px 12px;gap:4px}
+.gsp-page .gsp-card h3{font-size:16px}
+@media(max-width:640px){
+  .gsp-page .gsp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gsp-page .gsp-grid > .gsp-card{max-width:none}
+}
