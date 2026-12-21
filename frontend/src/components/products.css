@@ -207,3 +207,17 @@
 .site-header nav>a.is-current{color:var(--nav-plum-deep,#4b2c35)}
 .site-header nav>a.is-current::after{transform:scaleX(1)}
 @media (max-width:800px){.site-header .nav nav>a.is-current{background:#f3e6dc;font-weight:600}}
+
+/* Compact page header: less height so products show sooner. */
+.gsp-hero-inner{align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.gsp-hero h1{font-size:clamp(28px,3vw,36px);margin:6px 0 4px}
+.gsp-hero .gsp-lead{font-size:15px;line-height:1.5}
+.gsp-hero .gsp-lotus{width:64px;height:auto}
+@media(max-width:640px){
+  .gsp-hero-inner{padding-top:12px;padding-bottom:12px}
+  .gsp-hero h1{font-size:26px}
+  .gsp-hero .gsp-lead{font-size:14px}
+  .gsp-hero .gsp-lotus{display:none}
+}
+.gsp-body{padding-top:20px}
+.gsp-hero .gsp-lead{max-width:780px}
