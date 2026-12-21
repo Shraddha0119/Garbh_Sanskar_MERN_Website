@@ -2,7 +2,7 @@
 // Stored on each record as { hi: { field: value }, mr: { field: value } }.
 // The English fields stay the source of truth; an empty translation falls back to English on the website.
 const TRANSLATION_LANGUAGES = ["hi", "mr"];
-const LIMITS = { title: 150, name: 100, videoTitle: 150, message: 500, safetyNote: 1000, description: 3000 };
+const LIMITS = { title: 150, name: 100, videoTitle: 150, message: 500, safetyNote: 1000, description: 3000, category: 100, shortDescription: 300, howToUse: 3000, details: 3000, deliveryNote: 200 };
 
 // fields: { title: "text", instructions: "list", ... }
 function cleanTranslations(input, fields) {
@@ -44,5 +44,6 @@ const LESSON_FIELDS = { title: "text", description: "text", videoTitle: "text", 
 const ACTIVITY_FIELDS = { title: "text", description: "text", instructions: "list", safetyNote: "text" };
 const CATEGORY_FIELDS = { name: "text", description: "text" };
 const ANNOUNCEMENT_FIELDS = { message: "text" };
+const PRODUCT_FIELDS = { name: "text", category: "text", shortDescription: "text", description: "text", howToUse: "text", details: "text", deliveryNote: "text", highlights: "list" };
 
-module.exports = { cleanTranslations, mergeTranslations, COURSE_FIELDS, LESSON_FIELDS, ACTIVITY_FIELDS, CATEGORY_FIELDS, ANNOUNCEMENT_FIELDS };
+module.exports = { cleanTranslations, mergeTranslations, COURSE_FIELDS, LESSON_FIELDS, ACTIVITY_FIELDS, CATEGORY_FIELDS, ANNOUNCEMENT_FIELDS, PRODUCT_FIELDS };

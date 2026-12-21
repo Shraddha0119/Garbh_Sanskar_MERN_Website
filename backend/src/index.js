@@ -52,7 +52,12 @@ app.use(
     },
   }),
 );
-app.use(express.json({ limit: "20kb" }));
+// Product forms carry long Hindi and Marathi text, so they get a larger (still small) body limit.
+const smallJson = express.json({ limit: "20kb" }),
+  productJson = express.json({ limit: "200kb" });
+app.use((req, res, next) =>
+  (req.path.startsWith("/api/admin/products") ? productJson : smallJson)(req, res, next),
+);
 // Keep the lightweight health check outside the shared API limiter so uptime
 // checks never consume the same request budget as signed-in users.
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
@@ -629,6 +634,7 @@ app.get(
     }),
   ),
 );
+app.use("/api", require("./product-routes")({ auth, admin }));
 app.use("/api", require("./course-routes")({ auth, admin }));
 app.use((err, req, res, next) => {
   if (err.code === 11000)

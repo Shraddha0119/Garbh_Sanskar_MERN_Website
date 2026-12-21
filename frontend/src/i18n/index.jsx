@@ -54,6 +54,12 @@ const PATTERNS = [
   [/^Your course purchase request was rejected\.(?: (.*))?$/s, withNote('Your course purchase request was rejected.')],
   [/^Your course request was approved\.(?: (.*))?$/s, withNote('Your course request was approved.')],
   [/^Your course request was rejected\.(?: (.*))?$/s, withNote('Your course request was rejected.')],
+  [/^New product order awaiting payment check: (.*)$/s, (m, t) => t('New product order awaiting payment check:') + ' ' + m[1]],
+  [/^Your product order is confirmed\.(?: (.*))?$/s, withNote('Your product order is confirmed.')],
+  [/^Your product order has been shipped\.(?: (.*))?$/s, withNote('Your product order has been shipped.')],
+  [/^Your product order has been delivered\.(?: (.*))?$/s, withNote('Your product order has been delivered.')],
+  [/^Your product order could not be confirmed\.(?: (.*))?$/s, withNote('Your product order could not be confirmed.')],
+  [/^Your product order was cancelled\.(?: (.*))?$/s, withNote('Your product order was cancelled.')],
   [/^Plan a Month (\d+), Week (\d+) (.+) activity using reviewed content from the centre\.$/s, (m, t) => t('Plan a Month {month}, Week {week} {category} activity using reviewed content from the centre.', { month: m[1], week: m[2], category: t(m[3]) })],
 ];
 

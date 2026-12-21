@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AdminCourses } from "./CourseCommerce";
 import AdminContentManagement from "./AdminContentManagement";
+import AdminProducts from "./AdminProducts";
 import { CourseStatus } from "./AdminCourseGrid";
 import "./admin.css";
 import { useI18n, LanguageSelect } from "../i18n";
@@ -24,6 +25,7 @@ const ICONS = {
   approvals: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h3",
   requests: "M8 14a4 4 0 1 1 3.5-6H21v3h-2v3h-3v-3h-4.5A4 4 0 0 1 8 14z",
   users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6M16 4a4 4 0 0 1 0 7M22 20c0-2.6-1.8-4.8-4.5-5.6",
+  products: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
   courses: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7",
   content: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
   messages: "M4 6h16v12H4zM4 7l8 6 8-6",
@@ -229,6 +231,7 @@ const sections = [
   ["payments", "Payments", "approvals"],
   ["content", "Course content", "videos"],
   ["courses", "Courses", "courses"],
+  ["products", "Products", "products"],
   ["inbox", "Messages", "inbox"],
 ];
 const CONTENT_TITLE = "Course content";
@@ -256,7 +259,9 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
     [mothersTab, setMothersTab] = useState("action"),
     [inboxTab, setInboxTab] = useState("messages"),
     [contentTab, setContentTab] = useState("video"),
-    [contentWeek, setContentWeek] = useState(1);
+    [contentWeek, setContentWeek] = useState(1),
+    [productTab, setProductTab] = useState("products"),
+    [productWaiting, setProductWaiting] = useState(0);
   useEffect(() => { try { localStorage.setItem("adminSidebarCollapsed", collapsed ? "1" : "0"); } catch {} }, [collapsed]);
   async function load() {
     setLoading(true);
@@ -270,6 +275,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
         request("/notifications", token),
         request("/admin/purchases", token),
       ]);
+      request("/admin/product-orders", token).then((x) => setProductWaiting(x.orders.filter((o) => o.status === "payment_submitted").length)).catch(() => {});
       setPurchases(p.purchases);
       setOverview(o);
       setRequests(r.requests);
@@ -349,6 +355,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
     if (id === "users") setMothersTab(sub || "action");
     if (id === "payments") setPurchaseTab(sub || "all");
     if (id === "inbox" && sub) setInboxTab(sub);
+    if (id === "products") setProductTab(sub || "products");
     setActive(id);
     setNavOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -360,7 +367,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
   const newMessages = messages.filter((m) => m.status === "new").length;
   const collected = purchases.filter((p) => p.status === "paid").reduce((s, p) => s + (p.amountMinor || 0), 0);
   const needsAction = pendingPurchases.length + pendingRequests;
-  const badges = { users: pendingRequests, payments: pendingPurchases.length, inbox: unread + newMessages };
+  const badges = { users: pendingRequests, payments: pendingPurchases.length, inbox: unread + newMessages, products: productWaiting };
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
   const paidThisMonth = purchases.filter((p) => p.status === "paid" && new Date(p.paidAt || p.createdAt).getTime() >= monthStart);
   const approvedPayments = purchases.filter((p) => p.status === "paid" && p.approvalStatus === "approved").length;
@@ -372,6 +379,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
   const todos = [
     pendingPurchases.length > 0 && { key: "pay", tone: "warn", icon: "approvals", title: t(pendingPurchases.length === 1 ? "{n} mother has paid" : "{n} mothers have paid", { n: pendingPurchases.length }), sub: t("Check the payment and start the course."), action: t("Review payments"), primary: "approve", onClick: () => go("payments", "pending") },
     pendingRequests > 0 && { key: "req", icon: "users", title: t(pendingRequests === 1 ? "{n} new sign-up wants access" : "{n} new sign-ups want access", { n: pendingRequests }), sub: t("Approve or decline each request."), action: t("See requests"), primary: "plum", onClick: () => go("users", "action") },
+    productWaiting > 0 && { key: "prod", tone: "warn", icon: "products", title: t(productWaiting === 1 ? "{n} product order to check" : "{n} product orders to check", { n: productWaiting }), sub: t("Check the UPI payment, then confirm the order."), action: t("Review orders"), primary: "approve", onClick: () => go("products", "orders") },
     newMessages > 0 && { key: "msg", icon: "messages", title: t(newMessages === 1 ? "{n} new message" : "{n} new messages", { n: newMessages }), sub: t("From the website contact form."), action: t("Read"), onClick: () => go("inbox", "messages") },
     unread > 0 && { key: "note", icon: "notifications", title: t(unread === 1 ? "{n} unread notification" : "{n} unread notifications", { n: unread }), sub: t("Updates about payments and members."), action: t("Open"), onClick: () => go("inbox", "notifications") },
   ].filter(Boolean);
@@ -521,6 +529,7 @@ export default function AdminDashboard({ user, token, onLogout, onWebsite }) {
                 <AdminCourses token={token} />
               </div>
             )}
+            {active === "products" && <AdminProducts token={token} tab={productTab} onTab={setProductTab} onOrdersChange={setProductWaiting} />}
             {active === "content" && <AdminContentManagement token={token} initialWeek={contentWeek} tab={contentTab} onTab={setContentTab} />}
             {active === "inbox" && (
               <>

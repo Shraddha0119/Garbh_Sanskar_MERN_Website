@@ -6,5 +6,7 @@ import dashboard from './dashboard.js';
 import courses from './courses.js';
 import admin from './admin.js';
 import server from './server.js';
+import products from './products.js';
 
-export default { ...common, ...auth, ...dashboard, ...courses, ...admin, ...server };
+// products comes first so an older, reviewed translation of the same text wins.
+export default { ...products, ...common, ...auth, ...dashboard, ...courses, ...admin, ...server };

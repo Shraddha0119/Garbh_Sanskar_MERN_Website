@@ -1,0 +1,71 @@
+/* Admin > Products (list, editor, orders). Uses the admin tokens from admin.css. */
+.gspa-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.gspa-head p{margin:0;font-size:13px;color:var(--muted)}
+.gspa-empty{text-align:center;padding:34px 20px}
+.gspa-empty h2{font-size:17px;margin:0 0 6px}
+.gspa-empty p{font-size:13px;color:var(--muted);margin:0 auto 16px;max-width:440px;line-height:1.55}
+.gspa-list{display:flex;flex-direction:column}
+.gspa-item{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:10px}
+.gspa-thumb{flex:0 0 64px;width:64px;height:64px;border-radius:11px;overflow:hidden;background:#F4EADF;display:grid;place-items:center;color:#C5A16B;font-size:22px}
+.gspa-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gspa-item-main{flex:1;min-width:0}
+.gspa-item-main strong{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gspa-item-main small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.gspa-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.gspa-tags .admin-status{text-transform:none}
+.gspa-item-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+.gspa-item-actions .admin-icon-btn{width:36px;height:36px;flex-basis:36px;font-size:15px}
+.gspa-item-actions .admin-icon-btn:disabled{opacity:.35}
+
+.gspa-form .admin-card-head{margin-bottom:18px}
+.gspa-error{background:var(--rose-50);color:var(--rose);border-radius:9px;padding:10px 12px;font-size:13px;margin:0 0 14px}
+.gspa-form label{display:block;font-size:13px;font-weight:600;color:#4A3B36;margin-bottom:14px}
+.gspa-form label small,.gspa-photos legend small{font-weight:400;color:var(--muted)}
+.gspa-form input:not([type=checkbox]):not([type=file]),.gspa-form textarea,.gspa-form select{display:block;width:100%;margin-top:7px;box-sizing:border-box}
+.gspa-grid{display:grid;grid-template-columns:2fr 1.2fr 1fr 1.3fr;gap:0 14px}
+.gspa-grid.two{grid-template-columns:1fr 1fr}
+.gspa-photos{border:0;padding:0;margin:0 0 16px}
+.gspa-photos legend{font-size:13px;font-weight:600;color:#4A3B36;padding:0;margin-bottom:8px}
+.gspa-photos legend small{display:block;margin-top:2px}
+.gspa-photo-row{display:flex;flex-wrap:wrap;gap:10px}
+.gspa-photo-row figure{position:relative;margin:0;width:112px;height:112px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#F4EADF}
+.gspa-photo-row figure img{width:100%;height:100%;object-fit:cover;display:block}
+.gspa-photo-row figure>span{position:absolute;top:6px;left:6px;background:var(--plum);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
+.gspa-photo-row figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:5px;background:linear-gradient(transparent,rgba(40,22,30,.55))}
+.gspa-photo-row figcaption button{width:26px;height:26px;border-radius:7px;border:0;background:rgba(255,255,255,.92);color:var(--plum);font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.gspa-photo-row figcaption button:disabled{opacity:.35;cursor:default}
+.gspa-form .gspa-add-photo{width:112px;height:112px;margin:0;border:1.5px dashed #CDBFB3;border-radius:12px;background:#FDFAF6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--plum);font-size:12px;cursor:pointer;position:relative;text-align:center}
+.gspa-add-photo b{font-size:24px;font-weight:400;line-height:1}
+.gspa-add-photo input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0!important;padding:0!important;border:0!important;width:100%;height:100%}
+.gspa-add-photo:hover{background:#F7EEE4}
+.gspa-checks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 16px}
+.gspa-form .gspa-checks .check{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 14px;border:1px solid var(--line-soft);border-radius:11px;background:#FDFAF6;font-weight:600}
+.gspa-checks .check input{flex:0 0 auto;margin:2px 0 0}
+.gspa-checks .check small{display:block;font-weight:400;color:var(--muted);margin-top:3px;line-height:1.45}
+.gspa-form .admin-actions{margin-top:18px}
+
+.gspa-order-top{display:flex;align-items:center;gap:12px}
+.gspa-order-top .gspa-thumb{flex-basis:48px;width:48px;height:48px;border-radius:10px}
+.gspa-order-main{flex:1;min-width:0}
+.gspa-order-main strong{display:block;font-size:15px;color:var(--ink)}
+.gspa-order-main small{display:block;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.gspa-order .admin-status{text-transform:none}
+.gspa-order .admin-pay-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gspa-address{font-size:13px;color:#4A3B36;margin:12px 0 0;line-height:1.5}
+.gspa-address b{color:var(--muted);font-weight:600;margin-right:6px}
+.gspa-order .admin-row-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.gspa-confirm{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.gspa-confirm label{display:block;font-size:13px;font-weight:600;color:#4A3B36}
+.gspa-confirm textarea{display:block;width:100%;margin-top:7px;box-sizing:border-box}
+
+@media(max-width:900px){
+  .gspa-grid{grid-template-columns:1fr 1fr}
+  .gspa-grid .wide{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .gspa-item{flex-wrap:wrap}
+  .gspa-item-actions{width:100%;justify-content:flex-start}
+  .gspa-grid,.gspa-grid.two,.gspa-checks{grid-template-columns:1fr}
+  .gspa-order .admin-pay-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gspa-head{flex-wrap:wrap}
+}
