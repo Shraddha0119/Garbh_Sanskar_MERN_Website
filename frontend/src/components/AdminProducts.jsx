@@ -106,6 +106,17 @@ function ProductForm({ token, product, homeCount, onSaved, onCancel }) {
       setUploading(false);
     }
   }
+  const [link, setLink] = useState("");
+  function addLink() {
+    const v = link.trim();
+    let ok = false;
+    try { ok = new URL(v).protocol === "https:" && !/[\s"'<>`]/.test(v); } catch { ok = false; }
+    if (!ok) return setError("Please paste a full image link starting with https://");
+    if (images.includes(v)) return setLink("");
+    setError("");
+    setImages((x) => [...x, v].slice(0, 4));
+    setLink("");
+  }
   const move = (i, d) => setImages((x) => { const y = [...x]; const j = i + d; if (j < 0 || j >= y.length) return x; [y[i], y[j]] = [y[j], y[i]]; return y; });
 
   async function save(e) {
@@ -185,6 +196,12 @@ function ProductForm({ token, product, homeCount, onSaved, onCancel }) {
             </label>
           )}
         </div>
+        {images.length < 4 && (
+          <div className="gspa-link-row">
+            <input type="url" inputMode="url" placeholder={t("Or paste an image link (https://...)")} aria-label={t("Image link")} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.keyCode === 13) { e.preventDefault(); addLink(); } }} />
+            <button type="button" className="admin-ghost" onClick={addLink} disabled={!link.trim()}>{t("Add link")}</button>
+          </div>
+        )}
       </fieldset>
 
       <label>{t("Short description")} <small>{t("Shown on the product card")}</small><textarea name="shortDescription" rows="2" maxLength="300" defaultValue={product?.shortDescription || ""} /></label>

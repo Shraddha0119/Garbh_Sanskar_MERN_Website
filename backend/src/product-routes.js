@@ -9,6 +9,11 @@ const { cleanTranslations, PRODUCT_FIELDS } = require("./translations");
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const isId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
+// An image link the admin pasted: plain https URL, no spaces or quotes.
+const isImageUrl = (v) => {
+  if (typeof v !== "string" || v.length > 1000 || /[\s"'<>`]/.test(v)) return false;
+  try { const u = new URL(v); return u.protocol === "https:" && !u.username && !u.password; } catch { return false; }
+};
 const validEmail = (v) => typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254;
 const validPhone = (v) => typeof v === "string" && /^\+?[\d\s()-]{7,20}$/.test(v);
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -42,7 +47,7 @@ function productInput(b) {
   if (!name) errors.push("name");
   const priceMinor = Number(b.priceMinor);
   if (!Number.isSafeInteger(priceMinor) || priceMinor < 1 || priceMinor > 100000000) errors.push("price");
-  const images = Array.isArray(b.images) ? b.images.filter(isId).slice(0, 4) : [];
+  const images = Array.isArray(b.images) ? b.images.filter((v) => isId(v) || isImageUrl(v)).slice(0, 4) : [];
   const highlights = Array.isArray(b.highlights)
     ? b.highlights.filter((h) => typeof h === "string").map((h) => h.trim().slice(0, 200)).filter(Boolean).slice(0, 6)
     : [];
@@ -287,7 +292,8 @@ module.exports = function ({ auth, admin }) {
         return res.status(409).json({ error: "This product has orders, so it cannot be deleted. Set it to Draft to hide it." });
       const product = await Product.findByIdAndDelete(req.params.id);
       if (!product) return res.status(404).json({ error: "Product not found." });
-      if (product.images?.length) await ProductImage.deleteMany({ _id: { $in: product.images } });
+      const uploaded = (product.images || []).map(String).filter(isId);
+      if (uploaded.length) await ProductImage.deleteMany({ _id: { $in: uploaded } });
       res.json({ deleted: true });
     }),
   );

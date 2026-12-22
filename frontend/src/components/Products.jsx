@@ -11,7 +11,7 @@ import "./products.css";
   nothing here invents a product or a price.
 */
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-export const productImage = (id) => (id ? `${API}/products/images/${id}` : "");
+export const productImage = (id) => (!id ? "" : /^https:\/\//i.test(String(id)) ? String(id) : `${API}/products/images/${id}`);
 export const money = (minor, currency = "INR") =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",

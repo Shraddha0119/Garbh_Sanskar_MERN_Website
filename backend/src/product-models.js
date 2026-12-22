@@ -26,7 +26,8 @@ const productSchema = new Schema(
     deliveryNote: { type: String, trim: true, maxlength: 200, default: "" },
     priceMinor: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
     currency: { type: String, default: "INR", uppercase: true, match: /^[A-Z]{3}$/ },
-    images: [{ type: Schema.Types.ObjectId, ref: "ProductImage" }],
+    // Each entry is an uploaded ProductImage id or an https image link.
+    images: [{ type: Schema.Types.Mixed }],
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     showOnHome: { type: Boolean, default: false },
     allowBuy: { type: Boolean, default: false },
