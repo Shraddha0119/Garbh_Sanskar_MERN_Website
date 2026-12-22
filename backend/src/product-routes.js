@@ -117,7 +117,7 @@ module.exports = function ({ auth, admin }) {
       const products = await Product.find(query)
         .select(PUBLIC_FIELDS)
         .sort({ sortOrder: 1, createdAt: -1 })
-        .limit(home ? 4 : 200)
+        .limit(home ? 4 : 10000)
         .lean();
       res.json({ products });
     }),
@@ -302,7 +302,7 @@ module.exports = function ({ auth, admin }) {
     auth,
     admin,
     wrap(async (req, res) => {
-      const ids = Array.isArray(req.body?.ids) ? req.body.ids.filter(isId).slice(0, 500) : [];
+      const ids = Array.isArray(req.body?.ids) ? req.body.ids.filter(isId).slice(0, 10000) : [];
       await Promise.all(ids.map((id, i) => Product.updateOne({ _id: id }, { $set: { sortOrder: i + 1 } })));
       res.json({ ok: true });
     }),
