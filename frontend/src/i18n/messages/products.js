@@ -108,6 +108,7 @@ export default {
   'Add photo': ['फ़ोटो जोड़ें', 'फोटो जोडा'],
   'Or paste an image link (https://...)': ['या इमेज का लिंक डालें (https://...)', 'किंवा इमेजची लिंक टाका (https://...)'],
   'Image link': ['इमेज लिंक', 'इमेज लिंक'],
+  'Paste an image link (https://...) or a copied image (Ctrl+V)': ['इमेज लिंक (https://...) या कॉपी की हुई फ़ोटो (Ctrl+V) पेस्ट करें', 'इमेज लिंक (https://...) किंवा कॉपी केलेला फोटो (Ctrl+V) पेस्ट करा'],
   'Add link': ['लिंक जोड़ें', 'लिंक जोडा'],
   'Please paste a full image link starting with https://': ['कृपया https:// से शुरू होने वाला पूरा इमेज लिंक डालें', 'कृपया https:// ने सुरू होणारी पूर्ण इमेज लिंक टाका'],
   'Main': ['मुख्य', 'मुख्य'],

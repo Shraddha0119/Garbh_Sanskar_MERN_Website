@@ -86,8 +86,19 @@ function ProductForm({ token, product, homeCount, onSaved, onCancel }) {
   const homeFull = !product?.showOnHome && homeCount >= 4;
 
   async function addImages(e) {
-    const files = Array.from(e.target.files || []).slice(0, 4 - images.length);
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
+    return uploadFiles(files);
+  }
+  // A photo copied to the clipboard (right-click → Copy image, or a screenshot) and pasted with Ctrl+V.
+  function pasteImage(e) {
+    const files = Array.from(e.clipboardData?.files || []).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (!files.length) return;
+    e.preventDefault();
+    uploadFiles(files);
+  }
+  async function uploadFiles(all) {
+    const files = all.slice(0, 4 - images.length);
     if (!files.length) return;
     setUploading(true);
     setError("");
@@ -153,7 +164,7 @@ function ProductForm({ token, product, homeCount, onSaved, onCancel }) {
   }
 
   return (
-    <form className="admin-card gspa-form" onSubmit={save}>
+    <form className="admin-card gspa-form" onSubmit={save} onPaste={(e) => { if (e.target.tagName !== "TEXTAREA" && e.target.type !== "url" && images.length < 4) pasteImage(e); }}>
       <div className="admin-card-head">
         <div>
           <h2>{t(product ? "Edit product" : "Add a product")}</h2>
@@ -198,7 +209,7 @@ function ProductForm({ token, product, homeCount, onSaved, onCancel }) {
         </div>
         {images.length < 4 && (
           <div className="gspa-link-row">
-            <input type="url" inputMode="url" placeholder={t("Or paste an image link (https://...)")} aria-label={t("Image link")} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.keyCode === 13) { e.preventDefault(); addLink(); } }} />
+            <input type="url" inputMode="url" placeholder={t("Paste an image link (https://...) or a copied image (Ctrl+V)")} onPaste={pasteImage} aria-label={t("Image link")} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.keyCode === 13) { e.preventDefault(); addLink(); } }} />
             <button type="button" className="admin-ghost" onClick={addLink} disabled={!link.trim()}>{t("Add link")}</button>
           </div>
         )}
