@@ -96,13 +96,19 @@ export function ProductsSection({ products, nav }) {
             <h2 id="gsp-home-title">{emphasis(t("Gentle essentials for your *nine-month* journey"))}</h2>
             <p className="gsp-lead">{t("Carefully chosen products that support the calm, the rituals and the rest your pregnancy deserves.")}</p>
           </div>
-          <a className="gsp-all" href="/products" onClick={(e) => { e.preventDefault(); nav("/products"); }}>
+          <a className="gsp-all gsp-all-top" href="/products" onClick={(e) => { e.preventDefault(); nav("/products"); }}>
             {t("View all products")}
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
         <div className="gsp-grid gsp-grid-home" data-reveal>
           {products.map((p) => <ProductCard key={p._id} p={p} nav={nav} showBuy={false} />)}
+        </div>
+        <div className="gsp-all-below">
+          <a className="gsp-all gsp-all-green" href="/products" onClick={(e) => { e.preventDefault(); nav("/products"); }}>
+            {t("View all products")}
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
         </div>
       </div>
     </section>
