@@ -65,9 +65,9 @@ export function ProductCard({ p, nav, showBuy = true, onBuy }) {
     <article className="gsp-card">
       <a className="gsp-card-media" href={href} onClick={open} tabIndex={-1} aria-hidden="true">
         {p.images?.[0] ? <img src={productImage(p.images[0])} alt="" loading="lazy" width="600" height="600" /> : <Placeholder />}
-        {p.category && <span className="gsp-cat-badge">{tc(p, "category")}</span>}
       </a>
       <div className="gsp-card-body">
+        {p.category && <p className="gsp-cat">{tc(p, "category")}</p>}
         <h3><a href={href} onClick={open}>{name}</a></h3>
         {p.shortDescription && <p className="gsp-short">{tc(p, "shortDescription")}</p>}
         <p className="gsp-price">{money(p.priceMinor, p.currency)}</p>
@@ -135,8 +135,7 @@ export function ProductsPage({ nav, user }) {
   const [products, setProducts] = useState(null),
     [error, setError] = useState(""),
     [cat, setCat] = useState("all"),
-    [sort, setSort] = useState("featured"),
-    [q, setQ] = useState("");
+    [sort, setSort] = useState("featured");
   useEffect(() => {
     api("/products").then((d) => setProducts(d.products || [])).catch((e) => { setError(e.message); setProducts([]); });
   }, []);
@@ -146,52 +145,33 @@ export function ProductsPage({ nav, user }) {
     return [...seen.entries()];
   }, [products]);
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const list = (products || []).filter((p) => (cat === "all" || p.category === cat) &&
-      (!needle || [tc(p, "name"), tc(p, "shortDescription"), tc(p, "category"), p.name].some((v) => String(v || "").toLowerCase().includes(needle))));
+    const list = (products || []).filter((p) => cat === "all" || p.category === cat);
     if (sort === "low") return [...list].sort((a, b) => a.priceMinor - b.priceMinor);
     if (sort === "high") return [...list].sort((a, b) => b.priceMinor - a.priceMinor);
     if (sort === "new") return [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     return list;
-  }, [products, cat, sort, q, tc]);
-  const heroPics = useMemo(() => (products || []).filter((p) => p.images?.[0]).slice(0, 3), [products]);
+  }, [products, cat, sort]);
   return (
     <div className="gsp-page">
-      <section className="gsp-hero gsp-hero2">
-        <div className="wrap gsp-hero2-inner">
-          <div className="gsp-hero2-copy">
+      <section className="gsp-hero">
+        <div className="wrap gsp-hero-inner">
+          <div>
             <nav className="gsp-crumbs" aria-label={t("Breadcrumb")}>
               <a href="/" onClick={(e) => { e.preventDefault(); nav("/"); }}>{t("Home")}</a> / <span aria-current="page">{t("Products")}</span>
             </nav>
-            <p className="gsp-kicker"><span aria-hidden="true" />{t("THE GARBH SANSKAR SHOP")}</p>
             <h1>{emphasis(t("Our *Products*"))}</h1>
             <p className="gsp-lead">{t("Gentle essentials that support the calm, the rituals and the rest of your Garbh Sanskar journey.")}</p>
-            <ul className="gsp-trust">
-              <li><span aria-hidden="true">✦</span>{t("Chosen by our care team")}</li>
-              <li><span aria-hidden="true">✦</span>{t("Pay by UPI QR")}</li>
-              <li><span aria-hidden="true">✦</span>{t("Help on WhatsApp")}</li>
-            </ul>
             {user && user.role !== "admin" && (
               <a className="gsp-myorders" href="/my-orders" onClick={(e) => { e.preventDefault(); nav("/my-orders"); }}>{t("My orders")} →</a>
             )}
           </div>
-          <div className={"gsp-hero2-art n" + heroPics.length} aria-hidden="true">
-            {heroPics.length ? heroPics.map((p, i) => (
-              <span key={p._id} className={"gsp-hero2-pic p" + i}><img src={productImage(p.images[0])} alt="" /></span>
-            )) : (
-              <svg className="gsp-lotus" viewBox="0 0 150 110" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M75 100C75 70 60 48 40 38c10 26 18 46 35 62zM75 100c0-30 15-52 35-62-10 26-18 46-35 62zM75 100C66 74 66 40 75 14c9 26 9 60 0 86zM20 100h110" /><circle cx="75" cy="8" r="2.5" fill="currentColor" /></svg>
-            )}
-          </div>
+          <svg className="gsp-lotus" viewBox="0 0 150 110" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M75 100C75 70 60 48 40 38c10 26 18 46 35 62zM75 100c0-30 15-52 35-62-10 26-18 46-35 62zM75 100C66 74 66 40 75 14c9 26 9 60 0 86zM20 100h110" /><circle cx="75" cy="8" r="2.5" fill="currentColor" /></svg>
         </div>
       </section>
       <div className="wrap gsp-body">
         {products === null && <p className="gsp-status" role="status">{t("Loading products…")}</p>}
         {products && products.length > 0 && (
           <div className="gsp-toolbar">
-            <label className="gsp-search">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search products")} aria-label={t("Search products")} />
-            </label>
             <div className="gsp-chips" role="group" aria-label={t("Filter by category")}>
               <button type="button" aria-pressed={cat === "all"} className={cat === "all" ? "on" : ""} onClick={() => setCat("all")}>{t("All")}</button>
               {cats.map(([key, p]) => (
@@ -213,13 +193,6 @@ export function ProductsPage({ nav, user }) {
             <Placeholder />
             <h2>{t("Products are coming soon")}</h2>
             <p>{t(error ? "We could not load products right now. Please try again a little later." : "We are preparing a small, thoughtful collection. Please check back soon.")}</p>
-          </div>
-        )}
-        {products && products.length > 0 && shown.length === 0 && (
-          <div className="gsp-empty gsp-noresult">
-            <h2>{t("No products found")}</h2>
-            <p>{t("Try another word or category.")}</p>
-            <button type="button" className="gsp-btn gsp-btn-line" onClick={() => { setQ(""); setCat("all"); }}>{t("Show all products")}</button>
           </div>
         )}
         {shown.length > 0 && (
@@ -321,12 +294,10 @@ export function ProductDetail({ slug, nav, user }) {
               </div>
             )}
             <a className="gsp-btn gsp-btn-line gsp-btn-big" href="/#contact" onClick={(e) => { e.preventDefault(); nav("/#contact"); }}>{t("Ask a question about this product")}</a>
-            {p.deliveryNote && <div className="gsp-pills"><span>{tc(p, "deliveryNote")}</span></div>}
-            <ul className="gsp-assure">
-              <li><b aria-hidden="true">₹</b><span><strong>{t("Pay by UPI QR")}</strong>{t("Scan and share your payment reference")}</span></li>
-              <li><b aria-hidden="true">✓</b><span><strong>{t("Confirmed by our team")}</strong>{t("We check every order by hand")}</span></li>
-              <li><b aria-hidden="true">✆</b><span><strong>{t("Help on WhatsApp")}</strong>{t("Ask us anything before you buy")}</span></li>
-            </ul>
+            <div className="gsp-pills">
+              {p.deliveryNote && <span>{tc(p, "deliveryNote")}</span>}
+              {p.allowBuy && <span>{t("Pay by UPI · confirmed by our team")}</span>}
+            </div>
           </div>
         </div>
         {tabs.length > 0 && (
