@@ -14,6 +14,7 @@ const LESSON_TRANSLATION_FIELDS = [
 ];
 import "./purchase.css";
 import "./journey-reference.css";
+import "./course-page.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 async function api(path, token, options = {}) {
   const res = await fetch(API + path, {
@@ -57,87 +58,126 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
         onDashboard={onDashboard}
       />
     );
+  const money = (c) =>
+    new Intl.NumberFormat("en-IN", { style: "currency", currency: c.currency || "INR", maximumFractionDigits: 0 }).format(c.priceMinor / 100);
+  const buy = (c) => (token ? setPurchasing(c) : onLogin());
+  const showDetails = (c) => {
+    setSelected(c);
+    requestAnimationFrame(() => document.getElementById("course-details")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const Check = () => (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+  );
+  const stats = (c) => [
+    [c.durationWeeks || 36, t("weekly lessons")],
+    [(c.durationWeeks || 36) * 7, t("guided activities")],
+    [c.videoCount || c.durationWeeks || 36, t("recorded videos")],
+    [3, t("languages")],
+  ];
   return (
-    <section
-      className="course-compact wrap"
-      id="courses"
-      aria-label={t("Garbh Sanskar courses")}
-    >
-      <p className="home-kicker">✦ &nbsp; {t("OUR COURSE")}</p>
-      {courses.length ? (
-        courses.map((c) => (
-          <article className="panel course-sale-card" key={c._id}>
-            <h3>{tc(c, "title")}</h3>
-            <p>{tc(c, "description")}</p>
-            <p>
-              <strong>
-                {new Intl.NumberFormat("en-IN", {
-                  style: "currency",
-                  currency: c.currency,
-                }).format(c.priceMinor / 100)}
-              </strong>{" "}
-              · {t("{n} weeks", { n: c.durationWeeks })} · {t("{n} videos", { n: c.videoCount })}
-            </p>
-            {tc(c, "benefits")?.length > 0 && (
-              <ul>
-                {tc(c, "benefits").map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            )}
-            <div className="actions">
-              <button className="outline" onClick={() => setSelected(c)}>
-                {t("Course details")}
-              </button>
-              <button
-                className="home-button"
-                onClick={() => (token ? setPurchasing(c) : onLogin())}
-              >
-                {t("Purchase Course")} →
-              </button>
+    <div className="cp-page" id="courses">
+      <section className="cp-hero">
+        <div className="wrap cp-hero-inner">
+          <nav className="cp-crumbs" aria-label={t("Breadcrumb")}>
+            <a href="/">{t("Home")}</a> / <span aria-current="page">{t("Course")}</span>
+          </nav>
+          <p className="home-kicker">✦ &nbsp; {t("OUR COURSE")}</p>
+          <h1>{t("One gentle course for all nine months")}</h1>
+          <p className="cp-lead">{t("A weekly lesson and a short daily activity, planned month by month, so you and your baby grow calmer together.")}</p>
+        </div>
+      </section>
+
+      <section className="wrap cp-body" aria-label={t("Garbh Sanskar courses")}>
+        {courses.length ? (
+          courses.map((c) => (
+            <article className="cp-card" key={c._id}>
+              <div className="cp-main">
+                <span className="cp-tag">{t("9-month program")}</span>
+                <h2>{tc(c, "title")}</h2>
+                <p className="cp-desc">{tc(c, "description")}</p>
+                <dl className="cp-stats">
+                  {stats(c).map(([n, label]) => (
+                    <div key={label}><dt>{n}</dt><dd>{label}</dd></div>
+                  ))}
+                </dl>
+                {tc(c, "benefits")?.length > 0 && (
+                  <>
+                    <h3>{t("What you get")}</h3>
+                    <ul className="cp-benefits">
+                      {tc(c, "benefits").map((b) => (
+                        <li key={b}><Check />{b}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+              <aside className="cp-buy" aria-label={t("Price")}>
+                <p className="cp-price-label">{t("One-time price")}</p>
+                <p className="cp-price">{money(c)}</p>
+                <p className="cp-price-note">{t("Full access for {n} weeks", { n: c.durationWeeks || 36 })}</p>
+                <button className="home-button cp-buy-btn" onClick={() => buy(c)}>
+                  {t("Purchase Course")} →
+                </button>
+                <button className="cp-link-btn" onClick={() => showDetails(c)}>
+                  {t("Course details")}
+                </button>
+                <ul className="cp-trust">
+                  <li><Check />{t("Pay by UPI QR")}</li>
+                  <li><Check />{t("Confirmed by our team")}</li>
+                  <li><Check />{t("English, Hindi and Marathi")}</li>
+                </ul>
+                <a className="cp-help" href="https://wa.me/917588801255?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Garbh%20Sanskar." target="_blank" rel="noreferrer">
+                  {t("Questions? Chat on WhatsApp")}
+                </a>
+              </aside>
+            </article>
+          ))
+        ) : (
+          <article className="cp-card">
+            <div className="cp-main">
+              <h2>{t("Full Garbh Sanskar Course")}</h2>
+              <p className="cp-desc">{t("A planned nine-month program for expecting mothers.")}</p>
+              <p><strong>{t("Planned price: ₹4,999")}</strong> · {t("9 months · 36 weeks · 36 planned videos · 7 daily activity slots per week")}</p>
+              <p>{t(error || "The centre has not published this course yet.")}</p>
             </div>
+            <aside className="cp-buy">
+              <button className="home-button cp-buy-btn" disabled>{t("Purchase Course")}</button>
+            </aside>
           </article>
-        ))
-      ) : (
-        <div className="panel">
-          <h3>{t("Full Garbh Sanskar Course")}</h3>
-          <p>{t("A planned nine-month program for expecting mothers.")}</p>
-          <p>
-            <strong>{t("Planned price: ₹4,999")}</strong> · {t("9 months · 36 weeks · 36 planned videos · 7 daily activity slots per week")}
-          </p>
-          <p>{t(error || "The centre has not published this course yet.")}</p>
-          <button className="home-button" disabled>
-            {t("Purchase Course")}
-          </button>
-        </div>
-      )}
-      {selected && (
-        <div className="panel" id="course-details">
-          <h3>{tc(selected, "title")}</h3>
-          <p>{tc(selected, "description")}</p>
-          <p>
-            <strong>
-              {new Intl.NumberFormat("en-IN", {
-                style: "currency",
-                currency: selected.currency,
-              }).format(selected.priceMinor / 100)}
-            </strong>{" "}
-            · {t("9 months · 36 weekly sessions · 252 daily activity slots")}
-          </p>
-          <button
-            className="home-button"
-            onClick={() => (token ? setPurchasing(selected) : onLogin())}
-          >
-            {t("Purchase Course")} →
-          </button>
-          <p>
-            {t("Pay by UPI QR. Course access begins after payment verification and admin approval.")}
-          </p>
-        </div>
-      )}
-    </section>
+        )}
+
+        <section className="cp-steps" aria-labelledby="cp-steps-title">
+          <h2 id="cp-steps-title">{t("How it works")}</h2>
+          <ol>
+            <li><b>1</b><h3>{t("Create your account")}</h3><p>{t("Sign up with your mobile number or email in a minute.")}</p></li>
+            <li><b>2</b><h3>{t("Pay by UPI")}</h3><p>{t("Scan the QR code and share your payment reference.")}</p></li>
+            <li><b>3</b><h3>{t("Start learning")}</h3><p>{t("Once our team confirms, your weekly lessons open in your dashboard.")}</p></li>
+          </ol>
+        </section>
+
+        <section className="cp-months" aria-labelledby="cp-months-title">
+          <h2 id="cp-months-title">{t("Your nine months, step by step")}</h2>
+          <div className="cp-month-grid">
+            <div className="cp-month a"><span>{t("Months 1–3")}</span><h3>{t("Rooting")}</h3><p>{t("A calm daily routine, good food and getting to know Garbh Sanskar.")}</p></div>
+            <div className="cp-month b"><span>{t("Months 4–6")}</span><h3>{t("Growing")}</h3><p>{t("Talking, music and stories as your baby begins to respond to sound.")}</p></div>
+            <div className="cp-month c"><span>{t("Months 7–9")}</span><h3>{t("Blossoming")}</h3><p>{t("Breathing, rest and a peaceful mind for the days ahead.")}</p></div>
+          </div>
+        </section>
+
+        {selected && (
+          <section className="cp-details" id="course-details" aria-labelledby="cp-details-title">
+            <h2 id="cp-details-title">{tc(selected, "title")}</h2>
+            <p>{tc(selected, "description")}</p>
+            <p><strong>{money(selected)}</strong> · {t("9 months · 36 weekly sessions · 252 daily activity slots")}</p>
+            <p className="cp-details-note">{t("Pay by UPI QR. Course access begins after payment verification and admin approval.")}</p>
+            <button className="home-button" onClick={() => buy(selected)}>{t("Purchase Course")} →</button>
+          </section>
+        )}
+      </section>
+    </div>
   );
 }
+
 export function MyCourses({ token }) {
   const { t, tc } = useI18n();
   const [items, setItems] = useState([]),

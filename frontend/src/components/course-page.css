@@ -1,0 +1,69 @@
+/* Course page (/courses): sales layout with a price box. */
+.cp-page{background:#faf5ed;color:#463b37}
+.cp-hero{background:#f5ede2;border-bottom:1px solid #eadfd0}
+.cp-hero-inner{padding-top:28px;padding-bottom:32px;display:flex;flex-direction:column;gap:8px}
+.cp-crumbs{font-size:13px;color:#6b5f5a}
+.cp-crumbs a{color:#6b5f5a;text-decoration:none}
+.cp-crumbs a:hover{color:#633b46;text-decoration:underline}
+.cp-crumbs [aria-current]{color:#633b46;font-weight:600}
+.cp-hero .home-kicker{margin:10px 0 0}
+.cp-hero h1{margin:0;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(30px,3.4vw,44px);line-height:1.12;color:#633b46;max-width:760px}
+.cp-lead{margin:0;font-size:16px;line-height:1.6;color:#6b5f5a;max-width:680px}
+
+.cp-body{padding-top:36px;padding-bottom:80px;display:flex;flex-direction:column;gap:56px}
+.cp-card{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;background:#fff;border:1px solid #eadfd0;border-radius:24px;padding:36px;box-shadow:0 30px 60px -44px rgba(70,40,48,.35)}
+.cp-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cp-tag{align-self:flex-start;background:#f6e1d9;color:#7a3f4c;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.cp-main h2{margin:0;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(26px,2.6vw,34px);line-height:1.15;color:#463b37}
+.cp-main h3{margin:8px 0 0;font-size:16px;font-weight:700;color:#463b37}
+.cp-desc{margin:0;font-size:16px;line-height:1.7;color:#6b5f5a}
+.cp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 0}
+.cp-stats div{background:#faf5ed;border:1px solid #efe5d6;border-radius:16px;padding:14px 16px}
+.cp-stats dt{font-family:'Playfair Display',serif;font-size:28px;line-height:1.1;color:#633b46}
+.cp-stats dd{margin:2px 0 0;font-size:13px;color:#6b5f5a}
+.cp-benefits{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cp-benefits li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5}
+.cp-benefits svg,.cp-trust svg{flex:none;color:#2f7a55;margin-top:2px}
+
+.cp-buy{position:sticky;top:100px;display:flex;flex-direction:column;gap:10px;background:#fbf6f1;border:1px solid #eadfd0;border-radius:20px;padding:24px}
+.cp-price-label{margin:0;font-size:13px;color:#6b5f5a;font-weight:600}
+.cp-price{margin:0;font-family:'Playfair Display',serif;font-size:42px;line-height:1;color:#633b46}
+.cp-price-note{margin:0 0 6px;font-size:14px;color:#6b5f5a}
+.cp-buy-btn{width:100%;justify-content:center;min-height:50px}
+.cp-link-btn{background:none;border:1.5px solid #633b46;color:#633b46;border-radius:999px;min-height:46px;font:inherit;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
+.cp-link-btn:hover{background:#633b46;color:#fff}
+.cp-link-btn:focus-visible,.cp-help:focus-visible{outline:3px solid #c5a16b;outline-offset:2px}
+.cp-trust{list-style:none;margin:8px 0 0;padding:12px 0 0;border-top:1px solid #eadfd0;display:grid;gap:8px;font-size:14px;color:#463b37}
+.cp-trust li{display:flex;gap:8px;align-items:flex-start}
+.cp-help{font-size:14px;font-weight:600;color:#633b46;text-align:center;padding-top:4px}
+
+.cp-steps h2,.cp-months h2,.cp-details h2{margin:0 0 20px;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(24px,2.4vw,32px);color:#463b37}
+.cp-steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cp-steps li{background:#fff;border:1px solid #eadfd0;border-radius:20px;padding:22px}
+.cp-steps b{display:inline-flex;width:36px;height:36px;border-radius:12px;align-items:center;justify-content:center;background:#633b46;color:#fff;font-size:15px}
+.cp-steps h3{margin:14px 0 6px;font-size:17px;color:#463b37}
+.cp-steps p,.cp-month p{margin:0;font-size:14px;line-height:1.6;color:#6b5f5a}
+.cp-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cp-month{border-radius:20px;padding:22px;border:1px solid #eadfd0}
+.cp-month.a{background:#eef1e8}.cp-month.b{background:#f8e9e0}.cp-month.c{background:#f1e8ef}
+.cp-month span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a5a2e}
+.cp-month h3{margin:6px 0 6px;font-family:'Playfair Display',serif;font-weight:500;font-size:22px;color:#463b37}
+.cp-details{background:#fff;border:1px solid #eadfd0;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;scroll-margin-top:100px}
+.cp-details p{margin:0;line-height:1.65;color:#6b5f5a}
+.cp-details-note{font-size:14px}
+
+@media (max-width:960px){
+  .cp-card{grid-template-columns:1fr;padding:24px}
+  .cp-buy{position:static}
+  .cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .cp-hero-inner{padding-top:16px;padding-bottom:20px}
+  .cp-body{padding-top:20px;padding-bottom:56px;gap:40px}
+  .cp-card{padding:18px;border-radius:20px}
+  .cp-steps ol,.cp-month-grid{grid-template-columns:1fr}
+  .cp-stats dt{font-size:24px}
+}
+main.course-page:has(.cp-page){padding-top:0}
+.cp-buy .cp-buy-btn{font-size:16px;font-weight:600}
+.cp-link-btn{font-size:15px}
