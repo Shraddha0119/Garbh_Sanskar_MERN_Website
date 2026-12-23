@@ -27,6 +27,54 @@ const createMailTransport = () =>
     secure: process.env.SMTP_SECURE === "true",
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
+/* Email goes out through Brevo's HTTPS API when BREVO_API_KEY is set
+   (Render's free plan blocks SMTP ports), otherwise through SMTP. */
+const brevoConfigured = () =>
+  Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
+const mailConfigured = () => brevoConfigured() || smtpConfigured();
+const parseAddress = (value) => {
+  const text = String(value || "").trim();
+  const match = text.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return match
+    ? { name: match[1].trim() || undefined, email: match[2].trim() }
+    : { email: text };
+};
+async function sendEmail({ to, subject, text, html, replyTo }) {
+  if (brevoConfigured()) {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": process.env.BREVO_API_KEY,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: parseAddress(process.env.MAIL_FROM),
+        to: [{ email: to }],
+        ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+        subject,
+        textContent: text,
+        ...(html ? { htmlContent: html } : {}),
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error("Brevo " + res.status + " " + detail.slice(0, 200));
+    }
+    return;
+  }
+  await createMailTransport().sendMail({
+    from: process.env.MAIL_FROM,
+    to,
+    ...(replyTo ? { replyTo } : {}),
+    subject,
+    text,
+    ...(html ? { html } : {}),
+  });
+}
+const escapeHtml = (v) =>
+  String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const configuredOrigins = String(
   process.env.CLIENT_URL || "http://localhost:5173",
 )
@@ -277,12 +325,7 @@ app.post(
     const { email } = req.body;
     if (!validEmail(email))
       return res.status(400).json({ error: "Enter a valid email address." });
-    if (
-      !process.env.SMTP_HOST ||
-      !process.env.SMTP_USER ||
-      !process.env.SMTP_PASS ||
-      !process.env.MAIL_FROM
-    )
+    if (!mailConfigured())
       return res
         .status(503)
         .json({
@@ -298,21 +341,28 @@ app.post(
         .digest("hex");
       user.resetExpires = new Date(Date.now() + 30 * 60 * 1000);
       await user.save();
-      const transport = createMailTransport();
+      const link =
+        (configuredOrigins[0] || "http://localhost:5173") +
+        "/reset-password?token=" +
+        raw;
       try {
-        await transport.sendMail({
-          from: process.env.MAIL_FROM,
+        await sendEmail({
           to: user.email,
           subject: "Reset your Garbh Sanskar password",
           text:
             "Use this link within 30 minutes to reset your password: " +
-            (process.env.CLIENT_URL || "http://localhost:5173") +
-            "/reset-password?token=" +
-            raw +
+            link +
             "\nIf you did not request this, you can ignore this email.",
+          html:
+            '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#463b37">' +
+            '<h2 style="color:#633b46;font-family:Georgia,serif;font-weight:normal">Reset your password</h2>' +
+            "<p>We received a request to reset the password of your Garbh Sanskar account.</p>" +
+            '<p style="margin:28px 0"><a href="' + escapeHtml(link) + '" style="background:#633b46;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Choose a new password</a></p>' +
+            '<p style="font-size:13px;color:#6b5f5a">This link works for 30 minutes. If you did not ask for this, you can ignore this email.</p>' +
+            "</div>",
         });
       } catch (err) {
-        console.error("Password reset email delivery failed");
+        console.error("Password reset email delivery failed", err.message);
         user.resetTokenHash = undefined;
         user.resetExpires = undefined;
         await user.save();
@@ -548,11 +598,10 @@ app.post(
       message: message.trim(),
       consentAt: new Date(),
     });
-    if (smtpConfigured()) {
+    if (mailConfigured()) {
       try {
         const safeSubject = subject.replace(/[\r\n]+/g, " ").trim();
-        await createMailTransport().sendMail({
-          from: process.env.MAIL_FROM,
+        await sendEmail({
           to: contactRecipient,
           ...(email ? { replyTo: email.toLowerCase().trim() } : {}),
           subject: `Garbh Sanskar website: ${safeSubject}`,
