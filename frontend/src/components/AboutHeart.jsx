@@ -60,7 +60,7 @@ export default function AboutHeart({ tr }) {
           <span className="ah-halo" aria-hidden="true" />
           <span className="ah-arch-outline" aria-hidden="true" />
           <figure className="ah-arch">
-            <img src="/motherhood-hero.png" alt={tr('An expectant mother smiling in a sunlit room')} loading="lazy" />
+            <img src="/about-meditation.svg" alt={tr('Illustration of an expectant mother meditating beside a lotus and two diyas')} loading="lazy" />
           </figure>
           <figure className="ah-circle">
             <img src="/garbh-sanskar-illustration.svg" alt={tr('Illustration of an expectant mother cradling her bump in a sunrise garden')} loading="lazy" />
