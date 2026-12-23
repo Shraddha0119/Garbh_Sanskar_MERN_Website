@@ -177,7 +177,8 @@
   .gsp-hero-inner{padding-top:22px;padding-bottom:26px}
   .gsp-lotus{display:none}
   .gsp-lead{font-size:15px}
-  .gsp-toolbar{flex-direction:column;align-items:stretch;gap:12px}
+  .gsp-toolbar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
+  .gsp-chips{min-width:0}
   .gsp-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -22px;padding:0 22px 4px;scrollbar-width:none}
   .gsp-chips button{flex:none;min-height:40px;font-size:13px}
   .gsp-sort{justify-content:space-between;font-size:13px}
