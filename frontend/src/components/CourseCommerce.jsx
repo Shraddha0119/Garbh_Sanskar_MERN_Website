@@ -130,6 +130,10 @@ export function CourseCatalogue({ token, onLogin, onDashboard }) {
                   {t("Questions? Chat on WhatsApp")}
                 </a>
               </aside>
+              <div className="cp-mbar" aria-hidden="true">
+                <span><small>{t("One-time price")}</small><strong>{money(c)}</strong></span>
+                <button className="home-button" tabIndex={-1} onClick={() => buy(c)}>{t("Purchase Course")} →</button>
+              </div>
             </article>
           ))
         ) : (
