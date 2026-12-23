@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, animate, useReducedMotion } from "motion/react";
 import "./journey-app.css";
 import "./mother-shell.css";
 import ActivityArt, { TILE_INFO, activityKind } from "./ActivityArt.jsx";
@@ -6,6 +7,49 @@ import { useI18n, LanguageSelect } from "../i18n";
 import { ThemeToggle } from "../theme";
 
 const DAY_MS = 86400000;
+
+/* Today's progress ring: fills smoothly up to the new value instead of jumping. */
+function MotionRing({ percent, children }) {
+  const ref = useRef(null);
+  const last = useRef(0);
+  const [start] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const set = (v) => el.style.setProperty("--p", v * 3.6 + "deg");
+    if (reduce) { set(percent); last.current = percent; return undefined; }
+    const run = animate(last.current, percent, { duration: 0.9, ease: [0.22, 0.7, 0.2, 1], onUpdate: set });
+    last.current = percent;
+    return () => run.stop();
+  }, [percent, reduce]);
+  return <div className="mj-ring" ref={ref} style={{ "--p": start + "deg" }}>{children}</div>;
+}
+
+/* A small celebration when an activity is marked complete: a drawn tick and petals. */
+function CompleteBurst() {
+  const reduce = useReducedMotion();
+  return (
+    <span className="mj-burst" aria-hidden="true">
+      {!reduce && Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return (
+          <motion.i
+            key={i}
+            initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
+            animate={{ x: Math.cos(a) * 34, y: Math.sin(a) * 34, scale: 1, opacity: 0 }}
+            transition={{ duration: 0.9, ease: "easeOut", delay: 0.15 }}
+          />
+        );
+      })}
+      <svg viewBox="0 0 40 40" width="40" height="40">
+        <motion.circle cx="20" cy="20" r="18" fill="#A2B09A" initial={{ scale: reduce ? 1 : 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} />
+        <motion.path d="M12 20.5l5.5 5.5L28.5 14" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"
+          initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }} />
+      </svg>
+    </span>
+  );
+}
 const sameDay = (a, b) =>
   a && b && new Date(a).toDateString() === new Date(b).toDateString();
 
@@ -492,10 +536,10 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
                 </button>
 
                 <div className="mj-progress-card" aria-label={t("Today's progress")}>
-                  <div className="mj-ring" style={{ "--p": `${dayPercent * 3.6}deg` }}>
+                  <MotionRing percent={dayPercent}>
                     <strong>{dayDone}/{dayItems.length || 0}</strong>
                     <small>{t("done")}</small>
-                  </div>
+                  </MotionRing>
                   <div className="mj-focus">
                     <small>{t(dayLabel === "Today" ? "TODAY'S PROGRESS" : "DAY PROGRESS")}</small>
                     {focusRows.map((row) => (
@@ -899,10 +943,12 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
               </div>
             )}
             {justCompleted === String(selectedActivity._id) && selectedDone && (
-              <div className="journey-complete-message" role="status">
+              <motion.div className="journey-complete-message mj-complete-anim" role="status"
+                initial={{ opacity: 0, y: 10, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 180, damping: 18 }}>
+                <CompleteBurst />
                 <strong>{t("Wonderful! Activity completed")} 🌸</strong>
                 <span>{nextAfterSelected ? t("Next today: {title}", { title: tc(nextAfterSelected, "title") }) : t("All of today’s activities are done. Tomorrow: {theme}.", { theme: t(tomorrowPlan.theme) })}</span>
-              </div>
+              </motion.div>
             )}
             <div className="journey-modal-actions">
               {selectedActivity.resource?.kind && selectedActivity.resource.kind !== "none" && (

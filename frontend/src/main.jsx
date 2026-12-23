@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
 import './auth.css';
@@ -30,6 +30,7 @@ import TestimonialRibbons from './components/TestimonialRibbons';
 import SiteFooter from './components/SiteFooter';
 import {ProductsSection,ProductsPage,ProductDetail,ProductCheckout,MyOrders,useHomeProducts} from './components/Products';
 import './mobile.css';
+import {pageEnter,heroTilt} from './motionFx';
 const API=import.meta.env.VITE_API_URL||'http://localhost:5000/api';
 /* A live site built without VITE_API_URL would send logins to the visitor's own computer, so say that plainly instead of a vague network error. */
 const apiMisconfigured=import.meta.env.PROD&&/\/\/(localhost|127\.0\.0\.1)[:/]/.test(API)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -50,6 +51,8 @@ useEffect(()=>{if(view!=='home'||!('IntersectionObserver' in window))return;cons
 useEffect(()=>{if(view!=='home'||!('IntersectionObserver' in window))return;const video=document.querySelector('.doctor-intro video');if(!video)return;video.muted=true;video.defaultMuted=true;const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting&&entry.intersectionRatio>=.45){video.play().catch(()=>{})}else{video.pause()}},{threshold:[0,.45,.75]});observer.observe(video);return()=>{observer.disconnect();video.pause()}},[view]);
 useEffect(()=>{if(!token){setSessionLoading(false);return}call('/users/me').then(d=>setUser(d.user)).catch(()=>{sessionStorage.removeItem('token');localStorage.removeItem('token');setToken('');setUser(null)}).finally(()=>setSessionLoading(false));},[token]);
 useEffect(()=>{setView(viewFor(location.pathname));},[location.pathname]);
+useLayoutEffect(()=>{const el=document.querySelector('#root main');return pageEnter(el)},[view]);
+useEffect(()=>{if(view!=='home')return;return heroTilt(document.querySelector('.home-hero .home-visual'))},[view]);
 useEffect(()=>{if(!sessionLoading&&view==='dashboard'&&!user){navigate('/login',{replace:true});setView('login')}},[sessionLoading,view,user]);
 async function loadDashboard(){try{const n=await call('/notifications');setNotifications(n.notifications);if(user?.role==='admin'){const [r,m]=await Promise.all([call('/admin/course-requests'),call('/admin/contact-messages')]);setRequests(r.requests);setMessages(m.messages)}}catch(e){setNotice(e.message)}}
 useEffect(()=>{if(user&&view==='dashboard')loadDashboard()},[user?.id,view]);

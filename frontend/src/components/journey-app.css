@@ -538,3 +538,11 @@ main.page:has(.journey-app-shell) > .panel:not(.my-journey) {
   .journey-heatmap i { width: 17px; height: 17px; }
   .journey-heatmap-days span, .journey-heatmap-week small { line-height: 17px; font-size: 10px; }
 }
+/* Completion celebration (Motion) */
+.mj-complete-anim { grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.mj-complete-anim > strong, .mj-complete-anim > span:not(.mj-burst) { grid-column: 2; }
+.mj-burst { grid-row: 1 / span 2; position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.mj-burst svg { position: relative; z-index: 1; overflow: visible; }
+.mj-burst svg circle { transform-origin: 20px 20px; }
+.mj-burst i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50% 0; background: #E9BDAF; }
+.mj-burst i:nth-child(even) { background: #C5A16B; }
