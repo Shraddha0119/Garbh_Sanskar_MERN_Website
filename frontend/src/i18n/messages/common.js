@@ -97,7 +97,7 @@ export default {
   // Home page sections that were still English
   'The Heart of Garbh Sanskar': ['गर्भ संस्कार का सार', 'गर्भसंस्काराचे सार'],
   'Our 9-Month': ['हमारा 9 महीने का', 'आमचा 9 महिन्यांचा'],
-  'Ten gentle parts of one journey. The flower turns on its own; hover to pause or use the arrows.': ['एक यात्रा के दस कोमल हिस्से। फूल अपने आप घूमता है; रोकने के लिए उस पर कर्सर रखें या तीरों का उपयोग करें।', 'एका प्रवासाचे दहा कोमल भाग. फूल आपोआप फिरते; थांबवण्यासाठी त्यावर कर्सर ठेवा किंवा बाण वापरा.'],
+  'Ten gentle parts of one journey. The flower turns on its own, or use the arrows to look around.': ['एक यात्रा के दस कोमल हिस्से। फूल अपने आप घूमता है, या तीरों से देखें।', 'एका प्रवासाचे दहा कोमल भाग. फूल आपोआप फिरते, किंवा बाणांनी पाहा.'],
   'Previous offerings (turn counterclockwise)': ['पिछली सेवाएँ (उल्टी दिशा में घुमाएँ)', 'मागील सेवा (उलट दिशेने फिरवा)'],
   'Next offerings (turn clockwise)': ['अगली सेवाएँ (सीधी दिशा में घुमाएँ)', 'पुढील सेवा (घड्याळाच्या दिशेने फिरवा)'],
   'Showing offerings {first}–{last} of {total}': ['{total} में से {first}–{last} सेवाएँ दिखाई जा रही हैं', '{total} पैकी {first}–{last} सेवा दाखवल्या आहेत'],

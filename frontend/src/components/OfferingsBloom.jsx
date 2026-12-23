@@ -111,7 +111,7 @@ export default function OfferingsBloom({ tr, go }) {
         <div className="gs-offer-copy" data-reveal>
           <p className="gs-kicker">✦ &nbsp;{tr('WHAT WE OFFER')}</p>
           <h2 id="offer-title">{tr('Our 9-Month')} <em>{tr('Program')}</em></h2>
-          <p className="gs-offer-lead">{tr('Ten gentle parts of one journey. The flower turns on its own; hover to pause or use the arrows.')}</p>
+          <p className="gs-offer-lead">{tr('Ten gentle parts of one journey. The flower turns on its own, or use the arrows to look around.')}</p>
 
           <div className="gs-flower-nav" {...hold}>
             <button type="button" onClick={() => turn(-1)} aria-label={tr('Previous offerings (turn counterclockwise)')}>
