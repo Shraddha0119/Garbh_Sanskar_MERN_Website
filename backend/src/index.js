@@ -7,8 +7,17 @@ const express = require("express"),
   helmet = require("helmet"),
   rateLimit = require("express-rate-limit");
 const { User, Contact, Notification } = require("./models");
-const crypto = require("crypto"),
-  nodemailer = require("nodemailer");
+const {
+  EmailCode,
+  RESEND_SECONDS,
+  validRequestId,
+  waitSeconds,
+  createCode,
+  renewCode,
+  checkCode,
+  codeEmail,
+} = require("./otp");
+const nodemailer = require("nodemailer");
 const { OAuth2Client } = require("google-auth-library");
 const app = express();
 const contactRecipient =
@@ -73,8 +82,6 @@ async function sendEmail({ to, subject, text, html, replyTo }) {
     ...(html ? { html } : {}),
   });
 }
-const escapeHtml = (v) =>
-  String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const configuredOrigins = String(
   process.env.CLIENT_URL || "http://localhost:5173",
 )
@@ -129,6 +136,18 @@ const authLimit = rateLimit({
     res.status(429).json({
       error:
         "Too many sign-in attempts. Please wait 15 minutes, then try again or reset your password.",
+    }),
+});
+// Checking and resending codes has its own allowance, so typing a code never uses up
+// the sign-in attempts. Each code also has its own limit of 5 tries (see otp.js).
+const codeLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) =>
+    res.status(429).json({
+      error: "Too many tries. Please wait 15 minutes, then try again.",
     }),
 });
 const asyncRoute = (fn) => (req, res, next) =>
@@ -189,6 +208,21 @@ const validEmail = (s) =>
   typeof s === "string" &&
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) &&
   s.length <= 254;
+const languageOr = (v, fallback) =>
+  ["en", "hi", "mr"].includes(v) ? v : fallback;
+const waitError = (res, seconds) =>
+  res.status(429).json({
+    error:
+      seconds > RESEND_SECONDS
+        ? "Too many codes were sent to this email. Please try again after an hour."
+        : "A code was just sent. Please wait a minute before asking for another one.",
+    retryAfter: seconds,
+  });
+const sendCode = (record, code) =>
+  sendEmail({
+    to: record.email,
+    ...codeEmail({ purpose: record.purpose, language: record.language, code }),
+  });
 app.post(
   "/api/auth/register",
   authLimit,
@@ -211,15 +245,103 @@ app.post(
           error:
             "Please check your details and accept the privacy notice. Passwords must have 8 or more characters, uppercase, lowercase and a number (maximum 72 bytes).",
         });
-    const user = await User.create({
-      name,
-      email,
+    const address = email.toLowerCase().trim();
+    const details = {
+      name: name.trim(),
+      email: address,
       phone: normalizePhone(phone),
-      password: await bcrypt.hash(password, 12),
       language,
       consentAt: new Date(),
+    };
+    // Until email is set up on the server, sign up works without a code.
+    if (!mailConfigured()) {
+      const user = await User.create({
+        ...details,
+        password: await bcrypt.hash(password, 12),
+      });
+      return res.status(201).json({ token: tokenFor(user), user: safe(user) });
+    }
+    if (await User.exists({ email: address }))
+      return res
+        .status(409)
+        .json({ error: "An account with this email already exists." });
+    const wait = await waitSeconds(address, "signup");
+    if (wait) return waitError(res, wait);
+    const { record, code } = await createCode({
+      purpose: "signup",
+      email: address,
+      language,
+      signup: { ...details, password: await bcrypt.hash(password, 12) },
     });
+    try {
+      await sendCode(record, code);
+    } catch (err) {
+      console.error("Sign-up code email delivery failed", err.message);
+      await EmailCode.deleteOne({ _id: record._id });
+      return res.status(502).json({
+        error: "We could not send the code to this email. Please check the address and try again.",
+      });
+    }
+    res.status(202).json({
+      verification: {
+        requestId: record.requestId,
+        email: address,
+        resendIn: RESEND_SECONDS,
+      },
+    });
+  }),
+);
+app.post(
+  "/api/auth/register/verify",
+  codeLimit,
+  asyncRoute(async (req, res) => {
+    const { requestId, code } = req.body || {};
+    const { record, error } = await checkCode({
+      purpose: "signup",
+      requestId,
+      code,
+    });
+    if (error) return res.status(400).json({ error });
+    const user = await User.create(record.signup);
     res.status(201).json({ token: tokenFor(user), user: safe(user) });
+  }),
+);
+// "Send again" for both sign up and Forgot Password.
+app.post(
+  "/api/auth/resend-code",
+  codeLimit,
+  asyncRoute(async (req, res) => {
+    const { requestId } = req.body || {};
+    const record = validRequestId(requestId)
+      ? await EmailCode.findOne({ requestId })
+      : null;
+    if (!record)
+      return res
+        .status(400)
+        .json({ error: "This request has expired. Please start again." });
+    const wait = await waitSeconds(record.email, record.purpose);
+    if (wait) return waitError(res, wait);
+    const code = await renewCode(record);
+    if (record.purpose === "reset") {
+      // Same answer whether or not the account exists.
+      if (record.user)
+        sendCode(record, code).catch((err) =>
+          console.error("Password code email delivery failed", err.message),
+        );
+    } else {
+      try {
+        await sendCode(record, code);
+      } catch (err) {
+        console.error("Sign-up code email delivery failed", err.message);
+        return res.status(502).json({
+          error: "We could not send the code to this email. Please check the address and try again.",
+        });
+      }
+    }
+    res.json({
+      message: "A new code has been sent.",
+      resendIn: RESEND_SECONDS,
+    });
   }),
 );
 app.post(
@@ -332,79 +454,60 @@ app.post(
           error:
             "Password recovery is not configured. Please contact the centre.",
         });
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (user) {
-      const raw = crypto.randomBytes(32).toString("hex");
-      user.resetTokenHash = crypto
-        .createHash("sha256")
-        .update(raw)
-        .digest("hex");
-      user.resetExpires = new Date(Date.now() + 30 * 60 * 1000);
-      await user.save();
-      const link =
-        (configuredOrigins[0] || "http://localhost:5173") +
-        "/reset-password?token=" +
-        raw;
-      try {
-        await sendEmail({
-          to: user.email,
-          subject: "Reset your Garbh Sanskar password",
-          text:
-            "Use this link within 30 minutes to reset your password: " +
-            link +
-            "\nIf you did not request this, you can ignore this email.",
-          html:
-            '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#463b37">' +
-            '<h2 style="color:#633b46;font-family:Georgia,serif;font-weight:normal">Reset your password</h2>' +
-            "<p>We received a request to reset the password of your Garbh Sanskar account.</p>" +
-            '<p style="margin:28px 0"><a href="' + escapeHtml(link) + '" style="background:#633b46;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Choose a new password</a></p>' +
-            '<p style="font-size:13px;color:#6b5f5a">This link works for 30 minutes. If you did not ask for this, you can ignore this email.</p>' +
-            "</div>",
-        });
-      } catch (err) {
-        console.error("Password reset email delivery failed", err.message);
-        user.resetTokenHash = undefined;
-        user.resetExpires = undefined;
-        await user.save();
-      }
-    }
+    const address = email.toLowerCase().trim();
+    const wait = await waitSeconds(address, "reset");
+    if (wait) return waitError(res, wait);
+    const user = await User.findOne({ email: address });
+    // A record is made even without an account, and the email is not waited for, so
+    // nobody can use this form to find out who has an account.
+    const { record, code } = await createCode({
+      purpose: "reset",
+      email: address,
+      language: languageOr(req.body.language, user?.language || "en"),
+      user: user?._id,
+    });
+    if (user)
+      sendCode(record, code).catch((err) =>
+        console.error("Password code email delivery failed", err.message),
+      );
     res.json({
-      message:
-        "If an account exists for that email, a reset link will be sent.",
+      verification: {
+        requestId: record.requestId,
+        email: address,
+        resendIn: RESEND_SECONDS,
+      },
     });
   }),
 );
 app.post(
   "/api/auth/reset-password",
-  authLimit,
+  codeLimit,
   asyncRoute(async (req, res) => {
-    const { token, password } = req.body;
-    if (
-      typeof token !== "string" ||
-      !/^[a-f0-9]{64}$/.test(token) ||
-      !strongPassword(password)
-    )
-      return res
-        .status(400)
-        .json({
-          error:
-            "Invalid link or password. Use at least 8 characters with uppercase, lowercase and a number.",
-        });
-    const hash = crypto.createHash("sha256").update(token).digest("hex");
-    const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.findOneAndUpdate(
-      { resetTokenHash: hash, resetExpires: { $gt: new Date() } },
-      {
-        $set: { password: passwordHash },
-        $unset: { resetTokenHash: 1, resetExpires: 1 },
+    const { requestId, code, password } = req.body || {};
+    // Checked before the code, so a weak password does not use the code up.
+    if (!strongPassword(password))
+      return res.status(400).json({
+        error:
+          "Use 8+ characters, including uppercase, lowercase and a number (maximum 72 bytes).",
+      });
+    const { record, error } = await checkCode({
+      purpose: "reset",
+      requestId,
+      code,
+    });
+    if (error) return res.status(400).json({ error });
+    const user =
+      record.user &&
+      (await User.findByIdAndUpdate(record.user, {
+        $set: { password: await bcrypt.hash(password, 12) },
         $inc: { tokenVersion: 1 },
-      },
-      { new: true },
-    );
+      }));
     if (!user)
       return res
         .status(400)
-        .json({ error: "This reset link is invalid or expired." });
+        .json({ error: "This code has expired. Please ask for a new code." });
+    // Any other code still open for this address stops working too.
+    await EmailCode.deleteMany({ email: record.email, purpose: "reset" });
     res.json({ message: "Your password has been reset. Please log in." });
   }),
 );

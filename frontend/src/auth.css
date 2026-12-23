@@ -59,3 +59,11 @@
 .auth-legal{line-height:1.7}
 .auth-bottom{display:none}
 }
+
+/* 6-digit email code step (sign up and Forgot Password) */
+.code-email{display:block;color:#522d35;overflow-wrap:anywhere}
+.code-field .auth-field{margin-bottom:8px}
+.code-field .auth-field input{height:60px;font-size:26px;font-weight:700;letter-spacing:.42em;text-align:center;padding-left:calc(15px + .42em);font-variant-numeric:tabular-nums}
+.code-help{margin:0 0 20px;color:#846b5c;font-size:12.5px;line-height:1.6}
+.code-wait{color:#846b5c;font-variant-numeric:tabular-nums}
+.auth-form-panel .auth-switch + .auth-switch{margin-top:0}
