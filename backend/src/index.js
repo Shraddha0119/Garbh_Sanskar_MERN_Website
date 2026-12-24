@@ -36,11 +36,15 @@ const createMailTransport = () =>
     secure: process.env.SMTP_SECURE === "true",
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
-/* Email goes out through Brevo's HTTPS API when BREVO_API_KEY is set
-   (Render's free plan blocks SMTP ports), otherwise through SMTP. */
+/* Render's free plan blocks SMTP ports, so email goes out over HTTPS: through the
+   centre's own Gmail (backend/scripts/gmail-mailer.gs) when GMAIL_SCRIPT_URL is set,
+   or Brevo's API when BREVO_API_KEY is set. Otherwise SMTP is used. */
+const gmailScriptConfigured = () =>
+  Boolean(process.env.GMAIL_SCRIPT_URL && process.env.GMAIL_SCRIPT_SECRET);
 const brevoConfigured = () =>
   Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
-const mailConfigured = () => brevoConfigured() || smtpConfigured();
+const mailConfigured = () =>
+  gmailScriptConfigured() || brevoConfigured() || smtpConfigured();
 const parseAddress = (value) => {
   const text = String(value || "").trim();
   const match = text.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
@@ -49,6 +53,32 @@ const parseAddress = (value) => {
     : { email: text };
 };
 async function sendEmail({ to, subject, text, html, replyTo }) {
+  if (gmailScriptConfigured()) {
+    const res = await fetch(process.env.GMAIL_SCRIPT_URL.trim(), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        secret: process.env.GMAIL_SCRIPT_SECRET.trim(),
+        to,
+        subject,
+        text,
+        html,
+        replyTo,
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+    // The script answers 200 even when it could not send, so read what it says. A web
+    // page instead of JSON means the deployment is not open to "Anyone".
+    const result = await res.json().catch(() => null);
+    if (!result?.ok)
+      throw new Error(
+        "Gmail script " +
+          res.status +
+          " " +
+          (result?.error || "did not answer; check its URL and access setting"),
+      );
+    return;
+  }
   if (brevoConfigured()) {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
