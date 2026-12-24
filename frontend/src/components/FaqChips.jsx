@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import useReveal from './useReveal';
 
 // FAQ: centered accordion with topic chips. One answer open at a time,
@@ -460,11 +460,22 @@ function FeesArt() {
 
 const ART = { science: ScienceArt, family: FamilyArt, journey: JourneyArt, enrol: EnrolArt, fees: FeesArt };
 
+// After an answer opens or closes, the page can jump (the old answer shrinks above it).
+// Bring the question back under the fixed header if it went out of view.
+function keepInView(el) {
+  if (!el) return;
+  window.setTimeout(() => {
+    const top = el.getBoundingClientRect().top;
+    if (top < 90 || top > window.innerHeight - 120) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 480);
+}
+
 function RichAnswer({ tr, answer, rich }) {
   const [more, setMore] = useState(false);
+  const boxRef = useRef(null);
   const Art = ART[rich.art];
   return (
-    <div className="gs-faq-rich">
+    <div className="gs-faq-rich" ref={boxRef}>
       <p>{tr(answer)}</p>
       <article className="gs-faq-article">
       <h4>{tr(rich.heading)}</h4>
@@ -481,7 +492,7 @@ function RichAnswer({ tr, answer, rich }) {
           {rich.note && <p className="gs-faq-note">{tr(rich.note)}</p>}
         </div>
       </div>
-      <button type="button" className="gs-faq-readmore" aria-expanded={more} onClick={() => setMore(!more)}>
+      <button type="button" className="gs-faq-readmore" aria-expanded={more} onClick={() => { if (more) keepInView(boxRef.current?.closest('.gs-faq-item')); setMore(!more); }}>
         {more ? tr('Show less') : tr('Read more')} <span aria-hidden="true">{more ? '↑' : '↓'}</span>
       </button>
       </article>
@@ -536,7 +547,10 @@ export default function FaqChips({ tr }) {
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={id}
-                    onClick={() => setOpen(isOpen ? null : f.q)}
+                    onClick={(e) => {
+                      setOpen(isOpen ? null : f.q);
+                      if (!isOpen) keepInView(e.currentTarget.closest('.gs-faq-item'));
+                    }}
                   >
                     <span>{tr(f.q)}</span>
                     <span className="gs-faq-icon" aria-hidden="true"><i /><i /></span>

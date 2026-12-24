@@ -280,7 +280,9 @@
   font: 600 13px 'DM Sans', 'Noto Sans Devanagari', sans-serif;
   transition: background .25s, color .25s, border-color .25s, transform .25s var(--gs-ease);
 }
-.gs-faq-chips button:hover { border-color: var(--gs-plum); transform: translateY(-2px); }
+@media (hover: hover) {
+  .gs-faq-chips button:hover { border-color: var(--gs-plum); transform: translateY(-2px); }
+}
 .gs-faq-chips button.is-active { background: var(--gs-plum); border-color: var(--gs-plum); color: var(--gs-ivory); }
 
 .gs-faq-list { margin-top: 36px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
@@ -292,9 +294,15 @@
   animation-delay: calc(var(--i) * 60ms);
 }
 @keyframes gs-faq-in { from { opacity: 0; transform: translateY(10px); } }
-.gs-faq-item:not(.is-open):hover { background: rgba(255, 253, 249, .9); transform: translateX(6px); }
+@media (hover: hover) {
+  .gs-faq-item:not(.is-open):hover { background: rgba(255, 253, 249, .9); transform: translateX(6px); }
+}
 .gs-faq-item.is-open { background: #FFFDF9; box-shadow: 0 18px 40px rgba(63, 74, 57, .10); }
 .gs-faq-item h3 { margin: 0; font: inherit; }
+.gs-faq-item { scroll-margin-top: 96px; }
+.gs-faq-item button { -webkit-tap-highlight-color: transparent; }
+/* Hindi/Marathi: letter-spacing breaks Devanagari letters apart */
+html[lang="hi"] .gs-faq .gs-kicker, html[lang="mr"] .gs-faq .gs-kicker { letter-spacing: .02em; font-size: 13px; }
 .gs-faq-item button {
   width: 100%;
   display: flex;
@@ -330,7 +338,9 @@
   transition: transform .4s var(--gs-ease), background .3s;
 }
 .gs-faq-icon i + i { transform: rotate(90deg); }
-.gs-faq-item button:hover .gs-faq-icon { transform: rotate(90deg); }
+@media (hover: hover) {
+  .gs-faq-item:not(.is-open) button:hover .gs-faq-icon { transform: rotate(90deg); }
+}
 .gs-faq-item.is-open .gs-faq-icon { background: var(--gs-gold); border-color: var(--gs-gold); transform: rotate(180deg); }
 .gs-faq-item.is-open .gs-faq-icon i { background: #fff; }
 .gs-faq-item.is-open .gs-faq-icon i + i { transform: rotate(0deg); }
@@ -413,7 +423,9 @@
   color: var(--gs-plum);
   transition: background .25s, border-color .25s;
 }
-.gs-faq-item .gs-faq-readmore:hover { background: #F6E0D8; border-color: var(--gs-plum); }
+@media (hover: hover) {
+  .gs-faq-item .gs-faq-readmore:hover { background: #F6E0D8; border-color: var(--gs-plum); }
+}
 .gs-faq-item .gs-faq-readmore > span:first-child { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .gs-faq-extra { transition: none; } }
 
@@ -662,7 +674,21 @@ footer.gs-footer {
   .gs-reviews-head { align-items: flex-start; }
   .gs-reviews-note { align-items: flex-start; text-align: left; }
   .gs-reviews + footer.gs-footer::before { border-radius: 24px 24px 0 0; }
-  .gs-faq-mark { font-size: 260px; top: -30px; }
+  /* the big background "?" ran into the heading and chips: show a small badge instead */
+  .gs-faq-mark { display: none; }
+  .gs-faq-head::before {
+    content: '?';
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 1px solid #c4ccbb;
+    background: #F4F6F0;
+    font: 600 26px/1 'Playfair Display', serif;
+    color: #5d6b55;
+  }
   .gs-faq-item button { font-size: 16px; padding: 16px 16px 16px 22px; }
   .gs-faq-panel p { padding: 0 22px 20px; }
   .gs-faq-rich { padding: 0 16px 18px; }
