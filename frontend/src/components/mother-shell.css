@@ -279,3 +279,13 @@
   .mj-media-item iframe{display:none}
   .mj-media-item.pdf a{display:block;margin:0;text-align:center;padding:12px;border-radius:12px;background:#5E2A4C;color:#fff;text-decoration:none}
 }
+
+/* Go to any course day */
+.mj-day-picker { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; max-width: 520px; margin: -6px auto 18px; }
+.mj-day-picker > button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #EFE3D2; border-radius: 50%; background: #FFFFFF; color: #633B46; font-size: 20px; cursor: pointer; }
+.mj-day-picker > button:disabled { opacity: .35; cursor: default; }
+.mj-day-picker label { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 14px; border: 1px solid #EFE3D2; border-radius: 999px; background: #FFFFFF; }
+.mj-day-picker label span { color: #9A7440; font-size: 11px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+.mj-day-picker select { max-width: 230px; padding: 6px 8px; border: 0; border-radius: 999px; background: #FAF5ED; color: #463B37; font: inherit; font-size: 13px; cursor: pointer; }
+.mj-day-picker > .mj-day-picker-today { width: auto; height: 36px; padding: 0 14px; border-radius: 999px; background: #633B46; border-color: #633B46; color: #fff; font-size: 12px; font-weight: 700; }
+@media (max-width: 560px) { .mj-day-picker label { flex: 1; min-width: 0; } .mj-day-picker select { flex: 1; min-width: 0; max-width: none; } }

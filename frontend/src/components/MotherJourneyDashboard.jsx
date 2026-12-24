@@ -334,7 +334,9 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
     const items = dayItems.filter((item) => kinds.includes(cardKind(item)));
     return { label, total: items.length, done: items.filter((item) => activityDone(item._id)).length };
   });
-  const dayLabel = dayOffset < 0 ? "Yesterday" : dayOffset > 0 ? "Tomorrow" : "Today";
+  const dayLabel = dayOffset === -1 ? "Yesterday" : dayOffset === 1 ? "Tomorrow" : dayOffset === 0 ? "Today" : "Other";
+  const totalDays = Math.min(36, enrollment.totalWeeks || 36) * 7;
+  const goToDay = (index) => setDayOffset(Math.min(totalDays - 1, Math.max(0, index)) - todayIndex);
   const dayDate = new Date(start);
   dayDate.setDate(start.getDate() + dayIndex);
 
@@ -515,6 +517,22 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
                 })}
               </div>
 
+              <div className="mj-day-picker">
+                <button type="button" aria-label={t("Previous day")} disabled={dayIndex <= 0} onClick={() => goToDay(dayIndex - 1)}>‹</button>
+                <label>
+                  <span>{t("Go to any day")}</span>
+                  <select value={dayIndex} onChange={(event) => goToDay(Number(event.target.value))}>
+                    {Array.from({ length: totalDays }, (_, index) => (
+                      <option key={index} value={index}>
+                        {t("Course day {n}", { n: index + 1 })} · {t("Week {n}", { n: Math.floor(index / 7) + 1 })} · {t(WEEKDAY_PLAN[(index % 7) + 1].short)}{index === todayIndex ? " · " + t("Today") : index > todayIndex ? " 🔒" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" aria-label={t("Next day")} disabled={dayIndex >= totalDays - 1} onClick={() => goToDay(dayIndex + 1)}>›</button>
+                {dayOffset !== 0 && <button type="button" className="mj-day-picker-today" onClick={() => setDayOffset(0)}>{t("Back to today")}</button>}
+              </div>
+
               <div className="mj-journey-top">
                 <button
                   type="button"
@@ -554,7 +572,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
               </div>
 
               <div className="mj-list-head">
-                <h2>{t(dayLabel === "Today" ? "TODAY'S ACTIVITIES" : dayLabel === "Yesterday" ? "YESTERDAY'S ACTIVITIES" : "TOMORROW'S ACTIVITIES")} · {dayCards.length}</h2>
+                <h2>{t(dayLabel === "Today" ? "TODAY'S ACTIVITIES" : dayLabel === "Yesterday" ? "YESTERDAY'S ACTIVITIES" : dayLabel === "Tomorrow" ? "TOMORROW'S ACTIVITIES" : "COURSE DAY {n} ACTIVITIES", { n: dayIndex + 1 })} · {dayCards.length}</h2>
                 <div className="mj-chips">
                   {[["all", "All"], ["todo", "To do"], ["done", "Done"]].map(([key, label]) => (
                     <button key={key} type="button" className={dayFilter === key ? "active" : ""} onClick={() => setDayFilter(key)}>{t(label)}</button>
