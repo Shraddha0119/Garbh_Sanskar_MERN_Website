@@ -59,3 +59,22 @@ html[lang="hi"] .mj-reader h3, html[lang="mr"] .mj-reader h3,
 html[lang="hi"] .mj-reader b, html[lang="mr"] .mj-reader b,
 html[lang="hi"] .journey-activity-modal .home-kicker, html[lang="mr"] .journey-activity-modal .home-kicker,
 html[lang="hi"] .mj-switch > small, html[lang="mr"] .mj-switch > small { letter-spacing: .01em; text-transform: none; font-size: 13px; }
+
+/* Garbh Satsang: life lessons list */
+.mj-lessons { margin: 6px 0 18px; padding: 14px 18px; border-radius: 14px; background: #f4f8f1; border: 1px solid #dfe9d6; }
+.mj-lessons h3 { margin: 0 0 8px; font-size: 15px; color: #4d6b3c; }
+.mj-lessons ul { margin: 0; padding-left: 20px; }
+.mj-lessons li { margin: 6px 0; line-height: 1.6; }
+
+/* Day's activities: folded behind a menu button on phones */
+.mj-switch-toggle { display: none; }
+@media (max-width: 640px) {
+  .mj-switch > small { display: none; }
+  .mj-switch-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid #EFE3D2; border-radius: 14px; background: #FBF6EF; color: #6B4A2E; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-align: left; cursor: pointer; }
+  .mj-switch-chev { margin-left: auto; font-size: 14px; }
+  .mj-burger { display: grid; gap: 3px; width: 16px; }
+  .mj-burger i { display: block; height: 2px; border-radius: 2px; background: currentColor; }
+  .mj-switch:not(.open) .mj-switch-grid { display: none; }
+  .mj-switch.open .mj-switch-grid { margin-top: 14px; }
+}
+html[lang="hi"] .mj-switch-toggle, html[lang="mr"] .mj-switch-toggle { letter-spacing: .01em; font-size: 13px; }

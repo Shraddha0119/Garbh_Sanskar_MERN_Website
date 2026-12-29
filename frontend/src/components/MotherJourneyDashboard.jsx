@@ -140,6 +140,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [locallyStarted, setLocallyStarted] = useState(() => new Set());
   const [justCompleted, setJustCompleted] = useState(null);
+  const [switchOpen, setSwitchOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openClassMonths, setOpenClassMonths] = useState(() => new Set([Math.ceil((currentWeek || 1) / 4)]));
@@ -934,8 +935,13 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
             {loadMedia && <ActivityMedia activity={selectedActivity} loadMedia={loadMedia} />}
             {selectedActivity.safetyNote && <p className="journey-safety"><strong>{t("Safety note:")}</strong> {tc(selectedActivity, "safetyNote")}</p>}
             {selectedSiblings.length > 1 && (
-              <div className="mj-switch" aria-label={t("This day's activities")}>
+              <div className={`mj-switch${switchOpen ? " open" : ""}`} aria-label={t("This day's activities")}>
                 <small>{t("THIS DAY'S ACTIVITIES")} · {selectedSiblings.filter((item) => activityDone(item._id)).length}/{selectedSiblings.length}</small>
+                <button type="button" className="mj-switch-toggle" aria-expanded={switchOpen} onClick={() => setSwitchOpen((o) => !o)}>
+                  <span className="mj-burger" aria-hidden="true"><i /><i /><i /></span>
+                  {t("THIS DAY'S ACTIVITIES")} · {selectedSiblings.filter((item) => activityDone(item._id)).length}/{selectedSiblings.length}
+                  <span className="mj-switch-chev" aria-hidden="true">{switchOpen ? "▴" : "▾"}</span>
+                </button>
                 <div className="mj-switch-grid">
                   {selectedSiblings.map((item) => {
                     const current = String(item._id) === String(selectedActivity._id);
@@ -950,7 +956,7 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
                         disabled={locked}
                         aria-current={current ? "true" : undefined}
                         className={`mj-switch-item${current ? " current" : ""}${done ? " done" : ""}${isNext ? " next" : ""}`}
-                        onClick={() => !current && openActivity(item, selectedActivity.lesson)}
+                        onClick={() => { if (!current) { setSwitchOpen(false); openActivity(item, selectedActivity.lesson); } }}
                       >
                         <span className="mj-switch-circle"><ActivityArt kind={kind} />{done && <i aria-hidden="true">✓</i>}</span>
                         {isNext && <b>{t("NEXT")}</b>}

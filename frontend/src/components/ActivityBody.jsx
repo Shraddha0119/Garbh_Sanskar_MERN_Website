@@ -4,7 +4,9 @@ import React, { useState } from "react";
 // The text itself is unchanged: it is only split into paragraphs, a verse block,
 // a moral box, answer options and a hidden answer, based on simple markers.
 
-const MORAL = /^(moral|नैतिक|तात्पर्य|शिक्षा|सीख|बोध)\s*[:–-]/i;
+const MORAL = /^(moral|teachings|नैतिक|तात्पर्य|शिक्षा|शिकवण|सीख|बोध)\s*[:–-]/i;
+const LESSONS = /^(life lessons|जीवन के सबक|जीवनाचे धडे)\s*[:–-]?\s*/i;
+const BULLET = /^\s*[•·]\s*/;
 const MEANING = /^(meaning|अर्थ)(\s*\(.*?\))?\s*[:–-]/i;
 const ANSWER = /^(answer|उत्तर)\s*[:–-]?/i;
 const METHOD = /^(method|विधि|कृती)\s*[–:-]\s*/i;
@@ -43,10 +45,13 @@ export default function ActivityBody({ text, steps, kind, t }) {
       answer = [line.replace(ANSWER, "").trim()];
       continue;
     }
+    const prev = blocks[blocks.length - 1];
+    if (LESSONS.test(line)) { blocks.push({ type: "lessons", label: line.match(LESSONS)[1], items: [], text: line.replace(LESSONS, "").trim() }); continue; }
+    if (BULLET.test(line) && prev?.type === "lessons") { prev.items.push(line.replace(BULLET, "")); continue; }
     if (MORAL.test(line)) blocks.push({ type: "moral", text: line.replace(MORAL, "").trim(), label: line.match(MORAL)[1] });
     else if (MEANING.test(line)) blocks.push({ type: "meaning", text: line.replace(MEANING, "").trim(), label: line.match(MEANING)[0].replace(/\s*[:–-]\s*$/, "") });
     else if (OPTIONS.test(line)) blocks.push({ type: "options", items: splitOptions(line) });
-    else if (kind === "shlok" && (NUMBERED.test(line) || /[॥।]/.test(line))) {
+    else if ((kind === "shlok" || kind === "satsang") && (NUMBERED.test(line) || /[॥।]/.test(line))) {
       const last = blocks[blocks.length - 1];
       const verse = line.replace(NUMBERED, "");
       if (last?.type === "verse") last.items.push(verse); else blocks.push({ type: "verse", items: [verse] });
@@ -76,6 +81,7 @@ export default function ActivityBody({ text, steps, kind, t }) {
       {blocks.map((b, i) => {
         if (b.type === "moral") return <aside key={i} className="mj-moral"><b>✦ {b.label}</b><p>{b.text}</p></aside>;
         if (b.type === "meaning") return <aside key={i} className="mj-meaning"><b>{b.label}</b><p>{b.text}</p></aside>;
+        if (b.type === "lessons") return <section key={i} className="mj-lessons"><h3>{b.label}</h3>{b.text && <p>{b.text}</p>}<ul>{b.items.map((x, j) => <li key={j}>{x}</li>)}</ul></section>;
         if (b.type === "options") return <ul key={i} className="mj-options">{b.items.map((o, j) => <li key={j}>{o}</li>)}</ul>;
         if (b.type === "verse") return <blockquote key={i} className="mj-verse">{b.items.map((v, j) => <p key={j}>{v}</p>)}</blockquote>;
         if (b.type === "method") return <section key={i} className="mj-method"><h3>{t("Recipe method")}</h3>{chunk(b.text).map((c, j) => <p key={j}>{c}</p>)}</section>;
