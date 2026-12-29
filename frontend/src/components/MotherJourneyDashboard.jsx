@@ -3,6 +3,8 @@ import { motion, animate, useReducedMotion } from "motion/react";
 import "./journey-app.css";
 import "./mother-shell.css";
 import ActivityArt, { TILE_INFO, activityKind } from "./ActivityArt.jsx";
+import ActivityBody from "./ActivityBody.jsx";
+import "./activity-reader.css";
 import { useI18n, LanguageSelect } from "../i18n";
 import { ThemeToggle } from "../theme";
 
@@ -926,10 +928,9 @@ export default function MotherJourneyDashboard({ data, onToggle, onMedia, loadMe
             <p className="home-kicker">{WEEKDAY_PLAN[selectedActivity.day]?.name ? t(WEEKDAY_PLAN[selectedActivity.day].name).toUpperCase() : t("DAY {n}", { n: selectedActivity.day })} · {tc(selectedActivity.category, "name") || t("DAILY PRACTICE")}</p>
             {selectedDone && <p className="journey-complete-status">{activityRecord(selectedActivity._id)?.completedAt ? t("✓ Completed on {date}", { date: formatDate(activityRecord(selectedActivity._id).completedAt) }) : t("✓ Completed")}</p>}
             <h2>{tc(selectedActivity, "title")}</h2>
-            <p>{tc(selectedActivity, "description") || t("A gentle moment for you and your baby.")}</p>
-            {tc(selectedActivity, "instructions")?.length > 0 && (
-              <ol>{tc(selectedActivity, "instructions").map((instruction, index) => <li key={index}>{instruction}</li>)}</ol>
-            )}
+            <ActivityBody key={selectedActivity._id} t={t} kind={activityKind(selectedActivity)}
+              text={tc(selectedActivity, "description") || t("A gentle moment for you and your baby.")}
+              steps={tc(selectedActivity, "instructions")} />
             {loadMedia && <ActivityMedia activity={selectedActivity} loadMedia={loadMedia} />}
             {selectedActivity.safetyNote && <p className="journey-safety"><strong>{t("Safety note:")}</strong> {tc(selectedActivity, "safetyNote")}</p>}
             {selectedSiblings.length > 1 && (

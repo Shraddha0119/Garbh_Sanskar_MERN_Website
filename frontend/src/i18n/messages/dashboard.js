@@ -133,6 +133,10 @@ export default {
   'Watch on YouTube': ['YouTube पर देखें', 'YouTube वर पहा'],
   'Next activity →': ['अगली गतिविधि →', 'पुढील उपक्रम →'],
   'Saving…': ['सहेजा जा रहा है…', 'जतन होत आहे…'],
+  'Ingredients': ['सामग्री', 'साहित्य'],
+  'Recipe method': ['विधि', 'कृती'],
+  'Answer': ['उत्तर', 'उत्तर'],
+  'Try it first, then show the answer': ['पहले खुद हल करें, फिर उत्तर देखें', 'आधी स्वतः सोडवा, मग उत्तर पाहा'],
   'Complete Activity ✓': ['गतिविधि पूरी करें ✓', 'उपक्रम पूर्ण करा ✓'],
 
   // First visit

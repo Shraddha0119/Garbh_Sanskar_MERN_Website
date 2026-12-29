@@ -1,0 +1,61 @@
+/* Activity window: reading layout for the diary text (ActivityBody.jsx).
+   Plain colours only: dark mode is generated at build time. */
+
+.journey-activity-modal > article { width: min(680px, 100%); padding-bottom: 0; scroll-behavior: smooth; }
+.journey-activity-modal > article > h2 { margin: 6px 0 18px; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.18; }
+
+.mj-reader { margin-bottom: 8px; }
+.mj-reader p { margin: 0 0 14px; color: #5f4f47; font-size: 15.5px; line-height: 1.85; }
+.mj-reader h3 { margin: 0 0 10px; color: #a8703f; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+
+.mj-part, .mj-method { margin: 6px 0 18px; padding-top: 14px; border-top: 1px dashed #eadfd4; }
+.mj-part:first-child, .mj-method:first-child { padding-top: 0; border-top: 0; }
+
+.mj-moral, .mj-meaning { margin: 8px 0 18px; padding: 16px 18px; border-radius: 18px; }
+.mj-moral { border: 1px solid #ecd8bd; border-left: 4px solid #c88855; background: #fbf4e9; }
+.mj-meaning { border: 1px solid #d8e3d4; border-left: 4px solid #7f9b78; background: #f1f6ef; }
+.mj-moral b, .mj-meaning b { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.mj-moral b { color: #a8703f; }
+.mj-meaning b { color: #58744f; }
+.mj-moral p, .mj-meaning p { margin: 0; color: #4b3e39; }
+
+.mj-verse { position: relative; margin: 6px 0 18px; padding: 22px 22px 8px; border: 1px solid #ecd8bd; border-radius: 20px; background: #fdf8f1; text-align: center; }
+.mj-verse::before { content: "ॐ"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 0 10px; background: #fff; color: #c88855; font-size: 18px; line-height: 26px; }
+.mj-verse p { margin: 0 0 14px; color: #633b46; font-family: 'Playfair Display', 'Noto Serif Devanagari', serif; font-size: 17px; line-height: 1.9; }
+
+.mj-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 16px; padding: 0; list-style: none; }
+.mj-options li { padding: 10px 14px; border: 1px solid #eadfd4; border-radius: 14px; background: #fffaf4; color: #4b3e39; font-size: 14.5px; font-weight: 600; }
+
+.mj-answer { margin: 4px 0 18px; }
+.mj-answer button { width: 100%; padding: 13px 16px; border: 1.5px dashed #c88855; border-radius: 16px; background: #fffaf4; color: #8b5a33; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mj-answer button:hover { background: #fbf0e2; }
+.mj-answer.open { padding: 16px 18px; border: 1px solid #cfe0c9; border-radius: 18px; background: #f1f6ef; animation: mj-answer-in .35s ease; }
+.mj-answer.open b { display: block; margin-bottom: 6px; color: #58744f; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.mj-answer.open p { margin: 0 0 6px; color: #3f4a3b; }
+@keyframes mj-answer-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.mj-recipe-ingredients { margin: 2px 0 18px; }
+.mj-recipe-ingredients ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
+.mj-recipe-ingredients button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #eadfd4; border-radius: 13px; background: #fffaf4; color: #4b3e39; font-size: 14px; text-align: left; cursor: pointer; }
+.mj-recipe-ingredients button span { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border: 1.5px solid #c9b6a6; border-radius: 6px; background: #fff; color: #fff; font-size: 12px; font-weight: 800; }
+.mj-recipe-ingredients button.ticked { border-color: #cfe0c9; background: #f1f6ef; color: #7d8a78; text-decoration: line-through; }
+.mj-recipe-ingredients button.ticked span { border-color: #7f9b78; background: #7f9b78; }
+
+.mj-steps { margin: 0 0 16px; padding-left: 22px; }
+.mj-steps li { margin-bottom: 6px; color: #5f4f47; line-height: 1.7; }
+
+/* Keep Complete Activity in reach while reading a long story. */
+.journey-activity-modal .journey-modal-actions { position: sticky; bottom: 0; z-index: 2; margin: 20px -38px 0; padding: 14px 38px 18px; border-top: 1px solid #f0e6dc; background: #fff; box-shadow: 0 -12px 22px -14px #633b4626; }
+
+@media (max-width: 640px) {
+  .mj-reader p { font-size: 15px; line-height: 1.8; }
+  .mj-recipe-ingredients ul { grid-template-columns: 1fr; }
+  .journey-activity-modal .journey-modal-actions { margin: 18px -22px 0; padding: 12px 22px 16px; flex-wrap: wrap; }
+  .journey-activity-modal .journey-modal-actions > * { flex: 1 1 auto; }
+}
+
+/* Hindi/Marathi: letter-spacing breaks Devanagari letters apart */
+html[lang="hi"] .mj-reader h3, html[lang="mr"] .mj-reader h3,
+html[lang="hi"] .mj-reader b, html[lang="mr"] .mj-reader b,
+html[lang="hi"] .journey-activity-modal .home-kicker, html[lang="mr"] .journey-activity-modal .home-kicker,
+html[lang="hi"] .mj-switch > small, html[lang="mr"] .mj-switch > small { letter-spacing: .01em; text-transform: none; font-size: 13px; }
