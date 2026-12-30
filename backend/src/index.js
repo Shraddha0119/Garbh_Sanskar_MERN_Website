@@ -146,6 +146,46 @@ app.use((req, res, next) =>
 // Keep the lightweight health check outside the shared API limiter so uptime
 // checks never consume the same request budget as signed-in users.
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+// Garbh Satsang recordings are kept in the centre's Google Drive. Drive refuses to
+// serve them straight into a web page's audio player, so the server streams them.
+// Only recordings that are set on a course activity can be streamed.
+const satsangAudioLimit = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false });
+let satsangAudioIds = { at: 0, ids: new Set() };
+const allowedSatsangAudio = async (id) => {
+  if (Date.now() - satsangAudioIds.at > 5 * 60 * 1000 || !satsangAudioIds.ids.has(id)) {
+    const { Lesson } = require("./course-models");
+    const rows = await Lesson.collection
+      .aggregate([{ $unwind: "$activities" }, { $match: { "activities.audioUrl": { $type: "string", $ne: "" } } }, { $project: { u: "$activities.audioUrl" } }])
+      .toArray();
+    const ids = new Set();
+    rows.forEach((r) => { const m = /[?&]id=([\w-]{20,})/.exec(r.u); if (m) ids.add(m[1]); });
+    satsangAudioIds = { at: Date.now(), ids };
+  }
+  return satsangAudioIds.ids.has(id);
+};
+app.get("/api/satsang-audio/:id", satsangAudioLimit, async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    if (!/^[\w-]{20,80}$/.test(id) || !(await allowedSatsangAudio(id))) return res.status(404).json({ error: "Recording not found." });
+    const headers = {};
+    if (req.headers.range) headers.Range = req.headers.range;
+    const upstream = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download`, { headers, redirect: "follow" });
+    const type = upstream.headers.get("content-type") || "";
+    if (!upstream.ok || !/^audio\//.test(type)) return res.status(502).json({ error: "This recording could not be opened." });
+    res.status(upstream.status);
+    res.setHeader("Content-Type", type);
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    res.setHeader("Content-Disposition", "inline");
+    for (const h of ["content-length", "content-range"]) { const v = upstream.headers.get(h); if (v) res.setHeader(h, v); }
+    const { Readable } = require("stream");
+    Readable.fromWeb(upstream.body).on("error", () => res.destroy()).pipe(res);
+    req.on("close", () => upstream.body?.cancel?.().catch(() => {}));
+  } catch {
+    if (!res.headersSent) res.status(502).json({ error: "This recording could not be opened." });
+  }
+});
 app.use(
   "/api",
   rateLimit({

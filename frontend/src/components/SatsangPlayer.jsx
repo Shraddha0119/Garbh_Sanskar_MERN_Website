@@ -5,6 +5,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 // ("1) ...", "2) ..."), and the line on stage moves along with the recording.
 
 const NUMBERED = /^\s*\d+\)\s*/;
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+// Google Drive will not play a file straight inside another site, so Drive
+// recordings go through the website's own server.
+const playable = (url) => {
+  const m = /drive\.(google|usercontent\.google)\.com/.test(url || "") && /(?:[?&]id=|\/d\/)([\w-]{20,})/.exec(url);
+  return m ? `${API}/satsang-audio/${m[1]}` : url || "";
+};
 
 const fmt = (s) => {
   if (!Number.isFinite(s)) return "0:00";
@@ -27,7 +35,7 @@ export default function SatsangPlayer({ text, activity, loadMedia, t }) {
     () => (text || "").split(/\n+/).map((l) => l.trim()).filter((l) => NUMBERED.test(l)).map((l) => l.replace(NUMBERED, "")),
     [text],
   );
-  const [src, setSrc] = useState(activity?.audioUrl || "");
+  const [src, setSrc] = useState(playable(activity?.audioUrl));
   const [state, setState] = useState(activity?.audioUrl ? "ready" : activity?.mediaNames?.audio ? "loading" : "none");
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
